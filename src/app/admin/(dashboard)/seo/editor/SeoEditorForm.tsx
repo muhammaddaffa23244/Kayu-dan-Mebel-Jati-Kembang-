@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { simpanSeo } from "@/actions/admin";
-import { ActionForm, SubmitButton } from "@/components/ui/ActionForm";
+import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 
 type ProdukOpsi = { id_produk: number; nama_produk: string; slug: string; alt_gambar: string | null; terpakai: boolean };
 type Awal = {
@@ -80,6 +80,7 @@ export function SeoEditorForm({
               </option>
             ))}
           </select>
+          <FieldError name="id_produk" />
           <p className="hint">Boleh tanpa produk untuk halaman Beranda, Katalog, Kategori, atau Tentang (relasi 0..1 pada class KontenSEO).</p>
         </div>
 
@@ -90,6 +91,7 @@ export function SeoEditorForm({
               <span className="text-sm text-stone-500">/produk/</span>
               <input id="slug" name="slug" value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/\s+/g, "-"))} required className="input" />
             </div>
+            <FieldError name="slug" />
             <p className="hint">Huruf kecil dan tanda hubung, berisi kata kunci. Mengubah slug juga mengubah URL halaman produk.</p>
           </div>
         ) : (
@@ -103,37 +105,44 @@ export function SeoEditorForm({
                 </option>
               ))}
             </select>
+            <FieldError name="url_halaman" />
           </div>
         )}
 
         <div>
           <label htmlFor="keyword" className="label">Keyword *</label>
           <input id="keyword" name="keyword" defaultValue={awal.keyword} maxLength={150} required placeholder="mis. gawang pintu jati Madiun" className="input" />
+          <FieldError name="keyword" />
           <p className="hint">Kata kunci utama halaman; pisahkan dengan koma bila lebih dari satu.</p>
         </div>
         <div>
           <label htmlFor="title" className="label">Title / title tag *</label>
           <input id="title" name="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} required className="input" />
+          <FieldError name="title" />
           <Counter n={title.length} min={30} max={60} />
         </div>
         <div>
           <label htmlFor="meta_description" className="label">Meta description *</label>
           <textarea id="meta_description" name="meta_description" rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={300} required className="input" />
+          <FieldError name="meta_description" />
           <Counter n={desc.length} min={120} max={160} />
         </div>
         <div>
           <label htmlFor="heading" className="label">Heading (H1) *</label>
           <input id="heading" name="heading" defaultValue={awal.heading} maxLength={150} required className="input" />
+          <FieldError name="heading" />
           <p className="hint">Satu H1 per halaman yang menggambarkan isi halaman.</p>
         </div>
         <div>
           <label htmlFor="alt_image" className="label">Alt image {idProduk ? "*" : ""}</label>
           <input id="alt_image" name="alt_image" value={alt} onChange={(e) => setAlt(e.target.value)} maxLength={255} className="input" />
+          <FieldError name="alt_image" />
           <p className="hint">Deskripsikan gambar secara bermakna, bukan pengulangan keyword.</p>
         </div>
         <div>
           <label htmlFor="internal_link" className="label">Internal link</label>
           <input id="internal_link" name="internal_link" defaultValue={awal.internal_link} placeholder="/produk/kusen-pintu-jati" className="input" />
+          <FieldError name="internal_link" />
           <p className="hint">Tautan ke halaman relevan dalam website ini (URL internal), bukan URL eksternal.</p>
         </div>
 

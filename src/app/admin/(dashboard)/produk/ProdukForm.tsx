@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { simpanProduk } from "@/actions/admin";
 import { ProductImage } from "@/components/ProductCard";
-import { ActionForm, SubmitButton } from "@/components/ui/ActionForm";
+import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 import type { Kategori, Produk } from "@/lib/data";
+import { PilihGambar } from "./PilihGambar";
 
 /** Form tambah / ubah produk (Wireframe A04, Gambar 3.37). */
 export function ProdukForm({ produk, kategori }: { produk: Produk | null; kategori: Kategori[] }) {
@@ -14,6 +15,7 @@ export function ProdukForm({ produk, kategori }: { produk: Produk | null; katego
         <div>
           <label htmlFor="nama_produk" className="label">Nama produk *</label>
           <input id="nama_produk" name="nama_produk" defaultValue={produk?.nama_produk} maxLength={150} required className="input" />
+          <FieldError name="nama_produk" />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -22,24 +24,29 @@ export function ProdukForm({ produk, kategori }: { produk: Produk | null; katego
               <option value="" disabled>Pilih kategori</option>
               {kategori.map((k) => <option key={k.id_kategori} value={k.id_kategori}>{k.nama_kategori}</option>)}
             </select>
+            <FieldError name="id_kategori" />
           </div>
           <div>
             <label htmlFor="harga" className="label">Harga (Rp) *</label>
             <input id="harga" name="harga" inputMode="numeric" defaultValue={produk ? String(Math.round(produk.harga)) : ""} required className="input" />
+            <FieldError name="harga" />
             <p className="hint">Angka positif, tanpa titik, mis. 1500000.</p>
           </div>
         </div>
         <div>
           <label htmlFor="ukuran" className="label">Ukuran *</label>
           <input id="ukuran" name="ukuran" defaultValue={produk?.ukuran} placeholder="mis. 90 × 210 cm" maxLength={100} required className="input" />
+          <FieldError name="ukuran" />
         </div>
         <div>
           <label htmlFor="spesifikasi" className="label">Spesifikasi *</label>
           <textarea id="spesifikasi" name="spesifikasi" rows={3} defaultValue={produk?.spesifikasi} placeholder="Material, konstruksi, finishing…" required className="input" />
+          <FieldError name="spesifikasi" />
         </div>
         <div>
           <label htmlFor="deskripsi" className="label">Deskripsi *</label>
           <textarea id="deskripsi" name="deskripsi" rows={5} defaultValue={produk?.deskripsi} required className="input" />
+          <FieldError name="deskripsi" />
           <p className="hint">Konten halaman produk: jelaskan bahan, ukuran, model, dan kegunaan produk (SEO On-Page).</p>
         </div>
       </section>
@@ -47,12 +54,10 @@ export function ProdukForm({ produk, kategori }: { produk: Produk | null; katego
       <aside className="space-y-4">
         <section className="card-pad space-y-3">
           <h2 className="h-section">Gambar produk</h2>
-          {produk ? <ProductImage produk={produk} className="w-full rounded" /> : <div className="placeholder-img h-40 rounded">Belum ada gambar</div>}
-          <div>
-            <label htmlFor="gambar" className="label">Pilih / unggah gambar</label>
-            <input id="gambar" name="gambar" type="file" accept="image/jpeg,image/png,image/webp" className="input" />
-            <p className="hint">JPG, PNG, atau WEBP, maks. 2 MB.{produk?.gambar ? " Kosongkan bila tidak diganti." : ""}</p>
-          </div>
+          <PilihGambar
+            adaGambar={Boolean(produk?.gambar)}
+            awal={produk ? <ProductImage produk={produk} className="w-full rounded" /> : <div className="placeholder-img aspect-[4/3] rounded-xl">Belum ada gambar</div>}
+          />
           <div>
             <label htmlFor="nama_file" className="label">Nama file</label>
             <input id="nama_file" name="nama_file" placeholder="mis. gawang-pintu-jati" defaultValue={produk?.gambar?.replace(/\.[a-z]+$/, "") ?? ""} className="input" />

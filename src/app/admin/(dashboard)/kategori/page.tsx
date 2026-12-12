@@ -1,6 +1,6 @@
 ﻿import Link from "next/link";
 import { hapusKategori, simpanKategori } from "@/actions/admin";
-import { ActionForm, SubmitButton } from "@/components/ui/ActionForm";
+import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { FlashMessage } from "@/components/ui/Ui";
 import { query } from "@/lib/db";
@@ -65,10 +65,12 @@ export default async function KategoriAdminPage({ searchParams }: Props) {
             <div>
               <label htmlFor="nama_kategori" className="label">Nama kategori *</label>
               <input id="nama_kategori" name="nama_kategori" defaultValue={diubah?.nama_kategori} maxLength={100} required className="input" />
+              <FieldError name="nama_kategori" />
             </div>
             <div>
               <label htmlFor="deskripsi" className="label">Deskripsi *</label>
               <textarea id="deskripsi" name="deskripsi" rows={3} defaultValue={diubah?.deskripsi} required className="input" />
+              <FieldError name="deskripsi" />
             </div>
             <div className="flex gap-2">
               <SubmitButton className="btn-dark">Simpan kategori</SubmitButton>

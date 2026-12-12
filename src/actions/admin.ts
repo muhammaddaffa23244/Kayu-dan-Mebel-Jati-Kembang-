@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { hashPassword, requireStaff, verifyPassword } from "@/lib/auth";
 import { execute, isDuplicateError, isForeignKeyError, queryOne, transaction } from "@/lib/db";
 import { slugify } from "@/lib/format";
-import { type FormState, int, isEmail, isSlug, missing, str } from "@/lib/form";
+import { type FormState, int, isEmail, isSlug, str, wajib } from "@/lib/form";
 import { terapkanHasilPembayaran } from "@/lib/payment";
 import { getHalamanStatis } from "@/lib/seo";
 import { deleteUpload, isUploadedFile, saveUpload } from "@/lib/upload";
@@ -41,7 +41,7 @@ async function slugUnik(table: "produk" | "kategori", base: string, kecualiId?: 
 export async function simpanProduk(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireStaff();
   const id = int(fd, "id_produk") || 0;
-  const kosong = missing(fd, {
+  const kosong = wajib(fd, {
     nama_produk: "Nama produk",
     id_kategori: "Kategori",
     harga: "Harga",
@@ -49,12 +49,13 @@ export async function simpanProduk(_prev: FormState, fd: FormData): Promise<Form
     spesifikasi: "Spesifikasi",
     deskripsi: "Deskripsi",
   });
-  if (kosong) return { error: `${kosong} wajib diisi.` };
+  if (kosong) return kosong;
 
   const harga = Number(str(fd, "harga").replace(/[.\s]/g, "").replace(",", "."));
-  if (!Number.isFinite(harga) || harga <= 0) return { error: "Harga harus berupa angka positif." };
+  if (!Number.isFinite(harga) || harga <= 0) return { error: "Harga harus berupa angka positif, mis. 1500000.", field: "harga" };
+  if (harga > 9_999_999_999) return { error: "Harga terlalu besar.", field: "harga" };
   const idKategori = int(fd, "id_kategori");
-  if (!(await queryOne("SELECT 1 FROM kategori WHERE id_kategori = ?", [idKategori]))) return { error: "Kategori tidak valid." };
+  if (!(await queryOne("SELECT 1 FROM kategori WHERE id_kategori = ?", [idKategori]))) return { error: "Kategori tidak valid.", field: "id_kategori" };
 
   const nama = str(fd, "nama_produk").slice(0, 150);
   const alt = str(fd, "alt_gambar").slice(0, 255) || null;
@@ -66,7 +67,7 @@ export async function simpanProduk(_prev: FormState, fd: FormData): Promise<Form
   if (isUploadedFile(file)) {
     // Image SEO: nama file deskriptif dari isian "Nama file" atau nama produk.
     const saved = await saveUpload(file, "produk", str(fd, "nama_file") || nama);
-    if ("error" in saved) return { error: saved.error };
+    if ("error" in saved) return { error: saved.error, field: "gambar" };
     if (lama?.gambar) await deleteUpload("produk", lama.gambar);
     gambar = saved.fileName;
   }
@@ -114,9 +115,11 @@ export async function hapusProduk(fd: FormData) {
 export async function simpanKategori(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireStaff();
   const id = int(fd, "id_kategori") || 0;
-  const kosong = missing(fd, { nama_kategori: "Nama kategori", deskripsi: "Deskripsi" });
-  if (kosong) return { error: `${kosong} wajib diisi.` };
+  const kosong = wajib(fd, { nama_kategori: "Nama kategori", deskripsi: "Deskripsi" });
+  if (kosong) return kosong;
   const nama = str(fd, "nama_kategori").slice(0, 100);
+  const kembar = await queryOne("SELECT 1 FROM kategori WHERE LOWER(nama_kategori) = LOWER(?) AND id_kategori <> ?", [nama, id]);
+  if (kembar) return { error: "Kategori dengan nama ini sudah ada.", field: "nama_kategori" };
   if (id) {
     await execute("UPDATE kategori SET nama_kategori = ?, deskripsi = ? WHERE id_kategori = ?", [nama, str(fd, "deskripsi"), id]);
     selesai("/admin/kategori", "Kategori berhasil disimpan.");
@@ -225,12 +228,12 @@ export async function ubahStatusPesanan(fd: FormData) {
 // ---------------------------------------------------------------------------
 export async function simpanPerusahaan(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireStaff();
-  const kosong = missing(fd, { nama_perusahaan: "Nama perusahaan", profil: "Profil", alamat: "Alamat" });
-  if (kosong) return { error: `${kosong} wajib diisi.` };
+  const kosong = wajib(fd, { nama_perusahaan: "Nama perusahaan", profil: "Profil", alamat: "Alamat" });
+  if (kosong) return kosong;
   const email = str(fd, "email");
   const website = str(fd, "website");
-  if (email && !isEmail(email)) return { error: "Format email tidak valid." };
-  if (website && !/^https?:\/\/[^\s]+\.[^\s]+$/.test(website)) return { error: "Website harus diawali http:// atau https://." };
+  if (email && !isEmail(email)) return { error: "Format email tidak valid (contoh: info@jatikembang.com).", field: "email" };
+  if (website && !/^https?:\/\/[^\s]+\.[^\s]+$/.test(website)) return { error: "Website harus diawali http:// atau https://.", field: "website" };
   const values = [
     str(fd, "nama_perusahaan").slice(0, 150),
     str(fd, "profil"),
@@ -260,31 +263,31 @@ export async function simpanSeo(_prev: FormState, fd: FormData): Promise<FormSta
   const id = int(fd, "id_seo") || 0;
   const idProduk = int(fd, "id_produk") || null;
 
-  const kosong = missing(fd, { keyword: "Keyword", title: "Title / title tag", meta_description: "Meta description", heading: "Heading" });
-  if (kosong) return { error: `${kosong} wajib diisi.` };
+  const kosong = wajib(fd, { keyword: "Keyword", title: "Title / title tag", meta_description: "Meta description", heading: "Heading" });
+  if (kosong) return kosong;
 
   let url: string;
   let slugBaru: string | null = null;
   if (idProduk) {
     const produk = await queryOne<{ slug: string }>("SELECT slug FROM produk WHERE id_produk = ?", [idProduk]);
-    if (!produk) return { error: "Produk tidak ditemukan." };
+    if (!produk) return { error: "Produk tidak ditemukan.", field: "id_produk" };
     slugBaru = str(fd, "slug").toLowerCase();
-    if (!isSlug(slugBaru)) return { error: "Slug harus berupa huruf kecil, angka, dan tanda hubung (mis. gawang-pintu-jati)." };
+    if (!isSlug(slugBaru)) return { error: "Slug harus berupa huruf kecil, angka, dan tanda hubung (mis. gawang-pintu-jati).", field: "slug" };
     const bentrok = await queryOne<{ id_produk: number }>("SELECT id_produk FROM produk WHERE slug = ? AND id_produk <> ?", [slugBaru, idProduk]);
-    if (bentrok) return { error: "Slug sudah dipakai produk lain." };
-    if (!str(fd, "alt_image")) return { error: "Alt image wajib diisi untuk halaman produk." };
+    if (bentrok) return { error: "Slug sudah dipakai produk lain.", field: "slug" };
+    if (!str(fd, "alt_image")) return { error: "Alt image wajib diisi untuk halaman produk.", field: "alt_image" };
     url = `/produk/${slugBaru}`;
   } else {
     url = str(fd, "url_halaman");
     const halaman = await getHalamanStatis();
-    if (!halaman.some((h) => h.url === url)) return { error: "Pilih produk atau halaman target." };
+    if (!halaman.some((h) => h.url === url)) return { error: "Pilih produk atau halaman target.", field: "url_halaman" };
   }
 
   const internal = str(fd, "internal_link");
   if (internal && !/^\/[a-z0-9\-/]*$/.test(internal)) {
-    return { error: "Internal link harus berupa URL internal, mis. /produk/kusen-pintu-jati (bukan URL eksternal)." };
+    return { error: "Internal link harus berupa URL internal, mis. /produk/kusen-pintu-jati (bukan URL eksternal).", field: "internal_link" };
   }
-  if (internal && internal === url) return { error: "Internal link tidak boleh menaut ke halaman itu sendiri." };
+  if (internal && internal === url) return { error: "Internal link tidak boleh menaut ke halaman itu sendiri.", field: "internal_link" };
   const status = str(fd, "status") === "publikasi" ? "publikasi" : "draf";
 
   const values = [
@@ -325,7 +328,7 @@ export async function simpanSeo(_prev: FormState, fd: FormData): Promise<FormSta
       }
     });
   } catch (err) {
-    if (isDuplicateError(err)) return { error: "Halaman/produk ini sudah memiliki konten SEO. Ubah konten yang sudah ada." };
+    if (isDuplicateError(err)) return { error: "Halaman/produk ini sudah memiliki konten SEO. Ubah konten yang sudah ada.", field: idProduk ? "id_produk" : "url_halaman" };
     throw err;
   }
   selesai("/admin/seo", id ? "Konten SEO berhasil diubah." : "Konten SEO berhasil ditambahkan.");
