@@ -43,7 +43,7 @@ Akun awal ditampilkan di terminal setelah `db:setup`:
 | Admin (Karyawan) | `/staf/login` | `admin@jatikembang.local` |
 | User (Pelanggan) | `/masuk` | mendaftar sendiri di `/daftar` |
 
-Password dibuat acak, kecuali diatur lewat `SEED_*_PASSWORD` di `.env`. Untuk mengatur ulang password admin/superadmin kapan saja: isi `SEED_SUPERADMIN_EMAIL`, `SEED_SUPERADMIN_PASSWORD`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` di `.env`, lalu jalankan `npm run db:akun-staf`. Password asli hanya ada di `.env`; database menyimpan hash-nya.
+Password dibuat acak, kecuali diatur lewat `SEED_*_PASSWORD` di `.env`. Untuk mengatur ulang password admin/superadmin kapan saja: isi `SEED_SUPERADMIN_EMAIL`, `SEED_SUPERADMIN_PASSWORD`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` di `.env`, lalu jalankan `npm run db:akun-staf`. Password asli hanya ada di `.env`; database menyimpan hash-nya. Password minimal 8 karakter; untuk password demo yang lebih pendek (4–7 karakter, mis. saat presentasi) jalankan `npm run db:akun-staf -- --izinkan-pendek`, dan ganti kembali sebelum website dipublikasikan.
 
 Tautan **Login staf (admin & owner)** ada di bagian bawah (footer) setiap halaman. Di `/staf/login` pengguna memilih
 peran (Admin atau Superadmin) lalu masuk; bila salah memilih peran, saklar otomatis dipindahkan ke peran yang benar.

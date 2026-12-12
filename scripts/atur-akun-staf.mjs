@@ -17,6 +17,8 @@ const AKUN = [
 ];
 
 const db = await hubungkan();
+// --izinkan-pendek: izinkan password demo 4–7 karakter (mis. untuk presentasi). Tetap ada peringatan.
+const IZINKAN_PENDEK = process.argv.includes("--izinkan-pendek");
 let berubah = 0;
 for (const a of AKUN) {
   const email = (process.env[a.email] || "").trim().toLowerCase();
@@ -25,10 +27,11 @@ for (const a of AKUN) {
     console.log(`- ${a.label}: dilewati (${a.email} / ${a.pass} belum diisi di .env)`);
     continue;
   }
-  if (pass.length < 8) {
-    console.log(`✖ ${a.label}: password minimal 8 karakter, tidak diubah`);
+  if (pass.length < 8 && !(IZINKAN_PENDEK && pass.length >= 4)) {
+    console.log(`✖ ${a.label}: password minimal 8 karakter, tidak diubah${pass.length >= 4 ? " (tambahkan --izinkan-pendek untuk password demo)" : ""}`);
     continue;
   }
+  if (pass.length < 8) console.log(`⚠ ${a.label}: password pendek (${pass.length} karakter) hanya untuk demo lokal; ganti sebelum website dipublikasikan`);
   const { rows: ada } = await db.q(`SELECT ${a.id} AS id FROM ${a.tabel} WHERE email = ?`, [email]);
   if (ada.length) {
     await db.q(`UPDATE ${a.tabel} SET password = ? WHERE ${a.id} = ?`, [hashPassword(pass), ada[0].id]);
