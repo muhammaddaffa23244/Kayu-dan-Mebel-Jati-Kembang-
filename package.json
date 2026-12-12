@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "db:setup": "node --env-file=.env scripts/db-setup.mjs",
     "db:katalog": "node --env-file=.env scripts/impor-katalog.mjs",
-    "db:cek": "node --env-file=.env scripts/db-cek.mjs"
+    "db:cek": "node --env-file=.env scripts/db-cek.mjs",
+    "db:akun-staf": "node --env-file=.env scripts/atur-akun-staf.mjs"
   },
   "keywords": [],
   "author": "",
