@@ -46,7 +46,7 @@ export default async function KategoriAdminPage({ searchParams }: Props) {
                         <Link href={`/admin/kategori?ubah=${k.id_kategori}`} className="btn-outline btn-sm">Ubah</Link>
                         <form action={hapusKategori}>
                           <input type="hidden" name="id_kategori" value={k.id_kategori} />
-                          <ConfirmButton message={`Hapus kategori "${k.nama_kategori}"? Tindakan dilakukan setelah Anda mengonfirmasi.`}>Hapus</ConfirmButton>
+                          <ConfirmButton message={`Hapus kategori "${k.nama_kategori}"? Kategori yang masih dipakai produk tidak dapat dihapus.`} labelYa="Ya, hapus">Hapus</ConfirmButton>
                         </form>
                       </div>
                     </td>

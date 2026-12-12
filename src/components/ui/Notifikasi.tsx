@@ -35,8 +35,17 @@ function sudahTampil(id: string): boolean {
 /**
  * Wadah notifikasi untuk halaman pelanggan.
  * `dariServer` = isi cookie notifikasi yang dititipkan server action sebelum redirect.
+ * `posisi` = "atas" untuk panel admin agar kartu tidak menutupi tombol Simpan di bawah formulir.
  */
-export function Notifikasi({ dariServer, children }: { dariServer?: string; children: ReactNode }) {
+export function Notifikasi({
+  dariServer,
+  posisi = "bawah",
+  children,
+}: {
+  dariServer?: string;
+  posisi?: "bawah" | "atas";
+  children: ReactNode;
+}) {
   const [items, setItems] = useState<Item[]>([]);
   const [jeda, setJeda] = useState(false);
 
@@ -92,7 +101,10 @@ export function Notifikasi({ dariServer, children }: { dariServer?: string; chil
         aria-label="Notifikasi"
         aria-live="polite"
         data-jeda={jeda || undefined}
-        className="wadah-notif pointer-events-none fixed inset-x-0 bottom-0 z-[70] flex flex-col items-center px-3 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:items-end sm:px-0"
+        data-posisi={posisi}
+        className={`wadah-notif pointer-events-none fixed inset-x-0 z-[70] flex flex-col items-center px-3 sm:inset-x-auto sm:right-5 sm:items-end sm:px-0 ${
+          posisi === "atas" ? "top-16 sm:top-[4.5rem]" : "bottom-0 sm:bottom-5"
+        }`}
       >
         {items.map((i) => (
           <KartuNotif key={i.kunci} item={i} tutup={tutup} />

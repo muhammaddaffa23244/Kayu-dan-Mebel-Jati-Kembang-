@@ -16,6 +16,7 @@ const MENU = [
   { href: "/admin/perusahaan", label: "Perusahaan" },
   { href: "/admin/seo", label: "Konten SEO" },
   { href: "/admin/pertanyaan", label: "Pertanyaan pesanan" },
+  { href: "/admin/ulasan", label: "Ulasan pelanggan" },
   { href: "/admin/akun", label: "Akun saya" },
 ];
 

@@ -23,8 +23,8 @@ export default async function DaftarPesananAdminPage({ searchParams }: Props) {
   const where: string[] = [];
   const params: string[] = [];
   if (sp.q?.trim()) {
-    where.push("(p.kode_pesanan ILIKE ? OR u.nama ILIKE ?)");
-    params.push(`%${sp.q.trim()}%`, `%${sp.q.trim()}%`);
+    where.push("(p.kode_pesanan ILIKE ? OR u.nama ILIKE ? OR u.email ILIKE ?)");
+    params.push(`%${sp.q.trim()}%`, `%${sp.q.trim()}%`, `%${sp.q.trim()}%`);
   }
   if (sp.status === "diproses") where.push("p.status_pesanan IN ('dibayar','disiapkan')");
   else if (sp.status && sp.status in LABEL_STATUS_PESANAN) {
@@ -73,7 +73,7 @@ export default async function DaftarPesananAdminPage({ searchParams }: Props) {
       <form method="get" className="card-pad mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
         <div className="lg:col-span-2">
           <label htmlFor="q" className="label">Cari ID / pelanggan</label>
-          <input id="q" name="q" defaultValue={sp.q} placeholder="JK-… / nama" className="input" />
+          <input id="q" name="q" defaultValue={sp.q} placeholder="JK-… / nama / email" className="input" />
         </div>
         <div>
           <label htmlFor="status" className="label">Status pesanan</label>

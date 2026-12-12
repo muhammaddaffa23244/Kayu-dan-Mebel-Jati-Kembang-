@@ -125,7 +125,7 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
                     <td>
                       <form action={hapusCatatanSeo}>
                         <input type="hidden" name="id_catatan" value={c.id_catatan} />
-                        <ConfirmButton message="Hapus catatan ini?">Hapus</ConfirmButton>
+                        <ConfirmButton message="Hapus catatan ini?" labelYa="Ya, hapus">Hapus</ConfirmButton>
                       </form>
                     </td>
                   </tr>

@@ -5,28 +5,35 @@ import { notFound, redirect } from "next/navigation";
 import { ProductImage } from "@/components/ProductCard";
 import { PrintButton } from "@/components/ui/PrintButton";
 import { Badge, Breadcrumb } from "@/components/ui/Ui";
-import { requireUser } from "@/lib/auth";
+import { getStaff, requireUser } from "@/lib/auth";
 import { getPerusahaan } from "@/lib/data";
 import { formatRupiah, formatTanggal } from "@/lib/format";
 import { LABEL_METODE_PEMBAYARAN, LABEL_PENGIRIMAN, kodeInvoice } from "@/lib/pesanan";
-import { getPesananPelanggan } from "@/lib/pesanan-data";
+import { getPesananByKode, getPesananPelanggan } from "@/lib/pesanan-data";
 
 export const metadata: Metadata = { title: "Invoice", robots: { index: false } };
 
 // Wireframe P10 (Gambar 3.32): invoice hanya tersedia setelah pembayaran berhasil.
 export default async function InvoicePage({ params }: { params: Promise<{ kode: string }> }) {
   const { kode } = await params;
-  const user = await requireUser(`/invoice/${kode}`);
-  const p = await getPesananPelanggan(kode, user.id);
+  // Admin/Superadmin dapat membuka invoice pelanggan dari panel; pelanggan hanya invoice miliknya.
+  const staff = await getStaff();
+  const p = staff ? await getPesananByKode(kode) : await getPesananPelanggan(kode, (await requireUser(`/invoice/${kode}`)).id);
   if (!p) notFound();
-  if (p.status_pembayaran !== "lunas") redirect(`/pembayaran/${kode}`);
+  if (p.status_pembayaran !== "lunas") redirect(staff ? `/admin/pesanan/${p.id_pesanan}` : `/pembayaran/${kode}`);
   const perusahaan = await getPerusahaan();
   const subtotal = p.items.reduce((s, i) => s + i.subtotal, 0);
 
   return (
     <div className="container-page py-8">
       <div className="no-print">
-        <Breadcrumb items={[{ label: "Beranda", href: "/" }, { label: "Pesanan saya", href: "/pesanan-saya" }, { label: "Invoice" }]} />
+        <Breadcrumb
+          items={
+            staff
+              ? [{ label: "Panel admin", href: "/admin" }, { label: `Pesanan ${p.kode_pesanan}`, href: `/admin/pesanan/${p.id_pesanan}` }, { label: "Invoice" }]
+              : [{ label: "Beranda", href: "/" }, { label: "Pesanan saya", href: "/pesanan-saya" }, { label: "Invoice" }]
+          }
+        />
       </div>
       <h1 className="h-page no-print">Invoice</h1>
 

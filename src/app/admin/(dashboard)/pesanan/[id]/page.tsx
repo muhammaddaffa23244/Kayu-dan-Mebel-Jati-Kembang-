@@ -2,18 +2,23 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ubahStatusPesanan, verifikasiPembayaran } from "@/actions/admin";
 import { ProductImage } from "@/components/ProductCard";
+import { TahapanPesanan } from "@/components/TahapanPesanan";
 import { ConfirmButton, PendingButton } from "@/components/ui/ConfirmButton";
 import { KontakCepat } from "@/components/ui/KontakCepat";
-import { Badge, FlashMessage, Notice } from "@/components/ui/Ui";
+import { Icon } from "@/components/ui/Icon";
+import { Badge, FlashMessage, Notice, Stars } from "@/components/ui/Ui";
+import { queryOne } from "@/lib/db";
 import { formatRupiah, formatTanggal, toDateInput } from "@/lib/format";
 import {
+  keteranganStatusPelanggan,
+  langkahBerikutnya,
   LABEL_METODE_PEMBAYARAN,
   LABEL_PENGIRIMAN,
   LABEL_STATUS_PEMBAYARAN,
   LABEL_STATUS_PENGIRIMAN,
   LABEL_STATUS_PESANAN,
 } from "@/lib/pesanan";
-import { getPesananById } from "@/lib/pesanan-data";
+import { getPesananById, getUlasanPesanan } from "@/lib/pesanan-data";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ pesan?: string; galat?: string }> };
 
@@ -25,6 +30,23 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
   if (!p) notFound();
   const subtotal = p.items.reduce((s, i) => s + i.subtotal, 0);
   const hariIni = toDateInput(new Date());
+  const [ulasan, riwayatPelanggan] = await Promise.all([
+    getUlasanPesanan(p.id_pesanan),
+    queryOne<{ total: number; selesai: number }>(
+      `SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE status_pesanan = 'selesai') AS selesai FROM pesanan WHERE id_user = ?`,
+      [p.id_user],
+    ),
+  ]);
+  const langkah = langkahBerikutnya(p);
+  const antar = p.metode_pengiriman === "pengantaran";
+  // Riwayat waktu hanya dari tanggal yang benar-benar tercatat di database.
+  const riwayat = [
+    { label: "Pesanan dibuat pelanggan", waktu: p.tanggal_pesanan, jam: true },
+    p.tanggal_bayar && p.status_pembayaran === "lunas" ? { label: "Pembayaran lunas", waktu: p.tanggal_bayar, jam: true } : null,
+    p.tanggal_kirim ? { label: `Dikirim${p.no_resi ? ` (resi ${p.no_resi})` : ""}`, waktu: p.tanggal_kirim, jam: false } : null,
+    p.tanggal_diambil ? { label: "Barang diambil pelanggan", waktu: p.tanggal_diambil, jam: false } : null,
+    ...ulasan.map((u) => ({ label: `Ulasan ${u.rating}★ untuk ${u.nama_produk}`, waktu: u.tanggal_ulasan, jam: true })),
+  ].filter((r): r is { label: string; waktu: Date; jam: boolean } => Boolean(r));
 
   const aksiForm = (aksi: string, label: string, children?: React.ReactNode) => (
     <form action={ubahStatusPesanan} className="space-y-3">
@@ -43,6 +65,27 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
       </div>
       <FlashMessage pesan={sp.pesan} galat={sp.galat} />
 
+      <section
+        aria-labelledby="judul-langkah"
+        className={`card-pad border-l-4 ${langkah.giliran === "admin" ? "border-l-madu-500" : langkah.giliran === "pelanggan" ? "border-l-sky-500" : "border-l-stone-300"}`}
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 id="judul-langkah" className="h-section">Langkah berikutnya</h2>
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+              langkah.giliran === "admin" ? "bg-madu-100 text-kayu-900" : langkah.giliran === "pelanggan" ? "bg-sky-50 text-sky-800" : "bg-stone-100 text-stone-600"
+            }`}
+          >
+            {langkah.giliran === "admin" ? "Giliran admin" : langkah.giliran === "pelanggan" ? "Menunggu pelanggan" : "Tidak ada tindakan"}
+          </span>
+        </div>
+        <p className="mt-2 font-semibold text-kayu-950">{langkah.teks}</p>
+        <p className="mt-2 rounded-xl bg-kayu-50 px-3 py-2 text-sm text-stone-700">
+          <span className="font-semibold text-kayu-900">Yang dilihat pelanggan di halaman Pesanan saya:</span> “{keteranganStatusPelanggan(p)}”
+        </p>
+        <TahapanPesanan metode={p.metode_pengiriman} status={p.status_pesanan} className="mt-5 max-w-2xl" />
+      </section>
+
       <section className="card-pad">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl font-bold">{p.kode_pesanan} / {formatTanggal(p.tanggal_pesanan, true)}</h2>
@@ -55,6 +98,10 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
           <div>
             <p className="font-semibold">{p.nama_user}</p>
             <p className="text-stone-600">{p.email_user} • {p.no_hp_user}</p>
+            <p className="mt-1 text-xs text-stone-500">
+              {riwayatPelanggan?.total ?? 1} pesanan dari pelanggan ini ({riwayatPelanggan?.selesai ?? 0} selesai) •{" "}
+              <Link href={`/admin/pesanan?q=${encodeURIComponent(p.email_user)}`} className="link">Lihat semua pesanannya</Link>
+            </p>
             <div className="mt-2">
               <KontakCepat
                 noHp={p.no_hp_user}
@@ -68,6 +115,11 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
           <div className="md:text-right">
             <p>Subtotal {formatRupiah(subtotal)} • biaya pengantaran {formatRupiah(p.biaya_pengiriman)}</p>
             <p className="font-bold">Total {formatRupiah(p.total_harga)}</p>
+            {p.status_pembayaran === "lunas" && (
+              <Link href={`/invoice/${p.kode_pesanan}`} target="_blank" className="btn-outline btn-sm mt-2">
+                <Icon name="struk" className="h-4 w-4" /> Invoice pelanggan ↗
+              </Link>
+            )}
           </div>
         </div>
         <div className="table-wrap mt-4">
@@ -116,12 +168,12 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
             <form action={verifikasiPembayaran}>
               <input type="hidden" name="id_pesanan" value={p.id_pesanan} />
               <input type="hidden" name="keputusan" value="terima" />
-              <ConfirmButton className="btn-dark" message="Nyatakan pembayaran ini lunas? Pastikan dana sudah diterima.">Terima — tandai lunas</ConfirmButton>
+              <ConfirmButton className="btn-dark" nada="sukses" labelYa="Ya, tandai lunas" message="Nyatakan pembayaran ini lunas? Pastikan dana sudah masuk ke rekening sesuai total tagihan. Pelanggan langsung melihat status Lunas.">Terima — tandai lunas</ConfirmButton>
             </form>
             <form action={verifikasiPembayaran}>
               <input type="hidden" name="id_pesanan" value={p.id_pesanan} />
               <input type="hidden" name="keputusan" value="tolak" />
-              <ConfirmButton className="btn-outline" message="Tolak bukti transfer ini?">Tolak bukti</ConfirmButton>
+              <ConfirmButton className="btn-outline" labelYa="Ya, tolak bukti" message="Tolak bukti transfer ini? Pelanggan akan melihat pembayaran gagal dan diminta mengirim ulang bukti atau memilih metode lain.">Tolak bukti</ConfirmButton>
             </form>
           </div>
         )}
@@ -156,7 +208,7 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
               <form action={ubahStatusPesanan}>
                 <input type="hidden" name="id_pesanan" value={p.id_pesanan} />
                 <input type="hidden" name="aksi" value="batalkan" />
-                <ConfirmButton className="btn-outline btn-sm" message="Batalkan pesanan yang belum dibayar ini?">Batalkan pesanan</ConfirmButton>
+                <ConfirmButton className="btn-outline btn-sm" labelYa="Ya, batalkan pesanan" message="Batalkan pesanan yang belum dibayar ini? Pelanggan akan melihat pesanan berstatus Dibatalkan dan tidak dapat membayarnya lagi.">Batalkan pesanan</ConfirmButton>
               </form>
             </div>
           )}
@@ -207,6 +259,49 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
           )}
         </div>
       </section>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="card-pad" aria-labelledby="judul-riwayat">
+          <h2 id="judul-riwayat" className="h-section">Riwayat waktu</h2>
+          <ol className="mt-3 space-y-3 border-l-2 border-kayu-100 pl-4 text-sm">
+            {riwayat.map((r, i) => (
+              <li key={i} className="relative">
+                <span aria-hidden className="absolute -left-[1.4rem] top-1.5 h-2.5 w-2.5 rounded-full bg-kayu-700 ring-4 ring-white" />
+                <p className="font-semibold text-kayu-950">{r.label}</p>
+                <p className="text-xs text-stone-500">{formatTanggal(r.waktu, r.jam)}</p>
+              </li>
+            ))}
+          </ol>
+          {p.status_pesanan === "dibatalkan" && <p className="mt-3 text-sm text-red-700">Pesanan ini dibatalkan.</p>}
+        </section>
+
+        <section className="card-pad" aria-labelledby="judul-ulasan">
+          <h2 id="judul-ulasan" className="h-section">Ulasan pelanggan</h2>
+          {ulasan.length === 0 ? (
+            <p className="mt-2 text-sm text-stone-600">
+              {p.status_pesanan === "selesai"
+                ? `Belum ada ulasan. Pelanggan dapat mengulas ${p.items.length} produk dari halaman Pesanan saya.`
+                : `Ulasan dapat diberikan pelanggan setelah pesanan selesai (${antar ? "barang diterima" : "barang diambil"}).`}
+            </p>
+          ) : (
+            <ul className="mt-3 space-y-3">
+              {ulasan.map((u) => (
+                <li key={u.id_produk} className="rounded-xl border border-kayu-100 p-3 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Link href={`/produk/${u.slug}`} target="_blank" className="font-semibold text-kayu-950 hover:underline">{u.nama_produk}</Link>
+                    <Stars value={u.rating} />
+                  </div>
+                  <p className="mt-1 text-stone-700">“{u.komentar}”</p>
+                  <p className="mt-1 text-xs text-stone-500">{formatTanggal(u.tanggal_ulasan, true)}</p>
+                </li>
+              ))}
+              {ulasan.length < p.items.length && (
+                <li className="text-xs text-stone-500">{p.items.length - ulasan.length} produk belum diulas.</li>
+              )}
+            </ul>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

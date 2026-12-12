@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { kirimUlasan, konfirmasiDiterima } from "@/actions/pesanan";
 import { BatalkanPesanan } from "@/components/BatalkanPesanan";
 import { ProductImage } from "@/components/ProductCard";
+import { TahapanPesanan } from "@/components/TahapanPesanan";
 import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 import { Icon } from "@/components/ui/Icon";
 import { Badge, Breadcrumb, EmptyState, Notice, Stars } from "@/components/ui/Ui";
@@ -11,16 +12,15 @@ import { getPerusahaan } from "@/lib/data";
 import { query } from "@/lib/db";
 import { formatRupiah, formatTanggal } from "@/lib/format";
 import {
+  keteranganStatusPelanggan,
   LABEL_METODE_PEMBAYARAN,
   LABEL_PENGIRIMAN,
   LABEL_STATUS_PEMBAYARAN,
   LABEL_STATUS_PESANAN,
   type MetodePengiriman,
   type StatusPesanan,
-  tahapIndex,
-  timeline,
 } from "@/lib/pesanan";
-import { type DetailPesanan, getPesananPelanggan } from "@/lib/pesanan-data";
+import { getPesananPelanggan } from "@/lib/pesanan-data";
 import { RatingInput } from "./RatingInput";
 
 export const metadata: Metadata = { title: "Pesanan saya & ulasan", robots: { index: false } };
@@ -34,31 +34,6 @@ const FILTER = {
   selesai: { label: "Selesai", where: "AND p.status_pesanan = 'selesai'" },
 } as const;
 type Filter = keyof typeof FILTER;
-
-/** Penjelasan singkat tahap saat ini dan apa yang perlu dilakukan pelanggan. */
-function keteranganStatus(d: DetailPesanan): string {
-  const antar = d.metode_pengiriman === "pengantaran";
-  switch (d.status_pesanan) {
-    case "menunggu_pembayaran":
-      return d.status_pembayaran === "menunggu_verifikasi"
-        ? "Bukti transfer sedang diperiksa admin. Pesanan diproses setelah pembayaran dinyatakan lunas."
-        : "Selesaikan pembayaran agar pesanan dapat diproses.";
-    case "dibayar":
-      return "Pembayaran sudah diterima. Pesanan menunggu disiapkan oleh Jati Kembang.";
-    case "disiapkan":
-      return antar
-        ? "Pesanan sedang disiapkan. Status berubah menjadi Dikirim saat barang berangkat ke alamat Anda."
-        : "Pesanan sedang disiapkan. Status berubah menjadi Siap diambil saat barang bisa diambil.";
-    case "dikirim":
-      return "Pesanan sedang diantar. Setelah barang sampai dan sudah Anda periksa, tekan tombol Pesanan sudah diterima.";
-    case "siap_diambil":
-      return "Pesanan siap diambil di lokasi Jati Kembang. Status menjadi Selesai setelah barang diambil.";
-    case "selesai":
-      return "Pesanan selesai. Beri ulasan untuk setiap produk yang Anda beli.";
-    case "dibatalkan":
-      return "Pesanan ini dibatalkan.";
-  }
-}
 
 // Wireframe P11 (Gambar 3.33): riwayat & status pesanan, detail, konfirmasi diterima, dan ulasan.
 export default async function PesananSayaPage({ searchParams }: Props) {
@@ -201,29 +176,10 @@ export default async function PesananSayaPage({ searchParams }: Props) {
             <div className="mt-4"><Notice tone="bahaya">Konfirmasi hanya dapat dilakukan untuk pesanan pengantaran yang berstatus Dikirim.</Notice></div>
           )}
 
-          {detail.status_pesanan !== "menunggu_pembayaran" && detail.status_pesanan !== "dibatalkan" && (
-            <ol className="mt-6 grid grid-cols-5 gap-1 sm:gap-2" aria-label="Tahapan pesanan">
-              {timeline(detail.metode_pengiriman).map((t, i, arr) => {
-                const idx = tahapIndex(detail.metode_pengiriman, detail.status_pesanan);
-                const aktif = i <= idx;
-                return (
-                  <li key={t.key} className="relative flex flex-col items-center text-center" aria-current={i === idx ? "step" : undefined}>
-                    {i < arr.length - 1 && <span aria-hidden className={`absolute left-1/2 top-4 h-0.5 w-full ${i < idx ? "bg-green-600" : "bg-kayu-200"}`} />}
-                    <span className={`relative flex h-8 w-8 items-center justify-center rounded-full border-2 ${aktif ? "border-green-600 bg-green-600 text-white" : "border-kayu-200 bg-white text-stone-400"}`}>
-                      {aktif ? <Icon name="centang" className="h-4 w-4" /> : <span className="text-xs font-bold">{i + 1}</span>}
-                    </span>
-                    <span className={`mt-2 text-xs ${aktif ? "font-semibold text-green-800" : "text-stone-500"}`}>
-                      {t.label}
-                      {aktif && <span className="sr-only"> (sudah)</span>}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-          )}
+          <TahapanPesanan metode={detail.metode_pengiriman} status={detail.status_pesanan} />
 
           <p className="mt-5 rounded-xl border border-kayu-100 bg-kayu-50 p-4 text-sm text-kayu-900">
-            <strong>Status saat ini:</strong> {keteranganStatus(detail)}
+            <strong>Status saat ini:</strong> {keteranganStatusPelanggan(detail)}
             {perusahaan && (
               <span className="mt-1 block text-stone-600">
                 Lokasi pengambilan: {perusahaan.alamat}

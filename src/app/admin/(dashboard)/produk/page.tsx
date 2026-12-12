@@ -96,7 +96,7 @@ export default async function DaftarProdukAdminPage({ searchParams }: Props) {
                       <Link href={`/admin/produk/${p.id_produk}`} className="btn-outline btn-sm">Ubah</Link>
                       <form action={hapusProduk}>
                         <input type="hidden" name="id_produk" value={p.id_produk} />
-                        <ConfirmButton message={`Hapus produk "${p.nama_produk}"?`}>Hapus</ConfirmButton>
+                        <ConfirmButton message={`Hapus produk "${p.nama_produk}"? Produk hilang dari katalog. Produk yang sudah pernah dipesan tidak dapat dihapus.`} labelYa="Ya, hapus">Hapus</ConfirmButton>
                       </form>
                     </div>
                   </td>

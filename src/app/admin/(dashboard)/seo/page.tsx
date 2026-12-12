@@ -102,7 +102,7 @@ export default async function DaftarSeoPage({ searchParams }: Props) {
                       <Link href={`/admin/seo/editor?id=${k.id_seo}`} className="btn-outline btn-sm">Ubah</Link>
                       <form action={hapusSeo}>
                         <input type="hidden" name="id_seo" value={k.id_seo} />
-                        <ConfirmButton message={`Hapus konten SEO "${k.title}"? Hanya konten SEO yang dihapus, bukan produk terkait.`}>Hapus</ConfirmButton>
+                        <ConfirmButton message={`Hapus konten SEO "${k.title}"? Hanya konten SEO yang dihapus, bukan produk terkait.`} labelYa="Ya, hapus">Hapus</ConfirmButton>
                       </form>
                     </div>
                   </td>

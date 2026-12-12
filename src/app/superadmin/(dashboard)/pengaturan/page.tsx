@@ -108,7 +108,7 @@ export default async function PengaturanWebsitePage({ searchParams }: Props) {
                         <Link href={`/superadmin/pengaturan?ubah=${l.id_layanan}`} className="btn-outline btn-sm">Ubah</Link>
                         <form action={hapusLayanan}>
                           <input type="hidden" name="id_layanan" value={l.id_layanan} />
-                          <ConfirmButton message={`Hapus layanan "${l.nama_layanan}"?`}>Hapus</ConfirmButton>
+                          <ConfirmButton message={`Hapus layanan "${l.nama_layanan}"?`} labelYa="Ya, hapus">Hapus</ConfirmButton>
                         </form>
                       </div>
                     </td>

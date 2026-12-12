@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { hashPassword, requireSuperadmin, verifyPassword } from "@/lib/auth";
 import { execute, isDuplicateError, queryOne } from "@/lib/db";
 import { type FormState, int, isEmail, isKodePos, isPhone, missing, str } from "@/lib/form";
+import { gagalPanel, selesaiPanel } from "@/lib/notif-server";
 import { deleteUpload, isUploadedFile, saveUpload } from "@/lib/upload";
 
 /*
@@ -12,14 +12,8 @@ import { deleteUpload, isUploadedFile, saveUpload } from "@/lib/upload";
  * Sequence Diagram 3.20. Setiap aksi memeriksa sesi Superadmin.
  */
 
-function selesai(path: string, pesan: string): never {
-  revalidatePath("/", "layout");
-  redirect(`${path}${path.includes("?") ? "&" : "?"}pesan=${encodeURIComponent(pesan)}`);
-}
-
-function gagal(path: string, galat: string): never {
-  redirect(`${path}${path.includes("?") ? "&" : "?"}galat=${encodeURIComponent(galat)}`);
-}
+const selesai = selesaiPanel;
+const gagal = gagalPanel;
 
 function cekPassword(fd: FormData, wajib: boolean): string | null | { error: string } {
   const pw = str(fd, "password");
@@ -52,13 +46,13 @@ export async function simpanAdmin(_prev: FormState, fd: FormData): Promise<FormS
     if (isDuplicateError(err)) return { error: "Email sudah dipakai akun admin lain." };
     throw err;
   }
-  selesai("/superadmin/karyawan", id ? "Akun admin berhasil diubah." : "Akun admin berhasil ditambahkan.");
+  return selesai("/superadmin/karyawan", id ? "Akun admin berhasil diubah." : "Akun admin berhasil ditambahkan.");
 }
 
 export async function hapusAdmin(fd: FormData) {
   await requireSuperadmin();
   await execute("DELETE FROM admin WHERE id_admin = ?", [int(fd, "id_admin")]);
-  selesai("/superadmin/karyawan", "Akun admin dihapus dan tidak dapat lagi mengakses area admin.");
+  return selesai("/superadmin/karyawan", "Akun admin dihapus", { nada: "bahaya", ikon: "hapus", pesan: "Akun tersebut tidak dapat lagi mengakses panel admin." });
 }
 
 // ---------------------------------------------------------------------------
@@ -90,7 +84,7 @@ export async function simpanUser(_prev: FormState, fd: FormData): Promise<FormSt
     if (isDuplicateError(err)) return { error: "Email sudah dipakai pelanggan lain." };
     throw err;
   }
-  selesai("/superadmin/pelanggan", id ? "Data pelanggan berhasil diubah." : "Pelanggan berhasil ditambahkan.");
+  return selesai("/superadmin/pelanggan", id ? "Data pelanggan berhasil diubah." : "Pelanggan berhasil ditambahkan.");
 }
 
 export async function hapusUser(fd: FormData) {
@@ -99,10 +93,10 @@ export async function hapusUser(fd: FormData) {
   // Riwayat transaksi tidak dihapus (Wireframe S04: periksa keterkaitan transaksi sebelum menghapus).
   const transaksi = await queryOne<{ n: number }>("SELECT COUNT(*) AS n FROM pesanan WHERE id_user = ?", [id]);
   if (transaksi && transaksi.n > 0) {
-    gagal("/superadmin/pelanggan", `Pelanggan memiliki ${transaksi.n} riwayat pesanan sehingga tidak dapat dihapus.`);
+    return gagal("/superadmin/pelanggan", `Pelanggan memiliki ${transaksi.n} riwayat pesanan sehingga tidak dapat dihapus.`);
   }
   await execute(`DELETE FROM "user" WHERE id_user = ?`, [id]);
-  selesai("/superadmin/pelanggan", "Akun pelanggan dihapus.");
+  return selesai("/superadmin/pelanggan", "Akun pelanggan dihapus", { nada: "bahaya", ikon: "hapus" });
 }
 
 // ---------------------------------------------------------------------------
@@ -170,13 +164,13 @@ export async function simpanLayanan(_prev: FormState, fd: FormData): Promise<For
   const values = [nama.slice(0, 100), biaya, str(fd, "estimasi").slice(0, 100) || null, fd.get("aktif") === "on" ? 1 : 0];
   if (id) await execute("UPDATE layanan_pengantaran SET nama_layanan=?, biaya=?, estimasi=?, aktif=? WHERE id_layanan=?", [...values, id]);
   else await execute("INSERT INTO layanan_pengantaran (nama_layanan, biaya, estimasi, aktif) VALUES (?,?,?,?)", values);
-  selesai("/superadmin/pengaturan", "Layanan pengantaran disimpan.");
+  return selesai("/superadmin/pengaturan", "Layanan pengantaran disimpan.");
 }
 
 export async function hapusLayanan(fd: FormData) {
   await requireSuperadmin();
   await execute("DELETE FROM layanan_pengantaran WHERE id_layanan = ?", [int(fd, "id_layanan")]);
-  selesai("/superadmin/pengaturan", "Layanan pengantaran dihapus.");
+  return selesai("/superadmin/pengaturan", "Layanan pengantaran dihapus", { nada: "bahaya", ikon: "hapus" });
 }
 
 export async function ubahPasswordSaya(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -211,11 +205,11 @@ export async function simpanCatatanSeo(_prev: FormState, fd: FormData): Promise<
     "INSERT INTO catatan_seo (fase, periode_mulai, periode_selesai, impressions, clicks, average_position, catatan) VALUES (?,?,?,?,?,?,?)",
     [fase, mulai, akhir, impressions, clicks, posisi, str(fd, "catatan") || null],
   );
-  selesai("/superadmin/monitoring-seo", "Data Search Console dicatat.");
+  return selesai("/superadmin/monitoring-seo", "Data Search Console dicatat.");
 }
 
 export async function hapusCatatanSeo(fd: FormData) {
   await requireSuperadmin();
   await execute("DELETE FROM catatan_seo WHERE id_catatan = ?", [int(fd, "id_catatan")]);
-  selesai("/superadmin/monitoring-seo", "Catatan dihapus.");
+  return selesai("/superadmin/monitoring-seo", "Catatan dihapus", { nada: "bahaya", ikon: "hapus" });
 }

@@ -76,3 +76,17 @@ export async function getPesananPelanggan(kode: string, idUser: number): Promise
 export async function getPesananById(id: number): Promise<DetailPesanan | null> {
   return withItems(await queryOne(`${SELECT} WHERE p.id_pesanan = ?`, [id]));
 }
+
+/** Detail pesanan berdasarkan kode untuk Admin / Superadmin (mis. membuka invoice pelanggan). */
+export async function getPesananByKode(kode: string): Promise<DetailPesanan | null> {
+  return withItems(await queryOne(`${SELECT} WHERE p.kode_pesanan = ?`, [kode]));
+}
+
+/** Ulasan yang diberikan pelanggan untuk pesanan tertentu (ditampilkan di panel admin). */
+export async function getUlasanPesanan(idPesanan: number) {
+  return query<{ id_produk: number; nama_produk: string; slug: string; rating: number; komentar: string; tanggal_ulasan: Date }>(
+    `SELECT u.id_produk, pr.nama_produk, pr.slug, u.rating, u.komentar, u.tanggal_ulasan
+     FROM ulasan u JOIN produk pr ON pr.id_produk = u.id_produk WHERE u.id_pesanan = ? ORDER BY u.tanggal_ulasan`,
+    [idPesanan],
+  );
+}

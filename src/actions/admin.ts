@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { hashPassword, requireStaff, verifyPassword } from "@/lib/auth";
 import { execute, isDuplicateError, isForeignKeyError, queryOne, transaction } from "@/lib/db";
 import { slugify } from "@/lib/format";
 import { type FormState, int, isEmail, isSlug, str, wajib } from "@/lib/form";
+import { gagalPanel, selesaiPanel } from "@/lib/notif-server";
 import { terapkanHasilPembayaran } from "@/lib/payment";
 import { getHalamanStatis } from "@/lib/seo";
 import { deleteUpload, isUploadedFile, saveUpload } from "@/lib/upload";
@@ -15,14 +15,8 @@ import { deleteUpload, isUploadedFile, saveUpload } from "@/lib/upload";
  * Sequence Diagram 3.17–3.19. Setiap aksi memeriksa sesi Admin/Superadmin.
  */
 
-function selesai(path: string, pesan: string): never {
-  revalidatePath("/", "layout");
-  redirect(`${path}${path.includes("?") ? "&" : "?"}pesan=${encodeURIComponent(pesan)}`);
-}
-
-function gagal(path: string, galat: string): never {
-  redirect(`${path}${path.includes("?") ? "&" : "?"}galat=${encodeURIComponent(galat)}`);
-}
+const selesai = selesaiPanel;
+const gagal = gagalPanel;
 
 async function slugUnik(table: "produk" | "kategori", base: string, kecualiId?: number): Promise<string> {
   const idCol = table === "produk" ? "id_produk" : "id_kategori";
@@ -81,7 +75,7 @@ export async function simpanProduk(_prev: FormState, fd: FormData): Promise<Form
     );
     // Menyelaraskan alt image pada konten SEO produk (bila ada).
     if (alt) await execute("UPDATE konten_seo SET alt_image = ? WHERE id_produk = ?", [alt, id]);
-    selesai("/admin/produk", "Produk berhasil diubah.");
+    return selesai("/admin/produk", "Produk berhasil diubah", { pesan: `Perubahan "${nama}" langsung tampil di katalog.` });
   }
   const slug = await slugUnik("produk", slugify(nama));
   await execute(
@@ -89,24 +83,24 @@ export async function simpanProduk(_prev: FormState, fd: FormData): Promise<Form
      VALUES (?,?,?,?,?,?,?,?,?)`,
     [...values, slug],
   );
-  selesai("/admin/produk", "Produk berhasil ditambahkan.");
+  return selesai("/admin/produk", "Produk berhasil ditambahkan", { pesan: `"${nama}" sudah tampil di katalog pelanggan.` });
 }
 
 export async function hapusProduk(fd: FormData) {
   await requireStaff();
   const id = int(fd, "id_produk");
   const produk = await queryOne<{ gambar: string | null }>("SELECT gambar FROM produk WHERE id_produk = ?", [id]);
-  if (!produk) gagal("/admin/produk", "Produk tidak ditemukan.");
+  if (!produk) return gagal("/admin/produk", "Produk tidak ditemukan.");
   try {
     await execute("DELETE FROM produk WHERE id_produk = ?", [id]);
   } catch (err) {
     if (isForeignKeyError(err)) {
-      gagal("/admin/produk", "Produk sudah tercatat dalam riwayat pesanan sehingga tidak dapat dihapus. Ubah datanya bila perlu.");
+      return gagal("/admin/produk", "Produk sudah tercatat dalam riwayat pesanan sehingga tidak dapat dihapus. Ubah datanya bila perlu.");
     }
     throw err;
   }
   await deleteUpload("produk", produk.gambar);
-  selesai("/admin/produk", "Produk berhasil dihapus.");
+  return selesai("/admin/produk", "Produk berhasil dihapus", { nada: "bahaya", ikon: "hapus", pesan: "Produk tidak lagi tampil di katalog." });
 }
 
 // ---------------------------------------------------------------------------
@@ -122,25 +116,25 @@ export async function simpanKategori(_prev: FormState, fd: FormData): Promise<Fo
   if (kembar) return { error: "Kategori dengan nama ini sudah ada.", field: "nama_kategori" };
   if (id) {
     await execute("UPDATE kategori SET nama_kategori = ?, deskripsi = ? WHERE id_kategori = ?", [nama, str(fd, "deskripsi"), id]);
-    selesai("/admin/kategori", "Kategori berhasil disimpan.");
+    return selesai("/admin/kategori", "Kategori berhasil disimpan.");
   }
   const slug = await slugUnik("kategori", slugify(nama));
   await execute("INSERT INTO kategori (nama_kategori, slug, deskripsi) VALUES (?,?,?)", [nama, slug, str(fd, "deskripsi")]);
-  selesai("/admin/kategori", "Kategori berhasil disimpan.");
+  return selesai("/admin/kategori", "Kategori berhasil disimpan.");
 }
 
 export async function hapusKategori(fd: FormData) {
   await requireStaff();
   const id = int(fd, "id_kategori");
   const kat = await queryOne<{ slug: string }>("SELECT slug FROM kategori WHERE id_kategori = ?", [id]);
-  if (!kat) gagal("/admin/kategori", "Kategori tidak ditemukan.");
+  if (!kat) return gagal("/admin/kategori", "Kategori tidak ditemukan.");
   const dipakai = await queryOne<{ n: number }>("SELECT COUNT(*) AS n FROM produk WHERE id_kategori = ?", [id]);
   if (dipakai && dipakai.n > 0) {
-    gagal("/admin/kategori", `Kategori masih dipakai ${dipakai.n} produk. Pindahkan produk ke kategori lain terlebih dahulu.`);
+    return gagal("/admin/kategori", `Kategori masih dipakai ${dipakai.n} produk. Pindahkan produk ke kategori lain terlebih dahulu.`);
   }
   await execute("DELETE FROM konten_seo WHERE url = ?", [`/kategori/${kat.slug}`]);
   await execute("DELETE FROM kategori WHERE id_kategori = ?", [id]);
-  selesai("/admin/kategori", "Kategori berhasil dihapus.");
+  return selesai("/admin/kategori", "Kategori berhasil dihapus", { nada: "bahaya", ikon: "hapus" });
 }
 
 // ---------------------------------------------------------------------------
@@ -156,14 +150,14 @@ export async function verifikasiPembayaran(fd: FormData) {
     [id],
   );
   if (!p || p.metode_pembayaran !== "transfer_manual" || p.status_pembayaran !== "menunggu_verifikasi") {
-    gagal(back, "Pembayaran ini tidak sedang menunggu verifikasi transfer manual.");
+    return gagal(back, "Pembayaran ini tidak sedang menunggu verifikasi transfer manual.");
   }
   if (str(fd, "keputusan") === "terima") {
     await terapkanHasilPembayaran(id, "lunas", `TRF-${p.kode_pesanan}`);
-    selesai(back, "Pembayaran diverifikasi: lunas.");
+    return selesai(back, "Pembayaran diverifikasi: lunas", { pesan: "Pelanggan kini melihat status Lunas dan dapat membuka invoice. Lanjutkan dengan menyiapkan pesanan." });
   }
   await terapkanHasilPembayaran(id, "gagal");
-  selesai(back, "Bukti transfer ditolak. Pelanggan diminta mengulang pembayaran.");
+  return selesai(back, "Bukti transfer ditolak", { nada: "bahaya", ikon: "batal", pesan: "Pelanggan melihat pembayaran gagal dan diminta mengulang pembayaran." });
 }
 
 export async function ubahStatusPesanan(fd: FormData) {
@@ -175,7 +169,7 @@ export async function ubahStatusPesanan(fd: FormData) {
     "SELECT status_pesanan, metode_pengiriman FROM pesanan WHERE id_pesanan = ?",
     [id],
   );
-  if (!p) gagal("/admin/pesanan", "Pesanan tidak ditemukan.");
+  if (!p) return gagal("/admin/pesanan", "Pesanan tidak ditemukan.");
 
   const antar = p.metode_pengiriman === "pengantaran";
   const ubah = async (pesanan: string, pengiriman: string, extra = "", params: (string | null)[] = []) => {
@@ -187,37 +181,37 @@ export async function ubahStatusPesanan(fd: FormData) {
 
   switch (aksi) {
     case "siapkan":
-      if (p.status_pesanan !== "dibayar") gagal(back, "Pesanan hanya dapat disiapkan setelah pembayaran terkonfirmasi.");
+      if (p.status_pesanan !== "dibayar") return gagal(back, "Pesanan hanya dapat disiapkan setelah pembayaran terkonfirmasi.");
       await ubah("disiapkan", "disiapkan");
-      return selesai(back, "Status pesanan: disiapkan.");
+      return selesai(back, "Status pesanan: disiapkan", { pesan: "Pelanggan melihat pesanannya sedang disiapkan." });
     case "kirim": {
-      if (!antar || p.status_pesanan !== "disiapkan") gagal(back, "Pesanan pengantaran harus berstatus disiapkan.");
+      if (!antar || p.status_pesanan !== "disiapkan") return gagal(back, "Pesanan pengantaran harus berstatus disiapkan.");
       const tgl = str(fd, "tanggal_kirim");
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl)) gagal(back, "Tanggal kirim wajib diisi.");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl)) return gagal(back, "Tanggal kirim wajib diisi.");
       await ubah("dikirim", "dikirim", ", tanggal_kirim = ?, no_resi = ?", [tgl, str(fd, "no_resi").slice(0, 100) || null]);
-      return selesai(back, "Status pesanan: dikirim.");
+      return selesai(back, "Status pesanan: dikirim", { pesan: "Pelanggan melihat tanggal kirim dan no. resi, lalu dapat mengonfirmasi saat barang diterima." });
     }
     case "diterima":
-      if (!antar || p.status_pesanan !== "dikirim") gagal(back, "Pesanan harus berstatus dikirim.");
+      if (!antar || p.status_pesanan !== "dikirim") return gagal(back, "Pesanan harus berstatus dikirim.");
       await ubah("selesai", "diterima");
-      return selesai(back, "Pesanan diterima pelanggan. Status: selesai.");
+      return selesai(back, "Pesanan selesai", { pesan: "Ditandai diterima. Pelanggan kini dapat memberi ulasan." });
     case "siap_diambil":
-      if (antar || p.status_pesanan !== "disiapkan") gagal(back, "Pesanan pickup harus berstatus disiapkan.");
+      if (antar || p.status_pesanan !== "disiapkan") return gagal(back, "Pesanan pickup harus berstatus disiapkan.");
       await ubah("siap_diambil", "siap_diambil");
-      return selesai(back, "Status pesanan: siap diambil.");
+      return selesai(back, "Status pesanan: siap diambil", { pesan: "Pelanggan melihat pesanan siap diambil beserta alamat pengambilan." });
     case "diambil": {
-      if (antar || p.status_pesanan !== "siap_diambil") gagal(back, "Pesanan harus berstatus siap diambil.");
+      if (antar || p.status_pesanan !== "siap_diambil") return gagal(back, "Pesanan harus berstatus siap diambil.");
       const tgl = str(fd, "tanggal_diambil");
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl)) gagal(back, "Tanggal pengambilan wajib diisi.");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl)) return gagal(back, "Tanggal pengambilan wajib diisi.");
       await ubah("selesai", "diambil", ", tanggal_diambil = ?", [tgl]);
-      return selesai(back, "Barang telah diambil. Status: selesai.");
+      return selesai(back, "Barang telah diambil", { pesan: "Pesanan selesai. Pelanggan kini dapat memberi ulasan." });
     }
     case "batalkan":
       if (p.status_pesanan !== "menunggu_pembayaran") {
-        gagal(back, "Hanya pesanan yang belum dibayar yang dapat dibatalkan.");
+        return gagal(back, "Hanya pesanan yang belum dibayar yang dapat dibatalkan.");
       }
       await execute("UPDATE pesanan SET status_pesanan = 'dibatalkan' WHERE id_pesanan = ?", [id]);
-      return selesai(back, "Pesanan dibatalkan.");
+      return selesai(back, "Pesanan dibatalkan", { nada: "bahaya", ikon: "batal", pesan: "Pelanggan melihat pesanan ini berstatus Dibatalkan." });
     default:
       return gagal(back, "Aksi tidak dikenal.");
   }
@@ -331,13 +325,13 @@ export async function simpanSeo(_prev: FormState, fd: FormData): Promise<FormSta
     if (isDuplicateError(err)) return { error: "Halaman/produk ini sudah memiliki konten SEO. Ubah konten yang sudah ada.", field: idProduk ? "id_produk" : "url_halaman" };
     throw err;
   }
-  selesai("/admin/seo", id ? "Konten SEO berhasil diubah." : "Konten SEO berhasil ditambahkan.");
+  return selesai("/admin/seo", id ? "Konten SEO berhasil diubah." : "Konten SEO berhasil ditambahkan.");
 }
 
 export async function hapusSeo(fd: FormData) {
   await requireStaff();
   await execute("DELETE FROM konten_seo WHERE id_seo = ?", [int(fd, "id_seo")]);
-  selesai("/admin/seo", "Konten SEO berhasil dihapus. Halaman kembali memakai metadata bawaan.");
+  return selesai("/admin/seo", "Konten SEO dihapus", { nada: "bahaya", ikon: "hapus", pesan: "Halaman kembali memakai metadata bawaan." });
 }
 
 // ---------------------------------------------------------------------------
@@ -346,7 +340,7 @@ export async function hapusSeo(fd: FormData) {
 export async function tandaiPertanyaan(fd: FormData) {
   await requireStaff();
   await execute("UPDATE pertanyaan SET sudah_ditanggapi = 1 - sudah_ditanggapi WHERE id_pertanyaan = ?", [int(fd, "id_pertanyaan")]);
-  selesai("/admin/pertanyaan", "Status pertanyaan diperbarui.");
+  return selesai("/admin/pertanyaan", "Status pertanyaan diperbarui.");
 }
 
 // ---------------------------------------------------------------------------

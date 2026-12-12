@@ -51,7 +51,7 @@ export default async function KelolaPelangganPage({ searchParams }: Props) {
                       <Link href={`/superadmin/pelanggan?ubah=${u.id_user}#form`} className="btn-outline btn-sm">Ubah</Link>
                       <form action={hapusUser}>
                         <input type="hidden" name="id_user" value={u.id_user} />
-                        <ConfirmButton message={`Hapus akun "${u.nama}"? Akun yang memiliki riwayat pesanan tidak dapat dihapus.`}>Hapus</ConfirmButton>
+                        <ConfirmButton message={`Hapus akun "${u.nama}"? Akun yang memiliki riwayat pesanan tidak dapat dihapus.`} labelYa="Ya, hapus">Hapus</ConfirmButton>
                       </form>
                     </div>
                   </td>

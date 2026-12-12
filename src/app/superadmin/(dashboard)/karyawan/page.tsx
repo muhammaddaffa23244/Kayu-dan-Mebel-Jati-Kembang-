@@ -47,7 +47,7 @@ export default async function KelolaKaryawanPage({ searchParams }: Props) {
                           <Link href={`/superadmin/karyawan?ubah=${a.id_admin}`} className="btn-outline btn-sm">Ubah</Link>
                           <form action={hapusAdmin}>
                             <input type="hidden" name="id_admin" value={a.id_admin} />
-                            <ConfirmButton message={`Hapus akun admin "${a.nama}"? Akun tidak dapat mengakses area admin setelah dihapus.`}>Hapus</ConfirmButton>
+                            <ConfirmButton message={`Hapus akun admin "${a.nama}"? Akun tidak dapat mengakses area admin setelah dihapus.`} labelYa="Ya, hapus">Hapus</ConfirmButton>
                           </form>
                         </div>
                       </td>

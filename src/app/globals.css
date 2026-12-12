@@ -603,6 +603,15 @@ html.lenis body {
 .wadah-notif {
   padding-bottom: env(safe-area-inset-bottom);
 }
+.wadah-notif[data-posisi="atas"] {
+  padding-bottom: 0;
+}
+.wadah-notif[data-posisi="atas"] .notif {
+  animation-name: notif-masuk-atas;
+}
+.wadah-notif[data-posisi="atas"] .notif-bungkus[data-keluar] .notif {
+  animation-name: notif-keluar-atas;
+}
 .notif-bungkus {
   display: grid;
   grid-template-rows: 1fr;
@@ -627,6 +636,22 @@ html.lenis body {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+@keyframes notif-masuk-atas {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes notif-keluar-atas {
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
   }
 }
 @keyframes notif-keluar {
@@ -695,7 +720,8 @@ html.lenis body {
 }
 /* "Kurangi gerakan": kartu cukup memudar masuk/keluar, ikon tidak bergoyang. */
 @media (prefers-reduced-motion: reduce) {
-  .notif {
+  .notif,
+  .wadah-notif[data-posisi="atas"] .notif {
     animation-name: notif-pudar;
     animation-duration: 0.25s;
   }

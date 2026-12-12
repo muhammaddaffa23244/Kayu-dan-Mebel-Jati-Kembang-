@@ -1,4 +1,6 @@
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { COOKIE_NOTIF, idNotif, type Notif } from "./notif";
 
 /**
@@ -12,4 +14,19 @@ export async function kirimNotif(n: Omit<Notif, "id">): Promise<void> {
     sameSite: "lax",
     httpOnly: false,
   });
+}
+
+type OpsiSelesai = { pesan?: string; nada?: Notif["nada"]; ikon?: Notif["ikon"] };
+
+/** Panel admin/superadmin: tindakan berhasil → notifikasi (hijau, atau merah untuk hapus/batal) lalu kembali ke `path`. */
+export async function selesaiPanel(path: string, judul: string, opsi: OpsiSelesai = {}): Promise<never> {
+  revalidatePath("/", "layout");
+  await kirimNotif({ nada: opsi.nada ?? "sukses", judul: judul.replace(/\.$/, ""), pesan: opsi.pesan, ikon: opsi.ikon });
+  redirect(path);
+}
+
+/** Panel admin/superadmin: tindakan ditolak aturan → notifikasi kuning lalu kembali ke `path`. */
+export async function gagalPanel(path: string, galat: string): Promise<never> {
+  await kirimNotif({ nada: "peringatan", judul: "Tindakan tidak dapat dilakukan", pesan: galat });
+  redirect(path);
 }
