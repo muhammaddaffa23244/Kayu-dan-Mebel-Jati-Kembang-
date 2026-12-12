@@ -1,0 +1,65 @@
+"use client";
+
+import { useState } from "react";
+import { useFormStatus } from "react-dom";
+import { Icon } from "@/components/ui/Icon";
+import { formatRupiah } from "@/lib/format";
+
+const MAX = 99;
+
+function Tombol() {
+  const { pending, data } = useFormStatus();
+  const aksi = data?.get("aksi");
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      <button type="submit" name="aksi" value="keranjang" disabled={pending} className="btn-dark btn-lg">
+        <Icon name="keranjang" className="h-5 w-5" />
+        {pending && aksi === "keranjang" ? "Memproses…" : "Tambah ke keranjang"}
+      </button>
+      <button type="submit" name="aksi" value="beli" disabled={pending} className="btn-accent btn-lg">
+        {pending && aksi === "beli" ? "Memproses…" : "Beli sekarang"}
+      </button>
+    </div>
+  );
+}
+
+/** Formulir beli di halaman produk: jumlah (−/+), subtotal, tambah ke keranjang atau beli langsung. */
+export function FormBeli({ action, idProduk, harga }: { action: (fd: FormData) => Promise<void>; idProduk: number; harga: number }) {
+  const [jumlah, setJumlah] = useState(1);
+  const atur = (n: number) => setJumlah(Math.min(MAX, Math.max(1, Number.isFinite(n) ? Math.floor(n) : 1)));
+
+  return (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="id_produk" value={idProduk} />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <label htmlFor="jumlah" className="label">Jumlah</label>
+          <div className="flex items-center rounded-lg border border-kayu-200 bg-white">
+            <button type="button" onClick={() => atur(jumlah - 1)} disabled={jumlah <= 1} aria-label="Kurangi jumlah" className="h-11 w-11 text-lg text-kayu-800 hover:bg-kayu-50 disabled:text-stone-300">
+              −
+            </button>
+            <input
+              id="jumlah"
+              name="jumlah"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={MAX}
+              value={jumlah}
+              onChange={(e) => atur(Number(e.target.value))}
+              className="h-11 w-14 border-x border-kayu-200 text-center text-sm font-semibold [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
+            />
+            <button type="button" onClick={() => atur(jumlah + 1)} disabled={jumlah >= MAX} aria-label="Tambah jumlah" className="h-11 w-11 text-lg text-kayu-800 hover:bg-kayu-50 disabled:text-stone-300">
+              +
+            </button>
+          </div>
+        </div>
+        <div className="text-right">
+          <p className="text-xs text-stone-500">Subtotal</p>
+          <p className="text-xl font-bold text-kayu-950" aria-live="polite">{formatRupiah(harga * jumlah)}</p>
+        </div>
+      </div>
+      <Tombol />
+    </form>
+  );
+}

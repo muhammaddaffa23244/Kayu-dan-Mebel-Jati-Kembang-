@@ -1,7 +1,12 @@
-import type { NextConfig } from "next";
+﻿import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  experimental: {
+    serverActions: {
+      // unggahan gambar produk, logo, dan bukti transfer (maks. 2 MB per file)
+      bodySizeLimit: "3mb",
+    },
+  },
 };
 
 export default nextConfig;

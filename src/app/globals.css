@@ -1,0 +1,595 @@
+@import "tailwindcss";
+
+@theme {
+  /* Palet "Jati klasik": cokelat jati tua, aksen emas madu, latar krem. */
+  --color-kayu-50: #fbf7f1;
+  --color-kayu-100: #f4eadc;
+  --color-kayu-200: #eadbc8;
+  --color-kayu-300: #d9bf9c;
+  --color-kayu-400: #b98b5e;
+  --color-kayu-500: #9f6e3d;
+  --color-kayu-600: #8a5a2b;
+  --color-kayu-700: #6e4523;
+  --color-kayu-800: #5a3720;
+  --color-kayu-900: #4a2e1a;
+  --color-kayu-950: #2b1d12;
+  --color-madu-100: #f8e9cc;
+  --color-madu-300: #e5b868;
+  --color-madu-400: #d9a046;
+  --color-madu-500: #c8892b;
+  --color-madu-600: #a86f1d;
+
+  /*
+   * Bayangan "serat": berlapis dan diwarnai cokelat jati (bukan abu-abu), supaya kartu dan
+   * tombol terasa seperti papan kayu yang sedikit terangkat dari permukaan, bukan datar.
+   */
+  --shadow-serat-sm: 0 1px 2px rgb(43 29 18 / 0.06), 0 3px 8px -3px rgb(43 29 18 / 0.1);
+  --shadow-serat: 0 1px 2px rgb(43 29 18 / 0.05), 0 8px 18px -8px rgb(43 29 18 / 0.18), 0 22px 44px -24px rgb(43 29 18 / 0.22);
+  --shadow-serat-lg: 0 2px 4px rgb(43 29 18 / 0.06), 0 16px 32px -12px rgb(43 29 18 / 0.26), 0 44px 80px -36px rgb(43 29 18 / 0.36);
+
+  --ease-lentur: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /*
+   * Semua utilitas "transition" memakai durasi & kurva ini secara bawaan: mulai cepat lalu
+   * melambat lembut (ease-out), sehingga hover terasa mulus, tidak patah-patah.
+   */
+  --default-transition-duration: 320ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+ * Satu keluarga huruf untuk seluruh teks: Lucida Bright. Bila tidak terpasang di perangkat,
+ * dipakai Charis SIL (dimuat lewat next/font di src/app/layout.tsx), lalu Georgia/serif bawaan.
+ */
+@theme inline {
+  --font-sans: "Lucida Bright", "Lucida Serif", var(--font-cadangan), Georgia, "Times New Roman", serif;
+  --font-display: "Lucida Bright", "Lucida Serif", var(--font-cadangan), Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    /* Tautan #anchor berhenti di bawah navbar yang menempel. */
+    scroll-padding-top: 5.5rem;
+  }
+  /* Bila Lenis tidak aktif (mis. JavaScript mati), tautan #anchor tetap meluncur halus. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.lenis) {
+      scroll-behavior: smooth;
+    }
+  }
+  /* iPhone memperbesar layar otomatis bila huruf kolom isian < 16px; cegah di layar HP. */
+  @media (max-width: 639px) {
+    input:not([type="checkbox"], [type="radio"], [type="range"]),
+    select,
+    textarea {
+      font-size: max(16px, 1em) !important;
+    }
+  }
+  img,
+  video {
+    -webkit-user-drag: none;
+  }
+  body {
+    @apply bg-white font-sans text-kayu-950 antialiased;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+  }
+  .font-display {
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-madu-500;
+  }
+  ::selection {
+    @apply bg-madu-300/60 text-kayu-950;
+  }
+}
+
+/*
+ * Tombol: saat ditekan mengecil sedikit dengan cepat (80ms) lalu kembali dengan lembut,
+ * terasa seperti tombol fisik. Hanya transform & warna yang dianimasikan (ringan untuk GPU).
+ */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap transition select-none active:scale-[0.97] active:duration-75 disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100;
+  -webkit-touch-callout: none;
+}
+
+@utility card {
+  @apply rounded-2xl border border-kayu-100/90 bg-white shadow-serat-sm;
+}
+
+@layer components {
+  /* Lebar isi: 6xl di laptop/MacBook, 7xl di monitor PC besar; tepi aman untuk poni iPhone. */
+  .container-page {
+    @apply mx-auto w-full max-w-6xl 2xl:max-w-7xl;
+    --tepi: 1rem;
+    padding-left: max(var(--tepi), env(safe-area-inset-left));
+    padding-right: max(var(--tepi), env(safe-area-inset-right));
+    @variant sm {
+      --tepi: 1.5rem;
+    }
+  }
+
+  /* Tombol "dipernis": gradasi dari atas, kilap tipis di tepi atas, dan bayangan berwarna. */
+  .btn-primary,
+  .btn-dark {
+    @apply btn text-kayu-50 hover:-translate-y-0.5;
+    background-image: linear-gradient(180deg, var(--color-kayu-800), var(--color-kayu-950));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 1px 2px rgb(43 29 18 / 0.3),
+      0 8px 18px -8px rgb(43 29 18 / 0.55);
+  }
+  .btn-primary {
+    background-image: linear-gradient(180deg, var(--color-kayu-700), var(--color-kayu-900));
+  }
+  .btn-accent {
+    @apply btn text-kayu-950 hover:-translate-y-0.5;
+    background-image: linear-gradient(180deg, var(--color-madu-300), var(--color-madu-500));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      0 1px 2px rgb(110 69 35 / 0.3),
+      0 10px 22px -10px rgb(168 111 29 / 0.75);
+  }
+  .btn-light {
+    @apply btn border border-white/25 bg-white/5 text-kayu-50 hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/15;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  }
+  .btn-outline {
+    @apply btn border border-kayu-200 bg-white text-kayu-900 shadow-serat-sm hover:-translate-y-0.5 hover:border-kayu-300 hover:bg-kayu-50;
+  }
+  .btn-danger {
+    @apply btn text-white hover:-translate-y-0.5;
+    background-image: linear-gradient(180deg, #c53030, #991b1b);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 8px 18px -8px rgb(153 27 27 / 0.6);
+  }
+  /* Kilau pernis yang melintas saat tombol disorot mouse. */
+  .btn-primary,
+  .btn-dark,
+  .btn-accent,
+  .btn-danger,
+  .kilau {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .btn-primary::after,
+  .btn-dark::after,
+  .btn-accent::after,
+  .btn-danger::after,
+  .kilau::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.38) 48%, rgb(255 255 255 / 0.12) 54%, transparent 68%);
+    transform: translateX(-130%);
+    transition: transform 0.9s var(--ease-lentur);
+    will-change: transform;
+  }
+  @media (hover: hover) {
+    .btn-primary:hover::after,
+    .btn-dark:hover::after,
+    .btn-accent:hover::after,
+    .btn-danger:hover::after,
+    .kilau:hover::after {
+      transform: translateX(130%);
+    }
+  }
+  .btn-sm {
+    @apply px-3.5 py-1.5 text-xs;
+  }
+  .btn-lg {
+    @apply px-7 py-3.5 text-base;
+  }
+  .link {
+    @apply font-semibold text-kayu-700 underline decoration-kayu-300 decoration-2 underline-offset-[5px] transition hover:text-kayu-900 hover:decoration-madu-500;
+  }
+  /* Garis bawah yang tumbuh dari kiri saat disorot (menu footer, tautan teks). */
+  .garis-tumbuh {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1.5px;
+    padding-bottom: 1px;
+    transition: background-size 0.35s var(--ease-lentur), color 0.2s;
+  }
+  @media (hover: hover) {
+    .garis-tumbuh:hover {
+      background-size: 100% 1.5px;
+    }
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-semibold text-kayu-900;
+  }
+  .input {
+    @apply w-full min-h-11 rounded-xl border border-kayu-200 bg-white px-3.5 py-2.5 text-sm text-kayu-950 transition placeholder:text-stone-400 hover:border-kayu-300 focus:border-madu-500 focus:outline-none focus:ring-4 focus:ring-madu-300/35 aria-[invalid=true]:border-red-400 aria-[invalid=true]:ring-red-200/60;
+    box-shadow: inset 0 1px 2px rgb(43 29 18 / 0.06);
+  }
+  .hint {
+    @apply mt-1.5 text-xs text-stone-500;
+  }
+  .card-pad {
+    @apply card p-5 sm:p-6;
+  }
+  /*
+   * Kartu yang terangkat saat disorot. Bayangan besar TIDAK dianimasikan langsung (berat:
+   * browser menggambar ulang tiap frame); bayangan disiapkan di lapisan ::before lalu hanya
+   * opacity-nya yang berubah, sehingga dikerjakan GPU dan tetap mulus 60fps.
+   */
+  .angkat {
+    position: relative;
+    isolation: isolate;
+    transition:
+      translate 0.5s var(--ease-lentur),
+      border-color 0.4s var(--ease-lentur);
+  }
+  .angkat::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: var(--shadow-serat-lg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s var(--ease-lentur);
+  }
+  @media (hover: hover) {
+    .angkat:hover {
+      translate: 0 -5px;
+    }
+    .angkat:hover::before {
+      opacity: 1;
+    }
+  }
+  .angkat:active {
+    translate: 0 -2px;
+    transition-duration: 0.12s;
+  }
+  /* Foto yang membesar halus saat kartunya disorot (tanpa getar di akhir animasi). */
+  .foto-halus {
+    backface-visibility: hidden;
+    transform: translateZ(0);
+    transition:
+      scale 0.9s var(--ease-lentur),
+      filter 0.6s var(--ease-lentur);
+  }
+  .h-page {
+    @apply font-display text-3xl leading-tight font-semibold text-kayu-950 md:text-4xl;
+  }
+  .h-section {
+    @apply font-display text-xl font-semibold text-kayu-950;
+  }
+  .table-wrap {
+    @apply overflow-x-auto rounded-2xl border border-kayu-100 bg-white shadow-serat-sm;
+  }
+  .table {
+    @apply w-full text-left text-sm;
+  }
+  .table th {
+    @apply border-b border-kayu-100 bg-kayu-50/70 px-4 py-3 text-xs font-semibold text-kayu-700;
+  }
+  .table td {
+    @apply border-b border-kayu-100/70 px-4 py-3 align-top;
+  }
+  .table tbody tr {
+    @apply transition-colors hover:bg-kayu-50/50;
+  }
+  .table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .placeholder-img {
+    @apply flex flex-col items-center justify-center gap-2 bg-kayu-100 p-3 text-center text-xs text-kayu-600;
+    background-image: repeating-linear-gradient(100deg, transparent 0 14px, rgb(217 191 156 / 0.35) 14px 15px);
+  }
+}
+
+@layer components {
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-kayu-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-kayu-800 shadow-serat-sm transition hover:-translate-y-0.5 hover:border-kayu-400 active:scale-95 active:duration-75;
+  }
+  .chip-aktif {
+    @apply border-kayu-900 text-kayu-50 hover:border-kayu-900;
+    background-image: linear-gradient(180deg, var(--color-kayu-700), var(--color-kayu-900));
+  }
+  .wood-grain {
+    background-image:
+      repeating-linear-gradient(97deg, rgb(255 255 255 / 0.035) 0 2px, transparent 2px 22px),
+      repeating-linear-gradient(83deg, rgb(0 0 0 / 0.08) 0 1px, transparent 1px 37px);
+  }
+  /* Cahaya madu hangat di balik hero, ditumpuk di atas serat kayu. */
+  .hero-cahaya {
+    background-image:
+      radial-gradient(55% 60% at 78% 38%, rgb(217 160 70 / 0.26), transparent 70%),
+      radial-gradient(40% 50% at 8% 100%, rgb(200 137 43 / 0.14), transparent 70%),
+      repeating-linear-gradient(97deg, rgb(255 255 255 / 0.035) 0 2px, transparent 2px 22px),
+      repeating-linear-gradient(83deg, rgb(0 0 0 / 0.08) 0 1px, transparent 1px 37px);
+  }
+  /* Panel kaca untuk menu melayang (dropdown, menu akun). */
+  .panel-melayang {
+    @apply rounded-2xl border border-kayu-100 bg-white text-kayu-950 shadow-serat-lg;
+  }
+}
+
+/* Isi hero muncul berurutan saat halaman dibuka. */
+@keyframes muncul {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.muncul {
+  animation: muncul 0.65s var(--ease-lentur) both;
+  animation-delay: calc(var(--urut, 0) * 60ms);
+}
+/*
+ * Untuk judul & foto utama hero: hanya bergeser, tanpa mulai dari transparan, agar langsung
+ * terbaca dan dihitung Google sebagai konten utama yang cepat tampil (LCP, penting untuk SEO).
+ */
+@keyframes muncul-geser {
+  from {
+    transform: translateY(12px);
+  }
+  to {
+    transform: none;
+  }
+}
+.muncul-geser {
+  animation: muncul-geser 0.7s var(--ease-lentur) both;
+}
+
+/* Halaman baru masuk dengan halus saat pindah halaman (src/app/(public)/template.tsx). */
+@keyframes halaman-masuk {
+  from {
+    opacity: 0.5;
+    transform: translateY(8px);
+  }
+}
+.halaman-masuk {
+  /* "backwards": setelah selesai tidak menyisakan transform, jadi elemen fixed/sticky tetap normal */
+  animation: halaman-masuk 0.45s var(--ease-lentur) backwards;
+}
+
+/*
+ * Login staf: isi panel berganti saat peran dipilih (Admin ↔ Superadmin).
+ * Terjadi karena tindakan pengguna, jadi tetap aktif walau "kurangi gerakan" menyala.
+ */
+@keyframes ganti-peran {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.ganti-peran {
+  animation: ganti-peran 0.5s var(--ease-lentur) backwards;
+  animation-delay: calc(var(--urut, 0) * 55ms);
+}
+@keyframes lambang-peran {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-25deg);
+  }
+}
+.lambang-peran {
+  animation: lambang-peran 0.6s var(--ease-lentur) backwards;
+}
+
+/* Menu lipat (menu akun, menu HP, panel cari) terbuka dengan halus, tidak muncul mendadak. */
+@keyframes menu-buka {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+details[data-lipat][open] > :not(summary) {
+  animation: menu-buka 0.28s var(--ease-lentur) backwards;
+  transform-origin: top;
+}
+
+/* Kerangka saat memuat: kilau melintas memakai transform saja. */
+@keyframes kilau-kerangka {
+  to {
+    transform: translateX(100%);
+  }
+}
+.kerangka {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-kayu-100);
+}
+.kerangka::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+  animation: kilau-kerangka 1.3s ease-in-out infinite;
+}
+
+/*
+ * Animasi saat menggulir memakai CSS scroll-driven animation (Chrome, Edge, Safari 26+, Android, iOS 26+):
+ * berjalan di browser tanpa JavaScript sehingga tetap ringan di HP. Browser yang belum mendukung
+ * menampilkan isi seperti biasa tanpa animasi, jadi tidak ada konten yang tersembunyi.
+ */
+@keyframes tampil {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes paralaks {
+  to {
+    transform: translateY(70px);
+  }
+}
+@keyframes pudar-naik {
+  to {
+    opacity: 0.25;
+    transform: translateY(-40px);
+  }
+}
+@keyframes progres {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes nav-padat {
+  to {
+    opacity: 1;
+  }
+}
+/* Lapisan pekat navbar: hanya opacity yang berubah saat menggulir (tanpa gambar ulang). */
+.nav-gulir::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-kayu-950);
+  box-shadow: 0 14px 34px -14px rgb(0 0 0 / 0.7);
+  opacity: 0;
+  pointer-events: none;
+}
+.progres-gulir {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tampil {
+      animation: tampil linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+    /* Kartu dalam satu baris muncul sedikit bergantian. */
+    .tampil-grid > :nth-child(4n + 2) {
+      animation-range: entry 6% entry 81%;
+    }
+    .tampil-grid > :nth-child(4n + 3) {
+      animation-range: entry 12% entry 87%;
+    }
+    .tampil-grid > :nth-child(4n + 4) {
+      animation-range: entry 18% entry 93%;
+    }
+    .paralaks {
+      animation: paralaks linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+    .pudar-naik {
+      animation: pudar-naik linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
+    .progres-gulir {
+      animation: progres linear both;
+      animation-timeline: scroll(root);
+    }
+    .nav-gulir::before {
+      animation: nav-padat linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 140px;
+    }
+  }
+}
+
+/*
+ * "Kurangi gerakan" (prefers-reduced-motion) juga aktif otomatis bila "Animation effects" Windows
+ * dimatikan. Yang dimatikan hanya gerakan besar yang berjalan sendiri (paralaks & animasi gulir di
+ * atas, animasi masuk halaman/hero, kilau kerangka). Transisi kecil saat hover/klik tetap dipertahankan
+ * karena hanya terjadi atas tindakan pengguna; tanpanya tombol & kartu terasa melompat (kaku).
+ */
+@media (prefers-reduced-motion: reduce) {
+  .muncul,
+  .muncul-geser,
+  .halaman-masuk,
+  .kerangka::after {
+    animation: none;
+  }
+}
+
+/*
+ * Scrollbar bertema kayu: batang cokelat jati membulat di atas jalur krem, menyala madu saat
+ * disorot. Chrome, Edge, Safari & Opera memakai ::-webkit-scrollbar; Firefox memakai scrollbar-color.
+ */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+html::-webkit-scrollbar {
+  width: 13px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-kayu-50);
+}
+html::-webkit-scrollbar-track {
+  background: var(--color-kayu-100);
+  box-shadow: inset 1px 0 0 rgb(43 29 18 / 0.06);
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--color-kayu-500), var(--color-kayu-700)) padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--color-madu-400), var(--color-madu-600)) padding-box;
+}
+::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg, var(--color-madu-500), var(--color-kayu-600)) padding-box;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--color-kayu-600) var(--color-kayu-100);
+  }
+  * {
+    scrollbar-color: var(--color-kayu-400) transparent;
+    scrollbar-width: thin;
+  }
+}
+
+/* Aturan bawaan Lenis (guliran halus). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+  .card,
+  .table-wrap {
+    box-shadow: none;
+  }
+}

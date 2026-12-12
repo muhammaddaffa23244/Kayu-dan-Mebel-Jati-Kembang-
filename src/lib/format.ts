@@ -1,0 +1,46 @@
+export function formatRupiah(angka: number): string {
+  return "Rp" + new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Math.round(angka));
+}
+
+export function formatTanggal(value: Date | string | null | undefined, withTime = false): string {
+  if (!value) return "-";
+  const d = typeof value === "string" ? new Date(value) : value;
+  if (Number.isNaN(d.getTime())) return "-";
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+    ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
+    timeZone: "Asia/Jakarta",
+  }).format(d);
+}
+
+/** yyyy-mm-dd untuk input type="date" (zona waktu WIB). */
+export function toDateInput(value: Date | string | null | undefined): string {
+  if (!value) return "";
+  const d = typeof value === "string" ? new Date(value) : value;
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(d);
+}
+
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 150);
+}
+
+export function truncate(text: string, max: number): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  return clean.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
+}
+
+/** "Rina Kartika Sari" → "Rina S." agar nama lengkap pelanggan tidak ditampilkan di halaman publik. */
+export function namaSingkat(nama: string): string {
+  const bagian = nama.trim().split(/\s+/);
+  return bagian.length > 1 ? `${bagian[0]} ${bagian[bagian.length - 1][0].toUpperCase()}.` : bagian[0];
+}

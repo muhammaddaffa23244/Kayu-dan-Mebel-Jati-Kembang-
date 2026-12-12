@@ -1,0 +1,85 @@
+import Link from "next/link";
+import { gambarUrl, type Produk } from "@/lib/data";
+import { formatRupiah } from "@/lib/format";
+import { Icon, ikonKategori } from "@/components/ui/Icon";
+import { Stars } from "@/components/ui/Ui";
+
+/**
+ * Image SEO (Gambar 2.6): nama file deskriptif, atribut alt, ukuran
+ * (width/height) eksplisit, dan loading="lazy".
+ */
+export function ProductImage({
+  produk,
+  alt,
+  className = "",
+  width = 600,
+  height = 450,
+  eager = false,
+}: {
+  produk: Pick<Produk, "gambar" | "nama_produk" | "alt_gambar"> & { slug_kategori?: string };
+  alt?: string | null;
+  className?: string;
+  width?: number;
+  height?: number;
+  eager?: boolean;
+}) {
+  const src = gambarUrl(produk.gambar);
+  if (!src) {
+    return (
+      <div className={`placeholder-img ${className}`} style={{ aspectRatio: `${width} / ${height}` }}>
+        <Icon name={ikonKategori(produk.slug_kategori ?? "")} className={width >= 300 ? "h-10 w-10 opacity-70" : "h-6 w-6 opacity-70"} />
+        {width >= 300 && <span>Foto produk belum tersedia</span>}
+      </div>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- gambar disajikan dari folder unggahan lewat route handler
+    <img
+      src={src}
+      alt={alt || produk.alt_gambar || produk.nama_produk}
+      width={width}
+      height={height}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      className={`bg-stone-100 object-cover ${className}`}
+      style={{ aspectRatio: `${width} / ${height}` }}
+    />
+  );
+}
+
+export function ProductCard({ produk, headingLevel = "h3" }: { produk: Produk; headingLevel?: "h2" | "h3" }) {
+  const Heading = headingLevel;
+  return (
+    <article className="card angkat group flex w-full flex-col p-1.5 hover:border-kayu-200 sm:p-2">
+      <div className="relative isolate overflow-hidden rounded-xl">
+        <ProductImage produk={produk} className="foto-halus w-full group-hover:scale-[1.05]" />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute bottom-2.5 right-2.5 flex translate-y-2 items-center gap-1 rounded-full bg-kayu-950/85 px-3 py-1.5 text-xs font-semibold text-white opacity-0 ring-1 ring-white/10 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100"
+        >
+          Lihat detail <Icon name="panah" className="h-3.5 w-3.5" />
+        </span>
+        <Link
+          href={`/kategori/${produk.slug_kategori}`}
+          className="absolute left-2 top-2 z-10 max-w-[calc(100%-1rem)] truncate rounded-full bg-white/92 px-2.5 py-1 text-[11px] font-semibold text-kayu-800 shadow-serat-sm ring-1 ring-black/5 transition-colors hover:bg-white sm:left-2.5 sm:top-2.5 sm:text-xs"
+        >
+          {produk.nama_kategori}
+        </Link>
+      </div>
+      <div className="flex flex-1 flex-col px-1.5 pb-2 pt-3 sm:px-2.5 sm:pb-2.5 sm:pt-3.5">
+        <Heading className="font-display text-xl leading-[1.15] text-kayu-950 sm:text-2xl">
+          <Link href={`/produk/${produk.slug}`} className="after:absolute after:inset-0 hover:text-kayu-700">
+            {produk.nama_produk}
+          </Link>
+        </Heading>
+        <p className="mt-1 text-xs text-stone-500">Ukuran {produk.ukuran}</p>
+        {produk.jumlah_ulasan > 0 && produk.rating_rata !== null && (
+          <p className="mt-1.5 flex items-center gap-1 text-xs text-stone-600">
+            <Stars value={Number(produk.rating_rata)} /> ({produk.jumlah_ulasan})
+          </p>
+        )}
+        <p className="mt-auto pt-3 text-base font-bold tabular-nums sm:pt-4 sm:text-lg text-kayu-800 transition-colors group-hover:text-madu-600">{formatRupiah(produk.harga)}</p>
+      </div>
+    </article>
+  );
+}

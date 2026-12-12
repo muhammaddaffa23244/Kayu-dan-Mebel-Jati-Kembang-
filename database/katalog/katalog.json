@@ -1,0 +1,391 @@
+{
+ "sumber": "Katalog Canva \"CATALOG- UD.JATI KEMBANG\" (18 halaman). Harga di katalog tertulis +/- (perkiraan).",
+ "kategori": [
+  {
+   "slug": "kusen",
+   "nama": "Kusen",
+   "deskripsi": "Kusen pintu dan jendela berbahan kayu jati.",
+   "urutan": 1
+  },
+  {
+   "slug": "pintu",
+   "nama": "Pintu",
+   "deskripsi": "Daun pintu panel dan pintu ganda berbahan kayu jati.",
+   "urutan": 2
+  },
+  {
+   "slug": "jendela",
+   "nama": "Jendela",
+   "deskripsi": "Daun jendela berbahan kayu jati.",
+   "urutan": 3
+  },
+  {
+   "slug": "kursi",
+   "nama": "Kursi",
+   "deskripsi": "Kursi dan set kursi berbahan kayu jati.",
+   "urutan": 4
+  },
+  {
+   "slug": "meja",
+   "nama": "Meja",
+   "deskripsi": "Meja makan, meja tamu, dan meja kerja berbahan kayu jati.",
+   "urutan": 5
+  },
+  {
+   "slug": "dipan",
+   "nama": "Dipan",
+   "deskripsi": "Dipan atau rangka tempat tidur berbahan kayu jati.",
+   "urutan": 6
+  },
+  {
+   "slug": "rak",
+   "nama": "Rak",
+   "deskripsi": "Rak dinding dan rak buku berbahan kayu jati.",
+   "urutan": 7
+  },
+  {
+   "slug": "lemari",
+   "nama": "Lemari",
+   "deskripsi": "Lemari pakaian berbahan kayu jati.",
+   "urutan": 8
+  }
+ ],
+ "produk": [
+  {
+   "kategori": "kusen",
+   "model": "01",
+   "foto": "kusen-01.jpg",
+   "harga": 1000000,
+   "halaman_katalog": 2
+  },
+  {
+   "kategori": "kusen",
+   "model": "02",
+   "foto": "kusen-02.jpg",
+   "harga": 700000,
+   "halaman_katalog": 2
+  },
+  {
+   "kategori": "kusen",
+   "model": "03",
+   "foto": "kusen-03.jpg",
+   "harga": 400000,
+   "halaman_katalog": 2
+  },
+  {
+   "kategori": "kusen",
+   "model": "04",
+   "foto": "kusen-04.jpg",
+   "harga": 550000,
+   "halaman_katalog": 2
+  },
+  {
+   "kategori": "kusen",
+   "model": "05",
+   "foto": "kusen-05.jpg",
+   "harga": 450000,
+   "halaman_katalog": 3
+  },
+  {
+   "kategori": "kusen",
+   "model": "06",
+   "foto": "kusen-06.jpg",
+   "harga": 500000,
+   "halaman_katalog": 3
+  },
+  {
+   "kategori": "pintu",
+   "model": "01",
+   "foto": "pintu-01.jpg",
+   "harga": 500000,
+   "halaman_katalog": 4
+  },
+  {
+   "kategori": "pintu",
+   "model": "02",
+   "foto": "pintu-02.jpg",
+   "harga": 450000,
+   "halaman_katalog": 4
+  },
+  {
+   "kategori": "pintu",
+   "model": "03",
+   "foto": "pintu-03.jpg",
+   "harga": 1200000,
+   "halaman_katalog": 4
+  },
+  {
+   "kategori": "pintu",
+   "model": "04",
+   "foto": "pintu-04.jpg",
+   "harga": 1000000,
+   "halaman_katalog": 4
+  },
+  {
+   "kategori": "pintu",
+   "model": "05",
+   "foto": "pintu-05.jpg",
+   "harga": 500000,
+   "halaman_katalog": 5
+  },
+  {
+   "kategori": "pintu",
+   "model": "06",
+   "foto": "pintu-06.jpg",
+   "harga": 1500000,
+   "halaman_katalog": 5
+  },
+  {
+   "kategori": "jendela",
+   "model": "01",
+   "foto": "jendela-01.jpg",
+   "harga": 400000,
+   "halaman_katalog": 6
+  },
+  {
+   "kategori": "jendela",
+   "model": "02",
+   "foto": "jendela-02.jpg",
+   "harga": 350000,
+   "halaman_katalog": 6
+  },
+  {
+   "kategori": "jendela",
+   "model": "03",
+   "foto": "jendela-03.jpg",
+   "harga": 300000,
+   "halaman_katalog": 6
+  },
+  {
+   "kategori": "jendela",
+   "model": "04",
+   "foto": "jendela-04.jpg",
+   "harga": 350000,
+   "halaman_katalog": 6
+  },
+  {
+   "kategori": "jendela",
+   "model": "05",
+   "foto": "jendela-05.jpg",
+   "harga": 350000,
+   "halaman_katalog": 7
+  },
+  {
+   "kategori": "jendela",
+   "model": "06",
+   "foto": "jendela-06.jpg",
+   "harga": 450000,
+   "halaman_katalog": 7
+  },
+  {
+   "kategori": "kursi",
+   "model": "01",
+   "foto": "kursi-01.jpg",
+   "harga": 200000,
+   "halaman_katalog": 8
+  },
+  {
+   "kategori": "kursi",
+   "model": "02",
+   "foto": "kursi-02.jpg",
+   "harga": 150000,
+   "halaman_katalog": 8
+  },
+  {
+   "kategori": "kursi",
+   "model": "03",
+   "foto": "kursi-03.jpg",
+   "harga": 1500000,
+   "halaman_katalog": 8
+  },
+  {
+   "kategori": "kursi",
+   "model": "04",
+   "foto": "kursi-04.jpg",
+   "harga": 200000,
+   "halaman_katalog": 8
+  },
+  {
+   "kategori": "kursi",
+   "model": "05",
+   "foto": "kursi-05.jpg",
+   "harga": 120000,
+   "halaman_katalog": 9
+  },
+  {
+   "kategori": "kursi",
+   "model": "06",
+   "foto": "kursi-06.jpg",
+   "harga": 2300000,
+   "halaman_katalog": 9
+  },
+  {
+   "kategori": "meja",
+   "model": "01",
+   "foto": "meja-01.jpg",
+   "harga": 1300000,
+   "halaman_katalog": 10
+  },
+  {
+   "kategori": "meja",
+   "model": "02",
+   "foto": "meja-02.jpg",
+   "harga": 850000,
+   "halaman_katalog": 10
+  },
+  {
+   "kategori": "meja",
+   "model": "03",
+   "foto": "meja-03.jpg",
+   "harga": 350000,
+   "halaman_katalog": 10
+  },
+  {
+   "kategori": "meja",
+   "model": "04",
+   "foto": "meja-04.jpg",
+   "harga": 850000,
+   "halaman_katalog": 10
+  },
+  {
+   "kategori": "meja",
+   "model": "05",
+   "foto": "meja-05.jpg",
+   "harga": 1200000,
+   "halaman_katalog": 11
+  },
+  {
+   "kategori": "meja",
+   "model": "06",
+   "foto": "meja-06.jpg",
+   "harga": 1200000,
+   "halaman_katalog": 11
+  },
+  {
+   "kategori": "dipan",
+   "model": "01",
+   "foto": "dipan-01.jpg",
+   "harga": 2000000,
+   "halaman_katalog": 12
+  },
+  {
+   "kategori": "dipan",
+   "model": "02",
+   "foto": "dipan-02.jpg",
+   "harga": 4000000,
+   "halaman_katalog": 12
+  },
+  {
+   "kategori": "dipan",
+   "model": "03",
+   "foto": "dipan-03.jpg",
+   "harga": 2000000,
+   "halaman_katalog": 12
+  },
+  {
+   "kategori": "dipan",
+   "model": "04",
+   "foto": "dipan-04.jpg",
+   "harga": 2300000,
+   "halaman_katalog": 12
+  },
+  {
+   "kategori": "dipan",
+   "model": "05",
+   "foto": "dipan-05.jpg",
+   "harga": 1700000,
+   "halaman_katalog": 13
+  },
+  {
+   "kategori": "dipan",
+   "model": "06",
+   "foto": "dipan-06.jpg",
+   "harga": 2300000,
+   "halaman_katalog": 13
+  },
+  {
+   "kategori": "rak",
+   "model": "01",
+   "foto": "rak-01.jpg",
+   "harga": 150000,
+   "halaman_katalog": 14
+  },
+  {
+   "kategori": "rak",
+   "model": "02",
+   "foto": "rak-02.jpg",
+   "harga": 400000,
+   "halaman_katalog": 14
+  },
+  {
+   "kategori": "rak",
+   "model": "03",
+   "foto": "rak-03.jpg",
+   "harga": 300000,
+   "halaman_katalog": 14
+  },
+  {
+   "kategori": "rak",
+   "model": "04",
+   "foto": "rak-04.jpg",
+   "harga": 1200000,
+   "halaman_katalog": 14
+  },
+  {
+   "kategori": "rak",
+   "model": "05",
+   "foto": "rak-05.jpg",
+   "harga": 200000,
+   "halaman_katalog": 15
+  },
+  {
+   "kategori": "rak",
+   "model": "06",
+   "foto": "rak-06.jpg",
+   "harga": 150000,
+   "halaman_katalog": 15
+  },
+  {
+   "kategori": "lemari",
+   "model": "01",
+   "foto": "lemari-01.jpg",
+   "harga": 4200000,
+   "halaman_katalog": 16
+  },
+  {
+   "kategori": "lemari",
+   "model": "02",
+   "foto": "lemari-02.jpg",
+   "harga": 3200000,
+   "halaman_katalog": 16
+  },
+  {
+   "kategori": "lemari",
+   "model": "03",
+   "foto": "lemari-03.jpg",
+   "harga": 6400000,
+   "halaman_katalog": 16
+  },
+  {
+   "kategori": "lemari",
+   "model": "04",
+   "foto": "lemari-04.jpg",
+   "harga": 4300000,
+   "halaman_katalog": 16
+  },
+  {
+   "kategori": "lemari",
+   "model": "05",
+   "foto": "lemari-05.jpg",
+   "harga": 2300000,
+   "halaman_katalog": 17
+  },
+  {
+   "kategori": "lemari",
+   "model": "06",
+   "foto": "lemari-06.jpg",
+   "harga": 4000000,
+   "halaman_katalog": 17
+  }
+ ]
+}

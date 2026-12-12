@@ -1,0 +1,73 @@
+import Link from "next/link";
+import { simpanProduk } from "@/actions/admin";
+import { ProductImage } from "@/components/ProductCard";
+import { ActionForm, SubmitButton } from "@/components/ui/ActionForm";
+import type { Kategori, Produk } from "@/lib/data";
+
+/** Form tambah / ubah produk (Wireframe A04, Gambar 3.37). */
+export function ProdukForm({ produk, kategori }: { produk: Produk | null; kategori: Kategori[] }) {
+  return (
+    <ActionForm action={simpanProduk} className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      {produk && <input type="hidden" name="id_produk" value={produk.id_produk} />}
+      <section className="card-pad space-y-4">
+        <h2 className="h-section">Informasi produk</h2>
+        <div>
+          <label htmlFor="nama_produk" className="label">Nama produk *</label>
+          <input id="nama_produk" name="nama_produk" defaultValue={produk?.nama_produk} maxLength={150} required className="input" />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="id_kategori" className="label">Kategori *</label>
+            <select id="id_kategori" name="id_kategori" defaultValue={produk?.id_kategori ?? ""} required className="input">
+              <option value="" disabled>Pilih kategori</option>
+              {kategori.map((k) => <option key={k.id_kategori} value={k.id_kategori}>{k.nama_kategori}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="harga" className="label">Harga (Rp) *</label>
+            <input id="harga" name="harga" inputMode="numeric" defaultValue={produk ? String(Math.round(produk.harga)) : ""} required className="input" />
+            <p className="hint">Angka positif, tanpa titik, mis. 1500000.</p>
+          </div>
+        </div>
+        <div>
+          <label htmlFor="ukuran" className="label">Ukuran *</label>
+          <input id="ukuran" name="ukuran" defaultValue={produk?.ukuran} placeholder="mis. 90 × 210 cm" maxLength={100} required className="input" />
+        </div>
+        <div>
+          <label htmlFor="spesifikasi" className="label">Spesifikasi *</label>
+          <textarea id="spesifikasi" name="spesifikasi" rows={3} defaultValue={produk?.spesifikasi} placeholder="Material, konstruksi, finishing…" required className="input" />
+        </div>
+        <div>
+          <label htmlFor="deskripsi" className="label">Deskripsi *</label>
+          <textarea id="deskripsi" name="deskripsi" rows={5} defaultValue={produk?.deskripsi} required className="input" />
+          <p className="hint">Konten halaman produk: jelaskan bahan, ukuran, model, dan kegunaan produk (SEO On-Page).</p>
+        </div>
+      </section>
+
+      <aside className="space-y-4">
+        <section className="card-pad space-y-3">
+          <h2 className="h-section">Gambar produk</h2>
+          {produk ? <ProductImage produk={produk} className="w-full rounded" /> : <div className="placeholder-img h-40 rounded">Belum ada gambar</div>}
+          <div>
+            <label htmlFor="gambar" className="label">Pilih / unggah gambar</label>
+            <input id="gambar" name="gambar" type="file" accept="image/jpeg,image/png,image/webp" className="input" />
+            <p className="hint">JPG, PNG, atau WEBP, maks. 2 MB.{produk?.gambar ? " Kosongkan bila tidak diganti." : ""}</p>
+          </div>
+          <div>
+            <label htmlFor="nama_file" className="label">Nama file</label>
+            <input id="nama_file" name="nama_file" placeholder="mis. gawang-pintu-jati" defaultValue={produk?.gambar?.replace(/\.[a-z]+$/, "") ?? ""} className="input" />
+            <p className="hint">Image SEO: gunakan nama deskriptif berisi kata kunci.</p>
+          </div>
+          <div>
+            <label htmlFor="alt_gambar" className="label">Teks alternatif gambar</label>
+            <textarea id="alt_gambar" name="alt_gambar" rows={2} maxLength={255} defaultValue={produk?.alt_gambar ?? ""} placeholder="mis. Gawang pintu kayu jati ukuran 90 × 210 cm" className="input" />
+          </div>
+        </section>
+        <div className="flex gap-2">
+          <SubmitButton className="btn-dark">Simpan produk</SubmitButton>
+          <Link href="/admin/produk" className="btn-outline">Batal</Link>
+        </div>
+      </aside>
+    </ActionForm>
+  );
+}

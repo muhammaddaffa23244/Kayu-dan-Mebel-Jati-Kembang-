@@ -1,0 +1,224 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { periksaStatusPembayaran, pilihMetodePembayaran, simulasiPembayaran, unggahBuktiTransfer } from "@/actions/pesanan";
+import { TrackEvent } from "@/components/Analytics";
+import { RingkasanPesanan } from "@/components/RingkasanPesanan";
+import { ActionForm, SubmitButton } from "@/components/ui/ActionForm";
+import { PendingButton } from "@/components/ui/ConfirmButton";
+import { Icon, type IconName } from "@/components/ui/Icon";
+import { Badge, Breadcrumb, LangkahBelanja, Notice } from "@/components/ui/Ui";
+import { requireUser } from "@/lib/auth";
+import { getPengaturan } from "@/lib/data";
+import { formatRupiah, formatTanggal } from "@/lib/format";
+import { getMidtransStatus, paymentMode, terapkanHasilPembayaran } from "@/lib/payment";
+import { LABEL_METODE_PEMBAYARAN, LABEL_STATUS_PEMBAYARAN } from "@/lib/pesanan";
+import { getPesananPelanggan } from "@/lib/pesanan-data";
+
+export const metadata: Metadata = { title: "Pembayaran", robots: { index: false } };
+
+type Props = {
+  params: Promise<{ kode: string }>;
+  searchParams: Promise<{ simulasi?: string; berhasil?: string; gagal?: string; diperiksa?: string; order_id?: string }>;
+};
+
+// Wireframe P09 (Gambar 3.31)
+export default async function PembayaranPage({ params, searchParams }: Props) {
+  const { kode } = await params;
+  const sp = await searchParams;
+  const user = await requireUser(`/pembayaran/${kode}`);
+  let p = await getPesananPelanggan(kode, user.id);
+  if (!p) notFound();
+
+  const mode = paymentMode();
+  // Kembali dari halaman Midtrans: sinkronkan status transaksi.
+  if (mode === "midtrans" && p.status_pembayaran === "menunggu" && p.referensi_trx && p.metode_pembayaran !== "transfer_manual") {
+    const st = await getMidtransStatus(p.referensi_trx);
+    if (st && st.status !== "menunggu" && (st.grossAmount === null || Math.round(st.grossAmount) === Math.round(p.jumlah_pembayaran))) {
+      await terapkanHasilPembayaran(p.id_pesanan, st.status);
+      p = (await getPesananPelanggan(kode, user.id))!;
+    }
+  }
+
+  const pengaturan = await getPengaturan();
+  const lunas = p.status_pembayaran === "lunas";
+  const dibatalkan = p.status_pesanan === "dibatalkan";
+  const bisaBayar = !dibatalkan && p.status_pesanan === "menunggu_pembayaran" && (p.status_pembayaran === "menunggu" || p.status_pembayaran === "gagal");
+  const gateway = p.metode_pembayaran && p.metode_pembayaran !== "transfer_manual";
+  const tampilSimulasi = bisaBayar && mode === "simulasi" && gateway && p.status_pembayaran === "menunggu";
+  const tampilTransfer = bisaBayar && p.metode_pembayaran === "transfer_manual" && p.status_pembayaran === "menunggu";
+
+  return (
+    <div className="container-page py-8">
+      <Breadcrumb items={[{ label: "Beranda", href: "/" }, { label: "Pesanan saya", href: "/pesanan-saya" }, { label: "Pembayaran" }]} />
+      <h1 className="h-page">Pembayaran</h1>
+      <LangkahBelanja aktif={lunas ? 4 : 3} />
+
+      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_340px]">
+        <div className="space-y-6">
+          <section className="card p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-2xl">Pesanan {p.kode_pesanan}</h2>
+              <Badge status={p.status_pembayaran}>{LABEL_STATUS_PEMBAYARAN[p.status_pembayaran]}</Badge>
+            </div>
+            <p className="mt-1 text-sm text-stone-600">Tanggal pesanan: {formatTanggal(p.tanggal_pesanan, true)}</p>
+            <div className="mt-4 flex flex-wrap items-end justify-between gap-3 rounded-xl bg-kayu-50 p-4">
+              <div>
+                <p className="text-xs text-stone-500">Total tagihan</p>
+                <p className="font-display text-4xl text-kayu-800">{formatRupiah(p.jumlah_pembayaran)}</p>
+              </div>
+              {p.metode_pembayaran && (
+                <p className="text-sm text-stone-600">Metode: <strong className="text-kayu-950">{LABEL_METODE_PEMBAYARAN[p.metode_pembayaran]}</strong></p>
+              )}
+            </div>
+
+            <div className="mt-4 space-y-3">
+              {lunas && (
+                <>
+                  {(sp.berhasil || sp.order_id) && (
+                    <TrackEvent
+                      name="purchase"
+                      params={{
+                        transaction_id: p.kode_pesanan,
+                        currency: "IDR",
+                        value: p.total_harga,
+                        shipping: p.biaya_pengiriman,
+                        items: p.items.map((i) => ({ item_id: String(i.id_produk), item_name: i.nama_produk, price: i.harga, quantity: i.jumlah })),
+                      }}
+                    />
+                  )}
+                  <div className="flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-green-900">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-600 text-white"><Icon name="centang" className="h-6 w-6" /></span>
+                    <p className="text-sm">
+                      <strong className="block text-base">Pembayaran berhasil</strong>
+                      Dibayar pada {formatTanggal(p.tanggal_bayar, true)}. Pesanan akan diproses oleh perusahaan.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Link href={`/invoice/${p.kode_pesanan}`} className="btn-accent">Lihat invoice</Link>
+                    <Link href={`/pesanan-saya?kode=${p.kode_pesanan}`} className="btn-outline">Lihat status pesanan</Link>
+                  </div>
+                </>
+              )}
+              {dibatalkan && <Notice tone="bahaya">Pesanan ini telah dibatalkan.</Notice>}
+              {p.status_pembayaran === "menunggu_verifikasi" && (
+                <Notice tone="peringatan">
+                  Bukti transfer sudah dikirim dan menunggu pemeriksaan admin. Status akan berubah menjadi “Lunas” setelah diverifikasi.
+                </Notice>
+              )}
+              {p.status_pembayaran === "gagal" && !dibatalkan && (
+                <Notice tone="bahaya">
+                  {p.metode_pembayaran === "transfer_manual"
+                    ? "Bukti transfer tidak dapat diverifikasi. Silakan pilih metode lain atau kirim ulang bukti."
+                    : "Transaksi gagal dan pesanan belum dibayar. Coba lagi atau pilih metode lain."}
+                </Notice>
+              )}
+              {sp.diperiksa && p.status_pembayaran === "menunggu" && (
+                <Notice tone="info">Pembayaran belum terkonfirmasi. Periksa status kembali setelah menyelesaikan pembayaran.</Notice>
+              )}
+            </div>
+          </section>
+
+          {tampilSimulasi && (
+            <section className="card border-madu-300 bg-madu-100/60 p-6">
+              <h2 className="h-section">Mode simulasi payment gateway</h2>
+              <p className="mt-1 text-sm text-stone-700">
+                Website berjalan dengan <code>PAYMENT_MODE=simulasi</code>: tidak ada kode QR, nomor VA, atau tautan pembayaran
+                aktif. Gunakan tombol berikut untuk menguji alur pembayaran {LABEL_METODE_PEMBAYARAN[p.metode_pembayaran!]} berhasil
+                atau gagal (Black Box Testing).
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <form action={simulasiPembayaran}>
+                  <input type="hidden" name="kode" value={p.kode_pesanan} />
+                  <input type="hidden" name="hasil" value="berhasil" />
+                  <PendingButton className="btn-accent">Simulasikan pembayaran berhasil</PendingButton>
+                </form>
+                <form action={simulasiPembayaran}>
+                  <input type="hidden" name="kode" value={p.kode_pesanan} />
+                  <input type="hidden" name="hasil" value="gagal" />
+                  <PendingButton className="btn-outline">Simulasikan pembayaran gagal</PendingButton>
+                </form>
+              </div>
+            </section>
+          )}
+
+          {bisaBayar && mode === "midtrans" && gateway && p.status_pembayaran === "menunggu" && p.referensi_trx && (
+            <section className="card p-6">
+              <h2 className="h-section">Menunggu konfirmasi payment gateway</h2>
+              <p className="mt-1 text-sm text-stone-600">Selesaikan pembayaran sesuai instruksi, lalu periksa status.</p>
+              <form action={periksaStatusPembayaran} className="mt-3">
+                <input type="hidden" name="kode" value={p.kode_pesanan} />
+                <PendingButton className="btn-outline">Periksa status</PendingButton>
+              </form>
+            </section>
+          )}
+
+          {tampilTransfer && (
+            <section className="card p-6">
+              <h2 className="h-section">Transfer manual</h2>
+              <p className="mt-1 text-sm text-stone-600">Tujuan transfer:</p>
+              <p className="mt-1 whitespace-pre-line rounded bg-stone-50 p-3 text-sm">{pengaturan.info_transfer_manual}</p>
+              <p className="mt-2 text-sm">Nominal: <strong>{formatRupiah(p.jumlah_pembayaran)}</strong></p>
+              <ActionForm action={unggahBuktiTransfer} className="mt-4 space-y-3">
+                <input type="hidden" name="kode" value={p.kode_pesanan} />
+                <div>
+                  <label htmlFor="bukti" className="label">Bukti transfer *</label>
+                  <input id="bukti" name="bukti" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required className="input" />
+                  <p className="hint">JPG, PNG, WEBP, atau PDF, maks. 2 MB. Bukti diperiksa oleh admin.</p>
+                </div>
+                <SubmitButton className="btn-dark">Kirim konfirmasi pembayaran</SubmitButton>
+              </ActionForm>
+            </section>
+          )}
+
+          {bisaBayar && (
+            <section className="card p-6">
+              <h2 className="h-section">{p.metode_pembayaran ? "Ubah metode pembayaran" : "Pilih metode pembayaran"}</h2>
+              <p className="mt-1 text-sm text-stone-600">
+                Pilih satu metode. Instruksi dan cara konfirmasi mengikuti pilihan Anda.
+              </p>
+              <ActionForm action={pilihMetodePembayaran} className="mt-4 space-y-3">
+                <input type="hidden" name="kode" value={p.kode_pesanan} />
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {(
+                    [
+                      ["qris", "QRIS", "Pindai kode QR", "cari"],
+                      ["virtual_account", "Virtual Account", "Transfer lewat bank", "kartu"],
+                      ["e_wallet", "E-Wallet", "Dompet digital", "struk"],
+                    ] as const
+                  ).map(([v, l, d, ikon]) => (
+                    <label key={v} className="card flex cursor-pointer flex-col gap-2 p-4 text-sm transition hover:border-kayu-300 has-[:checked]:border-kayu-900 has-[:checked]:ring-2 has-[:checked]:ring-kayu-900">
+                      <span className="flex items-center justify-between">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-kayu-100 text-kayu-800"><Icon name={ikon as IconName} className="h-5 w-5" /></span>
+                        <input type="radio" name="metode" value={v} defaultChecked={p.metode_pembayaran === v} className="h-4 w-4 accent-kayu-900" />
+                      </span>
+                      <span><strong>{l}</strong><br /><span className="text-xs text-stone-500">{d}</span></span>
+                    </label>
+                  ))}
+                </div>
+                {pengaturan.info_transfer_manual && (
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="radio" name="metode" value="transfer_manual" defaultChecked={p.metode_pembayaran === "transfer_manual"} />
+                    Transfer manual (unggah bukti, diperiksa admin)
+                  </label>
+                )}
+                <SubmitButton className="btn-dark btn-lg">Lanjut ke instruksi pembayaran</SubmitButton>
+              </ActionForm>
+            </section>
+          )}
+        </div>
+
+        <aside className="space-y-6">
+          <RingkasanPesanan p={p} />
+          <div className="card p-5 text-sm text-stone-700">
+            <h2 className="h-section">Cara bayar per metode</h2>
+            <p className="mt-2"><strong>QRIS:</strong> buka aplikasi yang mendukung QRIS, pindai kode QR yang ditampilkan, pastikan nominal sesuai tagihan, lalu bayar.</p>
+            <p className="mt-2"><strong>Virtual Account:</strong> pilih bank, salin nomor VA, lalu bayar nominal tagihan lewat menu Virtual Account.</p>
+            <p className="mt-2"><strong>E-Wallet:</strong> pilih dompet digital, buka aplikasinya, lalu setujui pembayaran sesuai nominal tagihan.</p>
+            <p className="hint mt-3">Invoice tersedia setelah pembayaran berhasil.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
