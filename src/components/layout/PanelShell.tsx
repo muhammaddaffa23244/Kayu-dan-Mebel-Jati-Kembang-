@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { PanelNav } from "./PanelNav";
+import { type MenuPanel, PanelNav } from "./PanelNav";
 
 /** Kerangka halaman pengelolaan (Admin & Superadmin): header, menu samping, konten. */
 export function PanelShell({
@@ -15,7 +15,7 @@ export function PanelShell({
   peran: string;
   nama: string;
   email: string;
-  menu: { href: string; label: string; exact?: boolean }[];
+  menu: MenuPanel[];
   logoutAction: () => Promise<void>;
   extra?: ReactNode;
   children: ReactNode;

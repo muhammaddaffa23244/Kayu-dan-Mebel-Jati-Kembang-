@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ubahStatusPesanan, verifikasiPembayaran } from "@/actions/admin";
 import { ProductImage } from "@/components/ProductCard";
 import { ConfirmButton, PendingButton } from "@/components/ui/ConfirmButton";
+import { KontakCepat } from "@/components/ui/KontakCepat";
 import { Badge, FlashMessage, Notice } from "@/components/ui/Ui";
 import { formatRupiah, formatTanggal, toDateInput } from "@/lib/format";
 import {
@@ -54,6 +55,15 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
           <div>
             <p className="font-semibold">{p.nama_user}</p>
             <p className="text-stone-600">{p.email_user} • {p.no_hp_user}</p>
+            <div className="mt-2">
+              <KontakCepat
+                noHp={p.no_hp_user}
+                email={p.email_user}
+                labelWa="WhatsApp pelanggan"
+                subjek={`Pesanan ${p.kode_pesanan} - Jati Kembang`}
+                pesan={`Halo ${p.nama_user}, kami dari Jati Kembang ingin mengabarkan pesanan ${p.kode_pesanan}.`}
+              />
+            </div>
           </div>
           <div className="md:text-right">
             <p>Subtotal {formatRupiah(subtotal)} • biaya pengantaran {formatRupiah(p.biaya_pengiriman)}</p>

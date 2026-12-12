@@ -44,3 +44,16 @@ export function namaSingkat(nama: string): string {
   const bagian = nama.trim().split(/\s+/);
   return bagian.length > 1 ? `${bagian[0]} ${bagian[bagian.length - 1][0].toUpperCase()}.` : bagian[0];
 }
+
+/**
+ * Tautan WhatsApp (wa.me) untuk menghubungi pelanggan dari panel.
+ * Nomor Indonesia "08…" / "+62…" / "62…" diubah ke format internasional tanpa tanda.
+ * Mengembalikan null bila nomornya tidak masuk akal.
+ */
+export function tautanWhatsApp(noHp: string | null | undefined, pesan?: string): string | null {
+  let n = (noHp ?? "").replace(/\D/g, "");
+  if (n.startsWith("0")) n = "62" + n.slice(1);
+  else if (n.startsWith("8")) n = "62" + n;
+  if (!/^62\d{8,13}$/.test(n)) return null;
+  return `https://wa.me/${n}${pesan ? `?text=${encodeURIComponent(pesan)}` : ""}`;
+}

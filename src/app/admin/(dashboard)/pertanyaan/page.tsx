@@ -1,5 +1,6 @@
 import { tandaiPertanyaan } from "@/actions/admin";
 import { PendingButton } from "@/components/ui/ConfirmButton";
+import { KontakCepat } from "@/components/ui/KontakCepat";
 import { EmptyState, FlashMessage } from "@/components/ui/Ui";
 import { query } from "@/lib/db";
 import { formatTanggal } from "@/lib/format";
@@ -34,6 +35,14 @@ export default async function PertanyaanPage({ searchParams }: { searchParams: P
                   <p className="font-semibold">{d.kebutuhan}</p>
                   <p className="text-stone-600">{d.nama} • {d.no_hp}{d.email ? ` • ${d.email}` : ""} • {formatTanggal(d.dikirim_pada, true)}</p>
                   <p className="mt-2 whitespace-pre-line">{d.detail}</p>
+                  <div className="mt-3">
+                    <KontakCepat
+                      noHp={d.no_hp}
+                      email={d.email}
+                      subjek={`Pertanyaan: ${d.kebutuhan} - Jati Kembang`}
+                      pesan={`Halo ${d.nama}, terima kasih sudah bertanya tentang "${d.kebutuhan}" di website Jati Kembang.`}
+                    />
+                  </div>
                 </div>
                 <form action={tandaiPertanyaan}>
                   <input type="hidden" name="id_pertanyaan" value={d.id_pertanyaan} />
