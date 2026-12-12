@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireStaff } from "@/lib/auth";
+import { hashPassword, requireStaff, verifyPassword } from "@/lib/auth";
 import { execute, isDuplicateError, isForeignKeyError, queryOne, transaction } from "@/lib/db";
 import { slugify } from "@/lib/format";
 import { type FormState, int, isEmail, isSlug, missing, str } from "@/lib/form";
@@ -344,4 +344,39 @@ export async function tandaiPertanyaan(fd: FormData) {
   await requireStaff();
   await execute("UPDATE pertanyaan SET sudah_ditanggapi = 1 - sudah_ditanggapi WHERE id_pertanyaan = ?", [int(fd, "id_pertanyaan")]);
   selesai("/admin/pertanyaan", "Status pertanyaan diperbarui.");
+}
+
+// ---------------------------------------------------------------------------
+// [TAMBAHAN] Akun saya: staf (admin / superadmin) mengubah nama dan password sendiri.
+// Akun staf tidak bisa mendaftar sendiri, jadi ganti password tidak memerlukan email.
+// ---------------------------------------------------------------------------
+function tabelStaf(role: "admin" | "superadmin") {
+  return role === "admin" ? { tabel: "admin", id: "id_admin" } : { tabel: "superadmin", id: "id_superadmin" };
+}
+
+export async function simpanProfilStaf(_prev: FormState, fd: FormData): Promise<FormState> {
+  const staf = await requireStaff();
+  const nama = str(fd, "nama");
+  if (!nama) return { error: "Nama wajib diisi.", field: "nama" };
+  if (nama.length > 100) return { error: "Nama maksimal 100 karakter.", field: "nama" };
+  const { tabel, id } = tabelStaf(staf.role);
+  await execute(`UPDATE ${tabel} SET nama = ? WHERE ${id} = ?`, [nama, staf.id]);
+  revalidatePath("/admin", "layout");
+  revalidatePath("/superadmin", "layout");
+  return { ok: "Nama berhasil disimpan." };
+}
+
+export async function ubahPasswordStaf(_prev: FormState, fd: FormData): Promise<FormState> {
+  const staf = await requireStaff();
+  const { tabel, id } = tabelStaf(staf.role);
+  const lama = str(fd, "password_lama");
+  const baru = str(fd, "password");
+  if (!lama) return { error: "Password lama wajib diisi.", field: "password_lama" };
+  const akun = await queryOne<{ password: string }>(`SELECT password FROM ${tabel} WHERE ${id} = ?`, [staf.id]);
+  if (!akun || !(await verifyPassword(lama, akun.password))) return { error: "Password lama salah.", field: "password_lama" };
+  if (baru.length < 8) return { error: "Password baru minimal 8 karakter.", field: "password" };
+  if (baru === lama) return { error: "Password baru harus berbeda dari password lama.", field: "password" };
+  if (baru !== str(fd, "konfirmasi")) return { error: "Konfirmasi password tidak sama dengan password baru.", field: "konfirmasi" };
+  await execute(`UPDATE ${tabel} SET password = ? WHERE ${id} = ?`, [await hashPassword(baru), staf.id]);
+  return { ok: "Password berhasil diganti. Gunakan password baru saat login berikutnya." };
 }

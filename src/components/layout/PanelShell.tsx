@@ -29,7 +29,9 @@ export function PanelShell({
             <span className="rounded-full bg-kayu-100 px-2.5 py-0.5 text-xs font-semibold text-kayu-700">{peran}</span>
           </div>
           <div className="flex items-center gap-3 text-sm">
-            <span className="text-stone-600">{nama} <span className="text-stone-400">({email})</span></span>
+            <Link href="/admin/akun" title="Akun saya" className="rounded-full px-2 py-1 text-stone-600 transition hover:bg-kayu-50 hover:text-kayu-900">
+              {nama} <span className="hidden text-stone-400 sm:inline">({email})</span>
+            </Link>
             <form action={logoutAction}>
               <button type="submit" className="btn-outline btn-sm">Keluar</button>
             </form>

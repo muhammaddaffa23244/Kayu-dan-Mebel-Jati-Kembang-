@@ -26,7 +26,7 @@ const TEMA: Record<PeranStaf, { label: string; sebutan: string; ikon: IconName; 
     ringkas: "Untuk karyawan yang mengurus operasional toko setiap hari.",
     panel: "Panel admin",
     menu: [
-      { ikon: "paket", teks: "Produk dan stok" },
+      { ikon: "paket", teks: "Produk dan foto produk" },
       { ikon: "tag", teks: "Kategori produk" },
       { ikon: "struk", teks: "Pesanan dan pembayaran" },
       { ikon: "toko", teks: "Profil perusahaan" },

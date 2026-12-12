@@ -15,6 +15,7 @@ const MENU = [
   { href: "/admin/perusahaan", label: "Perusahaan" },
   { href: "/admin/seo", label: "Konten SEO" },
   { href: "/admin/pertanyaan", label: "Pertanyaan pesanan" },
+  { href: "/admin/akun", label: "Akun saya" },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
