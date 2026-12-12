@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { kirimUlasan, konfirmasiDiterima } from "@/actions/pesanan";
+import { BatalkanPesanan } from "@/components/BatalkanPesanan";
 import { ProductImage } from "@/components/ProductCard";
 import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 import { Icon } from "@/components/ui/Icon";
@@ -182,6 +183,7 @@ export default async function PesananSayaPage({ searchParams }: Props) {
               {detail.status_pesanan === "menunggu_pembayaran" && (
                 <Link href={`/pembayaran/${detail.kode_pesanan}`} className="btn-accent btn-sm">Bayar sekarang</Link>
               )}
+              <BatalkanPesanan p={detail} />
               {detail.status_pembayaran === "lunas" && (
                 <Link href={`/invoice/${detail.kode_pesanan}`} className="btn-outline btn-sm"><Icon name="struk" className="h-4 w-4" /> Lihat invoice</Link>
               )}

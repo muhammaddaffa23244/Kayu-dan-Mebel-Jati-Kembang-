@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { createSession, destroySession, hashPassword, requireUser, verifyPassword } from "@/lib/auth";
 import { execute, isDuplicateError, queryOne } from "@/lib/db";
 import { PASSWORD_GOOGLE } from "@/lib/google";
+import { kirimNotif } from "@/lib/notif-server";
 import { type FormState, isEmail, isKodePos, isPhone, safeNext, str, wajib } from "@/lib/form";
 
 // Activity Diagram 1 & Sequence Diagram 3.14: Registrasi dan Login User (Pelanggan).
@@ -20,7 +21,7 @@ export async function register(_prev: FormState, fd: FormData): Promise<FormStat
     password: "Password",
     konfirmasi: "Konfirmasi password",
   });
-  if (kosong) return kosong;
+  if (kosong) return { ...kosong, judul: "Data pendaftaran belum lengkap" };
 
   const email = str(fd, "email").toLowerCase();
   const password = str(fd, "password");
@@ -42,11 +43,12 @@ export async function register(_prev: FormState, fd: FormData): Promise<FormStat
       str(fd, "kode_pos"),
     ]);
   } catch (err) {
-    if (isDuplicateError(err)) return { error: "Email sudah terdaftar. Silakan masuk dengan email tersebut atau dengan Google.", field: "email" };
+    if (isDuplicateError(err)) return { error: "Email sudah terdaftar. Silakan masuk dengan email tersebut atau dengan Google.", field: "email", judul: "Email sudah dipakai" };
     throw err;
   }
   // Email baru diisikan otomatis di halaman Login (cookie singkat, bukan di URL).
   (await cookies()).set("jk_email_baru", email, { httpOnly: true, sameSite: "lax", path: "/masuk", maxAge: 600 });
+  await kirimNotif({ nada: "sukses", judul: "Akun berhasil dibuat", pesan: "Selamat bergabung! Masuk dengan email dan password Anda untuk mulai belanja." });
   const next = safeNext(str(fd, "next"), "");
   redirect(`/masuk?terdaftar=1${next ? `&next=${encodeURIComponent(next)}` : ""}`);
 }
@@ -54,15 +56,15 @@ export async function register(_prev: FormState, fd: FormData): Promise<FormStat
 async function loginAs(
   role: "user" | "admin" | "superadmin",
   fd: FormData,
-): Promise<{ ok: true } | { error: string; field?: string }> {
+): Promise<{ ok: true; nama: string } | { error: string; field?: string }> {
   const email = str(fd, "email").toLowerCase();
   const password = str(fd, "password");
   if (!email) return { error: "Email wajib diisi.", field: "email" };
   if (!password) return { error: "Password wajib diisi.", field: "password" };
   const table = role === "user" ? `"user"` : role;
   const idCol = role === "user" ? "id_user" : role === "admin" ? "id_admin" : "id_superadmin";
-  const akun = await queryOne<{ id: number; password: string }>(
-    `SELECT ${idCol} AS id, password FROM ${table} WHERE email = ?`,
+  const akun = await queryOne<{ id: number; password: string; nama: string }>(
+    `SELECT ${idCol} AS id, password, nama FROM ${table} WHERE email = ?`,
     [email],
   );
   // Pesan sama untuk email tidak terdaftar maupun password salah (tidak mengungkap keberadaan akun).
@@ -73,14 +75,15 @@ async function loginAs(
     return { error: role === "user" ? "Email atau password salah. Periksa kembali data Anda." : "Email atau password salah / akses tidak sesuai peran.", field: "password" };
   }
   await createSession(role, akun.id);
-  return { ok: true };
+  return { ok: true, nama: akun.nama };
 }
 
 export async function login(_prev: FormState, fd: FormData): Promise<FormState> {
   // Halaman ini khusus aktor User (pelanggan). Admin dan Superadmin memakai Login staf (/staf/login).
   const res = await loginAs("user", fd);
-  if ("error" in res) return res;
+  if ("error" in res) return { ...res, judul: "Gagal masuk" };
   (await cookies()).delete({ name: "jk_email_baru", path: "/masuk" });
+  await kirimNotif({ nada: "sukses", judul: "Berhasil masuk", pesan: `Selamat datang kembali, ${res.nama.split(" ")[0]}! Selamat berbelanja.` });
   redirect(safeNext(str(fd, "next"), "/"));
 }
 
@@ -121,6 +124,7 @@ export async function loginStaf(_prev: FormState, fd: FormData): Promise<FormSta
 
 export async function logout() {
   await destroySession("user");
+  await kirimNotif({ nada: "sukses", judul: "Anda sudah keluar", pesan: "Terima kasih sudah berkunjung. Sampai jumpa lagi di Jati Kembang!" });
   redirect("/");
 }
 
@@ -139,7 +143,7 @@ export async function logoutSuperadmin() {
 export async function simpanProfil(_prev: FormState, fd: FormData): Promise<FormState> {
   const user = await requireUser("/akun");
   const kosong = wajib(fd, { nama: "Nama", no_hp: "Nomor HP", alamat: "Alamat", kode_pos: "Kode pos" });
-  if (kosong) return kosong;
+  if (kosong) return { ...kosong, judul: "Data diri belum lengkap" };
   if (!isPhone(str(fd, "no_hp"))) return { error: "Nomor HP tidak valid. Gunakan 8–20 digit angka, contoh 081234567890.", field: "no_hp" };
   if (str(fd, "alamat").length < 10) return { error: "Alamat terlalu singkat. Tulis nama jalan, kelurahan, kecamatan, dan kota.", field: "alamat" };
   if (!isKodePos(str(fd, "kode_pos"))) return { error: "Kode pos harus 5 digit angka.", field: "kode_pos" };
@@ -153,8 +157,11 @@ export async function simpanProfil(_prev: FormState, fd: FormData): Promise<Form
   revalidatePath("/", "layout");
   // Dari "lengkapi data diri" (mis. setelah daftar dengan Google): kembali ke halaman tujuan.
   const next = safeNext(str(fd, "next"), "");
-  if (next) redirect(next);
-  return { ok: "Data diri berhasil disimpan." };
+  if (next) {
+    await kirimNotif({ nada: "sukses", judul: "Data diri tersimpan", pesan: "Data Anda sudah lengkap. Silakan lanjutkan." });
+    redirect(next);
+  }
+  return { ok: "Nama, nomor HP, dan alamat Anda sudah diperbarui.", judul: "Data diri tersimpan" };
 }
 
 export async function ubahPasswordPelanggan(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -169,5 +176,8 @@ export async function ubahPasswordPelanggan(_prev: FormState, fd: FormData): Pro
   if (baru !== str(fd, "konfirmasi")) return { error: "Konfirmasi password tidak sama dengan password baru.", field: "konfirmasi" };
   await execute(`UPDATE "user" SET password = ? WHERE id_user = ?`, [await hashPassword(baru), user.id]);
   revalidatePath("/akun");
-  return { ok: tanpaPassword ? "Password berhasil dibuat. Anda kini juga dapat masuk dengan email dan password." : "Password berhasil diganti." };
+  return {
+    ok: tanpaPassword ? "Anda kini juga dapat masuk dengan email dan password." : "Gunakan password baru saat masuk berikutnya.",
+    judul: tanpaPassword ? "Password berhasil dibuat" : "Password berhasil diganti",
+  };
 }

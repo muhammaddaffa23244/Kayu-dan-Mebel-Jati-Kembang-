@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { periksaStatusPembayaran, pilihMetodePembayaran, simulasiPembayaran, unggahBuktiTransfer } from "@/actions/pesanan";
 import { TrackEvent } from "@/components/Analytics";
+import { BatalkanPesanan, bisaDibatalkan } from "@/components/BatalkanPesanan";
 import { RingkasanPesanan } from "@/components/RingkasanPesanan";
 import { ActionForm, SubmitButton } from "@/components/ui/ActionForm";
 import { PendingButton } from "@/components/ui/ConfirmButton";
@@ -210,6 +211,12 @@ export default async function PembayaranPage({ params, searchParams }: Props) {
 
         <aside className="space-y-6">
           <RingkasanPesanan p={p} />
+          {bisaDibatalkan(p) && (
+            <div className="card flex flex-wrap items-center justify-between gap-3 p-5 text-sm text-stone-700">
+              <p>Berubah pikiran? Pesanan bisa dibatalkan selama belum dibayar.</p>
+              <BatalkanPesanan p={p} />
+            </div>
+          )}
           <div className="card p-5 text-sm text-stone-700">
             <h2 className="h-section">Cara bayar per metode</h2>
             <p className="mt-2"><strong>QRIS:</strong> buka aplikasi yang mendukung QRIS, pindai kode QR yang ditampilkan, pastikan nominal sesuai tagihan, lalu bayar.</p>

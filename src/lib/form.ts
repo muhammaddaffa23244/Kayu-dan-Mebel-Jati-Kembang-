@@ -1,6 +1,7 @@
 /** Hasil server action yang ditampilkan oleh <ActionForm>. */
 /** `field` = nama kolom yang salah, agar form menyorot dan memfokuskan kolom tersebut. */
-export type FormState = { error?: string; ok?: string; field?: string } | null;
+/** `judul`/`nada` = judul & warna notifikasi di halaman pelanggan (bawaan: sukses → hijau, galat → kuning). */
+export type FormState = { error?: string; ok?: string; field?: string; judul?: string; nada?: "sukses" | "peringatan" | "bahaya" } | null;
 
 export function str(fd: FormData, key: string): string {
   const v = fd.get(key);

@@ -2,6 +2,7 @@
 
 import { createContext, useActionState, useContext, useEffect, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import type { FormState } from "@/lib/form";
+import { notif, useAdaNotifikasi } from "./Notifikasi";
 
 const PendingContext = createContext(false);
 const StateContext = createContext<FormState>(null);
@@ -32,6 +33,14 @@ export function ActionForm({
   const alertRef = useRef<HTMLParagraphElement>(null);
   // true bila galat sudah tampil di bawah kolomnya (<FieldError>), sehingga kotak galat di atas form tidak perlu.
   const [galatDiKolom, setGalatDiKolom] = useState(false);
+  // Di halaman pelanggan setiap hasil juga tampil sebagai notifikasi (hijau/kuning/merah).
+  const adaNotifikasi = useAdaNotifikasi();
+
+  useEffect(() => {
+    if (!adaNotifikasi || !state) return;
+    if (state.ok) notif({ nada: state.nada ?? "sukses", judul: state.judul ?? "Berhasil", pesan: state.ok });
+    else if (state.error) notif({ nada: state.nada ?? "peringatan", judul: state.judul ?? "Periksa kembali", pesan: state.error });
+  }, [state, adaNotifikasi]);
 
   useEffect(() => {
     if (resetOnSuccess && state?.ok) formRef.current?.reset();
@@ -79,7 +88,7 @@ export function ActionForm({
           {state.error}
         </p>
       )}
-      {state?.ok && (
+      {state?.ok && !adaNotifikasi && (
         <p role="status" className="mb-4 rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
           {state.ok}
         </p>

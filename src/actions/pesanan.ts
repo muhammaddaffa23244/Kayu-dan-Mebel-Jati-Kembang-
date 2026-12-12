@@ -6,7 +6,8 @@ import { requireUser } from "@/lib/auth";
 import { execute, isDuplicateError, query, queryOne, transaction } from "@/lib/db";
 import { getPengaturan } from "@/lib/data";
 import { type FormState, int, isEmail, isKodePos, isPhone, str } from "@/lib/form";
-import { kodePesanan, type MetodePembayaran } from "@/lib/pesanan";
+import { kirimNotif } from "@/lib/notif-server";
+import { kodePesanan, LABEL_METODE_PEMBAYARAN, type MetodePembayaran } from "@/lib/pesanan";
 import { createMidtransTransaction, getMidtransStatus, paymentMode, terapkanHasilPembayaran } from "@/lib/payment";
 import { siteUrl } from "@/lib/seo";
 import { isUploadedFile, saveUpload } from "@/lib/upload";
@@ -100,6 +101,7 @@ export async function buatPesanan(_prev: FormState, fd: FormData): Promise<FormS
   });
 
   revalidatePath("/", "layout");
+  await kirimNotif({ nada: "sukses", judul: `Pesanan ${kode} berhasil dibuat`, pesan: "Pilih metode pembayaran untuk menyelesaikan pesanan Anda." });
   redirect(`/pembayaran/${kode}`);
 }
 
@@ -150,6 +152,7 @@ export async function pilihMetodePembayaran(_prev: FormState, fd: FormData): Pro
       "UPDATE pembayaran SET metode_pembayaran = 'transfer_manual', status_pembayaran = 'menunggu', bukti_transfer = NULL, referensi_trx = NULL WHERE id_pesanan = ?",
       [p.id_pesanan],
     );
+    await kirimNotif({ nada: "sukses", judul: "Transfer manual dipilih", pesan: "Transfer sesuai total tagihan, lalu unggah foto bukti transfer di halaman ini." });
     redirect(`/pembayaran/${kode}`);
   }
 
@@ -158,6 +161,7 @@ export async function pilihMetodePembayaran(_prev: FormState, fd: FormData): Pro
       "UPDATE pembayaran SET metode_pembayaran = ?, status_pembayaran = 'menunggu', bukti_transfer = NULL, referensi_trx = NULL WHERE id_pesanan = ?",
       [metode, p.id_pesanan],
     );
+    await kirimNotif({ nada: "sukses", judul: `${LABEL_METODE_PEMBAYARAN[metode]} dipilih`, pesan: "Selesaikan pembayaran untuk melanjutkan pesanan." });
     redirect(`/pembayaran/${kode}?simulasi=1`);
   }
 
@@ -187,7 +191,7 @@ export async function pilihMetodePembayaran(_prev: FormState, fd: FormData): Pro
     customer: akun!,
     finishUrl: `${siteUrl()}/pembayaran/${kode}`,
   });
-  if ("error" in hasil) return { error: hasil.error };
+  if ("error" in hasil) return { error: hasil.error, judul: "Pembayaran belum dapat dibuat", nada: "bahaya" };
   await execute(
     "UPDATE pembayaran SET metode_pembayaran = ?, status_pembayaran = 'menunggu', bukti_transfer = NULL, referensi_trx = ? WHERE id_pesanan = ?",
     [metode, orderId, p.id_pesanan],
@@ -207,6 +211,11 @@ export async function simulasiPembayaran(fd: FormData) {
   const berhasil = str(fd, "hasil") === "berhasil";
   await terapkanHasilPembayaran(p.id_pesanan, berhasil ? "lunas" : "gagal", `SIM-${kode}-${Date.now()}`);
   revalidatePath("/", "layout");
+  await kirimNotif(
+    berhasil
+      ? { nada: "sukses", judul: "Pembayaran berhasil", pesan: `Pesanan ${kode} lunas dan segera kami siapkan.` }
+      : { nada: "bahaya", judul: "Pembayaran gagal", pesan: "Dana tidak terpotong. Silakan coba lagi atau pilih metode lain." },
+  );
   redirect(`/pembayaran/${kode}?${berhasil ? "berhasil=1" : "gagal=1"}`);
 }
 
@@ -216,13 +225,14 @@ export async function unggahBuktiTransfer(_prev: FormState, fd: FormData): Promi
   const p = await pesananMilik(kode, user.id);
   if (!p || !dapatDibayar(p) || p.metode_pembayaran !== "transfer_manual") return { error: "Pesanan tidak dapat dikonfirmasi." };
   const file = fd.get("bukti");
-  if (!isUploadedFile(file)) return { error: "Unggah bukti transfer terlebih dahulu." };
+  if (!isUploadedFile(file)) return { error: "Pilih foto atau file bukti transfer terlebih dahulu.", judul: "Bukti transfer belum dipilih", field: "bukti" };
   const saved = await saveUpload(file, "bukti", `bukti-${kode}-${Date.now()}`, true);
-  if ("error" in saved) return { error: saved.error };
+  if ("error" in saved) return { error: saved.error, judul: "Bukti transfer tidak dapat diunggah", field: "bukti" };
   await execute(
     "UPDATE pembayaran SET bukti_transfer = ?, status_pembayaran = 'menunggu_verifikasi' WHERE id_pesanan = ?",
     [saved.fileName, p.id_pesanan],
   );
+  await kirimNotif({ nada: "sukses", judul: "Bukti transfer terkirim", pesan: "Admin akan memeriksa pembayaran Anda. Status pesanan diperbarui setelah diverifikasi." });
   redirect(`/pembayaran/${kode}`);
 }
 
@@ -236,9 +246,15 @@ export async function periksaStatusPembayaran(fd: FormData) {
     if (st && st.status !== "menunggu" && (st.grossAmount === null || Math.round(st.grossAmount) === Math.round(p.jumlah_pembayaran))) {
       await terapkanHasilPembayaran(p.id_pesanan, st.status === "lunas" ? "lunas" : "gagal");
       revalidatePath("/", "layout");
+      await kirimNotif(
+        st.status === "lunas"
+          ? { nada: "sukses", judul: "Pembayaran berhasil", pesan: `Pesanan ${kode} lunas dan segera kami siapkan.` }
+          : { nada: "bahaya", judul: "Pembayaran gagal", pesan: "Transaksi gagal atau kedaluwarsa. Silakan bayar ulang." },
+      );
       redirect(`/pembayaran/${kode}?${st.status === "lunas" ? "berhasil=1" : "gagal=1"}`);
     }
   }
+  await kirimNotif({ nada: "peringatan", judul: "Pembayaran belum diterima", pesan: "Selesaikan pembayaran terlebih dahulu, lalu periksa status kembali." });
   redirect(`/pembayaran/${kode}?diperiksa=1`);
 }
 
@@ -254,6 +270,7 @@ export async function konfirmasiDiterima(fd: FormData) {
     [kode, user.id],
   );
   if (!p || p.metode_pengiriman !== "pengantaran" || p.status_pesanan !== "dikirim") {
+    await kirimNotif({ nada: "peringatan", judul: "Belum dapat dikonfirmasi", pesan: "Konfirmasi hanya untuk pesanan pengantaran yang sedang dikirim." });
     redirect(`/pesanan-saya?kode=${encodeURIComponent(kode)}&gagal=diterima#detail`);
   }
   await transaction(async (tx) => {
@@ -267,6 +284,7 @@ export async function konfirmasiDiterima(fd: FormData) {
     }
   });
   revalidatePath("/", "layout");
+  await kirimNotif({ nada: "sukses", judul: "Pesanan selesai", pesan: "Terima kasih sudah berbelanja! Bagikan ulasan Anda untuk produk yang dibeli." });
   redirect(`/pesanan-saya?kode=${encodeURIComponent(kode)}&diterima=1#ulasan`);
 }
 
@@ -279,15 +297,15 @@ export async function kirimUlasan(_prev: FormState, fd: FormData): Promise<FormS
   const idProduk = int(fd, "id_produk");
   const rating = int(fd, "rating");
   const komentar = str(fd, "komentar");
-  if (!(rating >= 1 && rating <= 5)) return { error: "Pilih rating bintang 1 sampai 5.", field: "rating" };
-  if (komentar.length < 3) return { error: "Komentar wajib diisi (minimal 3 karakter).", field: "komentar" };
+  if (!(rating >= 1 && rating <= 5)) return { error: "Pilih rating bintang 1 sampai 5.", field: "rating", judul: "Rating belum dipilih" };
+  if (komentar.length < 3) return { error: "Komentar wajib diisi (minimal 3 karakter).", field: "komentar", judul: "Komentar belum diisi" };
 
   const valid = await queryOne<{ ok: number }>(
     `SELECT 1 AS ok FROM pesanan p JOIN detail_pesanan dp ON dp.id_pesanan = p.id_pesanan
      WHERE p.id_pesanan = ? AND p.id_user = ? AND p.status_pesanan = 'selesai' AND dp.id_produk = ? LIMIT 1`,
     [idPesanan, user.id, idProduk],
   );
-  if (!valid) return { error: "Ulasan hanya dapat diberikan untuk produk pada pesanan yang sudah selesai." };
+  if (!valid) return { error: "Ulasan hanya dapat diberikan untuk produk pada pesanan yang sudah selesai.", judul: "Ulasan tidak dapat dikirim" };
   try {
     await execute("INSERT INTO ulasan (id_pesanan, id_produk, id_user, rating, komentar) VALUES (?,?,?,?,?)", [
       idPesanan,
@@ -297,11 +315,13 @@ export async function kirimUlasan(_prev: FormState, fd: FormData): Promise<FormS
       komentar.slice(0, 1000),
     ]);
   } catch (err) {
-    if (isDuplicateError(err)) return { error: "Produk ini sudah Anda ulas untuk pesanan tersebut." };
+    if (isDuplicateError(err)) return { error: "Produk ini sudah Anda ulas untuk pesanan tersebut.", judul: "Sudah diulas" };
     throw err;
   }
   revalidatePath("/", "layout");
-  return { ok: "Terima kasih, ulasan berhasil dikirim." };
+  // Form ulasan produk ini langsung diganti tampilan "sudah diulas", jadi notifikasinya dititipkan lewat server.
+  await kirimNotif({ nada: "sukses", judul: "Ulasan berhasil dikirim", pesan: "Terima kasih! Ulasan Anda membantu pembeli lain memilih produk." });
+  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -313,9 +333,12 @@ export async function kirimPertanyaan(_prev: FormState, fd: FormData): Promise<F
   const hp = str(fd, "no_hp");
   const kebutuhan = str(fd, "kebutuhan");
   const detail = str(fd, "detail");
-  if (!nama || !hp || !kebutuhan || !detail) return { error: "Nama, nomor HP, produk/kebutuhan, dan detail wajib diisi." };
-  if (email && !isEmail(email)) return { error: "Format email tidak valid." };
-  if (!isPhone(hp)) return { error: "Nomor HP tidak valid." };
+  if (!nama || !hp || !kebutuhan || !detail) {
+    const field = !nama ? "nama" : !hp ? "no_hp" : !kebutuhan ? "kebutuhan" : "detail";
+    return { error: "Nama, nomor HP, produk/kebutuhan, dan detail wajib diisi.", field, judul: "Pertanyaan belum lengkap" };
+  }
+  if (email && !isEmail(email)) return { error: "Format email tidak valid (contoh: nama@email.com).", field: "email" };
+  if (!isPhone(hp)) return { error: "Nomor HP tidak valid. Contoh: 081234567890.", field: "no_hp" };
   await execute("INSERT INTO pertanyaan (nama, email, no_hp, kebutuhan, detail) VALUES (?,?,?,?,?)", [
     nama.slice(0, 100),
     email || null,
@@ -323,5 +346,37 @@ export async function kirimPertanyaan(_prev: FormState, fd: FormData): Promise<F
     kebutuhan.slice(0, 150),
     detail.slice(0, 2000),
   ]);
-  return { ok: "Pertanyaan terkirim. Perusahaan akan menghubungi Anda melalui nomor yang dicantumkan." };
+  return { ok: "Tim Jati Kembang akan menghubungi Anda melalui nomor yang dicantumkan.", judul: "Pertanyaan terkirim" };
+}
+
+// ---------------------------------------------------------------------------
+// Pelanggan membatalkan pesanan sendiri — hanya selama belum dibayar dan belum ada bukti transfer
+// yang menunggu diperiksa admin (aturan sama dengan pembatalan oleh admin).
+// ---------------------------------------------------------------------------
+export async function batalkanPesananSaya(fd: FormData) {
+  const kode = str(fd, "kode");
+  const user = await requireUser(`/pesanan-saya?kode=${encodeURIComponent(kode)}`);
+  const p = await pesananMilik(kode, user.id);
+  const kembali = `/pesanan-saya?kode=${encodeURIComponent(kode)}#detail`;
+  // Transaksi Midtrans yang masih terbuka bisa saja sedang dibayar; jangan dibatalkan dari sini.
+  const midtransTerbuka = paymentMode() === "midtrans" && p?.referensi_trx && p.status_pembayaran === "menunggu";
+  if (!p || !dapatDibayar(p) || midtransTerbuka) {
+    await kirimNotif({
+      nada: "peringatan",
+      judul: "Pesanan tidak dapat dibatalkan",
+      pesan: p?.status_pembayaran === "menunggu_verifikasi"
+        ? "Bukti transfer sedang diperiksa admin. Hubungi kami bila ingin membatalkan."
+        : "Hanya pesanan yang belum dibayar yang dapat dibatalkan.",
+    });
+    redirect(kembali);
+  }
+  const res = await execute(
+    "UPDATE pesanan SET status_pesanan = 'dibatalkan' WHERE id_pesanan = ? AND status_pesanan = 'menunggu_pembayaran'",
+    [p.id_pesanan],
+  );
+  revalidatePath("/", "layout");
+  if (res.affectedRows === 1) {
+    await kirimNotif({ nada: "bahaya", ikon: "batal", judul: `Pesanan ${kode} dibatalkan`, pesan: "Pesanan tidak akan diproses. Anda dapat memesan kembali kapan saja." });
+  }
+  redirect(kembali);
 }
