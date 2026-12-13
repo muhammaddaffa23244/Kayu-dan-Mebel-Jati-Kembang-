@@ -61,7 +61,7 @@ export function AkunStaf({
       {/* Kartu identitas */}
       <aside className="card overflow-hidden lg:sticky lg:top-24" aria-label="Ringkasan akun">
         <div className="sidebar-jati relative h-24 border-r-0">
-          <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-madu-200 ring-1 ring-white/15">
+          <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-madu-100 ring-1 ring-white/15">
             <Icon name={owner ? "mahkota" : "perisai"} className="h-3.5 w-3.5" aria-hidden />
             {owner ? "Superadmin (owner)" : "Admin (karyawan)"}
           </span>

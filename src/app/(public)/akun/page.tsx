@@ -9,7 +9,9 @@ import { requireUser } from "@/lib/auth";
 import { queryOne } from "@/lib/db";
 import { safeNext } from "@/lib/form";
 import { PASSWORD_GOOGLE } from "@/lib/google";
+import { fotoProfil } from "@/lib/profil";
 import { PasswordBaru } from "../daftar/PasswordBaru";
+import { FotoProfil } from "./FotoProfil";
 
 export const metadata: Metadata = { title: "Akun saya", robots: { index: false } };
 
@@ -20,27 +22,57 @@ type Props = { searchParams: Promise<{ lengkapi?: string; next?: string }> };
 export default async function AkunPage({ searchParams }: Props) {
   const sp = await searchParams;
   const user = await requireUser("/akun");
-  const akun = await queryOne<{ nama: string; email: string; no_hp: string; alamat: string; kode_pos: string; password: string; google_id: string | null }>(
-    `SELECT nama, email, no_hp, alamat, kode_pos, password, google_id FROM "user" WHERE id_user = ?`,
+  const akun = await queryOne<{
+    nama: string;
+    email: string;
+    no_hp: string;
+    alamat: string;
+    kode_pos: string;
+    password: string;
+    google_id: string | null;
+    foto: string | null;
+    foto_google: string | null;
+  }>(
+    `SELECT nama, email, no_hp, alamat, kode_pos, password, google_id, foto, foto_google FROM "user" WHERE id_user = ?`,
     [user.id],
   );
   const next = safeNext(sp.next, "");
   const belumLengkap = !akun?.no_hp || !akun?.alamat || !akun?.kode_pos;
   const tanpaPassword = akun?.password.startsWith(PASSWORD_GOOGLE) ?? false;
+  const foto = fotoProfil(akun);
+  const lengkap = [akun?.nama, akun?.no_hp, akun?.alamat, akun?.kode_pos].filter(Boolean).length;
 
   return (
     <div className="container-page py-8">
       <Breadcrumb items={[{ label: "Beranda", href: "/" }, { label: "Akun saya" }]} />
-      <div className="flex flex-wrap items-center gap-4">
-        <span aria-hidden className="flex h-14 w-14 items-center justify-center rounded-full bg-kayu-900 font-display text-2xl font-bold text-madu-300">
-          {akun?.nama.charAt(0).toUpperCase()}
-        </span>
-        <div>
-          <h1 className="h-page">Akun saya</h1>
-          <p className="text-sm text-stone-600">{akun?.email}</p>
+      {/* Kartu profil: foto (Google / unggahan / inisial), nama, status akun */}
+      <section className="card relative overflow-hidden" aria-label="Profil">
+        <div aria-hidden className="sidebar-jati absolute inset-x-0 top-0 h-24 border-r-0 sm:h-28" />
+        <div className="relative flex flex-col items-center gap-5 px-5 pt-10 pb-6 sm:flex-row sm:items-start sm:gap-7 sm:px-8 sm:pt-12">
+          <FotoProfil nama={akun?.nama ?? ""} src={foto.src} sumber={foto.sumber} adaGoogle={Boolean(akun?.foto_google)} />
+          <div className="min-w-0 flex-1 text-center sm:pt-[4.75rem] sm:text-left">
+            <h1 className="h-page truncate">Akun saya</h1>
+            <p className="mt-1 truncate text-lg font-semibold text-kayu-900">{akun?.nama}</p>
+            <p className="truncate text-sm text-stone-600">{akun?.email}</p>
+            <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+              {akun?.google_id && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-stone-700 ring-1 ring-kayu-100">
+                  <GoogleLogo className="h-3.5 w-3.5" /> Tertaut Google
+                </span>
+              )}
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${
+                  belumLengkap ? "bg-amber-50 text-amber-800 ring-amber-200" : "bg-green-50 text-green-800 ring-green-200"
+                }`}
+              >
+                <Icon name={belumLengkap ? "jam" : "centang"} className="h-3.5 w-3.5" aria-hidden />
+                {belumLengkap ? `Data diri ${lengkap}/4 terisi` : "Data diri lengkap"}
+              </span>
+            </div>
+          </div>
+          <Link href="/pesanan-saya" className="btn-outline sm:mt-[5.25rem]"><Icon name="paket" className="h-4 w-4" /> Pesanan saya</Link>
         </div>
-        <Link href="/pesanan-saya" className="btn-outline ml-auto"><Icon name="paket" className="h-4 w-4" /> Pesanan saya</Link>
-      </div>
+      </section>
 
       {(sp.lengkapi || belumLengkap) && belumLengkap && (
         <div className="mt-6">

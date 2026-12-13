@@ -176,6 +176,11 @@ export async function getRingkasanUlasan(idProduk: number) {
   };
 }
 
+/** [TAMBAHAN] Kolom foto profil pelanggan (unggahan & Google) untuk avatar di navbar. */
+export async function getFotoUser(idUser: number): Promise<{ foto: string | null; foto_google: string | null } | null> {
+  return queryOne<{ foto: string | null; foto_google: string | null }>(`SELECT foto, foto_google FROM "user" WHERE id_user = ?`, [idUser]);
+}
+
 export async function getJumlahKeranjang(idUser: number): Promise<number> {
   const row = await queryOne<{ n: number | null }>(
     `SELECT SUM(dk.jumlah) AS n FROM keranjang k JOIN detail_keranjang dk ON dk.id_keranjang = k.id_keranjang

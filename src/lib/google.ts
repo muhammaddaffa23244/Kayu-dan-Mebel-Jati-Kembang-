@@ -29,7 +29,18 @@ export function buatUrlLoginGoogle(state: string): string {
   return `https://accounts.google.com/o/oauth2/v2/auth?${p}`;
 }
 
-type ProfilGoogle = { sub: string; email?: string; email_verified?: boolean; name?: string };
+type ProfilGoogle = { sub: string; email?: string; email_verified?: boolean; name?: string; picture?: string };
+
+/** Hanya URL foto resmi Google (https, *.googleusercontent.com) yang disimpan. */
+function fotoGoogleAman(url: string | undefined): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && u.hostname.endsWith(".googleusercontent.com") && url.length <= 500 ? url : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Menukar authorization code dengan token, lalu mengambil profil (sub, email, nama) dari Google. */
 export async function ambilProfilGoogle(code: string): Promise<ProfilGoogle> {
@@ -67,6 +78,7 @@ export const PASSWORD_GOOGLE = "google$";
  */
 export async function akunDariGoogle(profil: ProfilGoogle): Promise<{ idUser: number; perluLengkapi: boolean }> {
   const email = profil.email?.toLowerCase();
+  const fotoGoogle = fotoGoogleAman(profil.picture);
   if (!profil.sub || !email || profil.email_verified !== true) throw new Error("Email Google belum terverifikasi");
 
   let akun = await queryOne<{ id_user: number }>(`SELECT id_user FROM "user" WHERE google_id = ?`, [profil.sub]);
@@ -82,7 +94,7 @@ export async function akunDariGoogle(profil: ProfilGoogle): Promise<{ idUser: nu
       akun = { id_user: lama.id_user };
     } else {
       const res = await execute(
-        `INSERT INTO "user" (nama, email, password, no_hp, alamat, kode_pos, google_id) VALUES (?,?,?,?,?,?,?) RETURNING id_user`,
+        `INSERT INTO "user" (nama, email, password, no_hp, alamat, kode_pos, google_id, foto_google) VALUES (?,?,?,?,?,?,?,?) RETURNING id_user`,
         [
           (profil.name || email.split("@")[0]).slice(0, 100),
           email,
@@ -91,11 +103,15 @@ export async function akunDariGoogle(profil: ProfilGoogle): Promise<{ idUser: nu
           "",
           "",
           profil.sub,
+          fotoGoogle,
         ],
       );
       akun = { id_user: res.insertId };
     }
   }
+  // Foto Google diperbarui setiap login agar mengikuti foto terbaru di akun Google.
+  // Foto yang diunggah pelanggan sendiri (kolom foto) tidak disentuh dan tetap diutamakan.
+  if (fotoGoogle) await execute(`UPDATE "user" SET foto_google = ? WHERE id_user = ?`, [fotoGoogle, akun.id_user]);
   return { idUser: akun.id_user, perluLengkapi: await profilBelumLengkap(akun.id_user) };
 }
 

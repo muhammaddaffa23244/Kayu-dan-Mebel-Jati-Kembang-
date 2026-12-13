@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { logout } from "@/actions/auth";
+import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
 import { getSession, getStaff } from "@/lib/auth";
-import { getJumlahKeranjang, getKategoriDenganJumlah, getPengaturan, getPesananPerluTindakan } from "@/lib/data";
+import { getFotoUser, getJumlahKeranjang, getKategoriDenganJumlah, getPengaturan, getPesananPerluTindakan } from "@/lib/data";
+import { fotoProfil } from "@/lib/profil";
 import { Disclosure } from "./Disclosure";
 import { NavMenu, NavMenuHp } from "./NavMenu";
 import { SearchForm } from "./SearchForm";
@@ -17,9 +19,10 @@ export default async function Navbar() {
     getStaff(),
     getKategoriDenganJumlah(),
   ]);
-  const [jumlah, tindakan] = user
-    ? await Promise.all([getJumlahKeranjang(user.id), getPesananPerluTindakan(user.id)])
-    : [0, { bayar: 0, konfirmasi: 0, ulasan: 0, total: 0 }];
+  const [jumlah, tindakan, fotoUser] = user
+    ? await Promise.all([getJumlahKeranjang(user.id), getPesananPerluTindakan(user.id), getFotoUser(user.id)])
+    : [0, { bayar: 0, konfirmasi: 0, ulasan: 0, total: 0 }, null];
+  const foto = fotoProfil(fotoUser).src;
   const rincianTindakan = [
     tindakan.bayar && { teks: `${tindakan.bayar} menunggu pembayaran`, href: "/pesanan-saya?filter=menunggu" },
     tindakan.konfirmasi && { teks: `${tindakan.konfirmasi} perlu konfirmasi diterima`, href: "/pesanan-saya?filter=diproses" },
@@ -95,8 +98,8 @@ export default async function Navbar() {
               summaryClassName="flex h-10 items-center gap-2 rounded-full px-1.5 text-sm transition hover:bg-white/10 md:pr-3"
               summary={
                 <>
-                  <span aria-hidden className="relative flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-b from-madu-400 to-kayu-600 font-display text-sm font-semibold text-white ring-2 ring-white/15">
-                    {namaDepan?.[0]?.toUpperCase()}
+                  <span aria-hidden className="relative flex h-8 w-8 rounded-full ring-2 ring-white/15">
+                    <Avatar nama={user.nama} src={foto} className="h-8 w-8 text-xs" />
                     {tindakan.total > 0 && (
                       <span data-perlu-tindakan={tindakan.total} className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-madu-500 px-1 text-[10px] font-bold text-kayu-950 ring-2 ring-kayu-950">
                         {tindakan.total}
@@ -108,9 +111,12 @@ export default async function Navbar() {
               }
             >
               <div className="panel-melayang absolute right-0 top-12 z-50 w-64 p-2 text-sm">
-                <div className="border-b border-kayu-100 px-3 pb-2 pt-1">
-                  <p className="font-semibold">{user.nama}</p>
-                  <p className="truncate text-xs text-stone-500">{user.email}</p>
+                <div className="flex items-center gap-3 border-b border-kayu-100 px-3 pb-2.5 pt-1">
+                  <Avatar nama={user.nama} src={foto} className="h-10 w-10 text-sm" />
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">{user.nama}</p>
+                    <p className="truncate text-xs text-stone-500">{user.email}</p>
+                  </div>
                 </div>
                 <Link href="/akun" className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2.5 transition hover:translate-x-0.5 hover:bg-kayu-50"><Icon name="user" className="h-4 w-4" /> Akun saya</Link>
                 <Link href="/pesanan-saya" className="flex items-center gap-2 rounded-xl px-3 py-2.5 transition hover:translate-x-0.5 hover:bg-kayu-50">

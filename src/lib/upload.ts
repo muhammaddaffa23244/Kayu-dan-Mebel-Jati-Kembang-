@@ -11,7 +11,7 @@ import { slugify } from "./format";
  */
 
 export const UPLOAD_ROOT = path.join(process.cwd(), "uploads");
-export type UploadFolder = "produk" | "logo" | "bukti";
+export type UploadFolder = "produk" | "logo" | "bukti" | "avatar";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 

@@ -8,6 +8,7 @@ import { execute, isDuplicateError, queryOne } from "@/lib/db";
 import { PASSWORD_GOOGLE } from "@/lib/google";
 import { kirimNotif } from "@/lib/notif-server";
 import { type FormState, isEmail, isKodePos, isPhone, safeNext, str, wajib } from "@/lib/form";
+import { deleteUpload, isUploadedFile, saveUpload } from "@/lib/upload";
 
 // Activity Diagram 1 & Sequence Diagram 3.14: Registrasi dan Login User (Pelanggan).
 
@@ -162,6 +163,34 @@ export async function simpanProfil(_prev: FormState, fd: FormData): Promise<Form
     redirect(next);
   }
   return { ok: "Nama, nomor HP, dan alamat Anda sudah diperbarui.", judul: "Data diri tersimpan" };
+}
+
+/** [TAMBAHAN] Pelanggan mengganti foto profil sendiri (JPG/PNG/WEBP, maks. 2 MB). */
+export async function ubahFotoProfil(_prev: FormState, fd: FormData): Promise<FormState> {
+  const user = await requireUser("/akun");
+  const file = fd.get("foto");
+  if (!isUploadedFile(file)) return { error: "Pilih foto terlebih dahulu.", field: "foto", judul: "Foto belum dipilih" };
+  const simpan = await saveUpload(file, "avatar", `pelanggan-${user.id}-${Date.now().toString(36)}`);
+  if ("error" in simpan) return { error: simpan.error, field: "foto", judul: "Foto tidak dapat diunggah" };
+  const lama = await queryOne<{ foto: string | null }>(`SELECT foto FROM "user" WHERE id_user = ?`, [user.id]);
+  await execute(`UPDATE "user" SET foto = ? WHERE id_user = ?`, [simpan.fileName, user.id]);
+  await deleteUpload("avatar", lama?.foto);
+  revalidatePath("/", "layout");
+  return { ok: "Foto profil baru sudah tampil di akun Anda.", judul: "Foto profil diperbarui" };
+}
+
+/** [TAMBAHAN] Menghapus foto unggahan: kembali ke foto akun Google (bila ada) atau inisial nama. */
+export async function hapusFotoProfil(): Promise<FormState> {
+  const user = await requireUser("/akun");
+  const akun = await queryOne<{ foto: string | null; foto_google: string | null }>(`SELECT foto, foto_google FROM "user" WHERE id_user = ?`, [user.id]);
+  if (!akun?.foto) return { error: "Belum ada foto unggahan yang bisa dihapus." };
+  await execute(`UPDATE "user" SET foto = NULL WHERE id_user = ?`, [user.id]);
+  await deleteUpload("avatar", akun.foto);
+  revalidatePath("/", "layout");
+  return {
+    ok: akun.foto_google ? "Foto profil kembali memakai foto akun Google Anda." : "Foto profil kembali ke inisial nama.",
+    judul: "Foto profil dihapus",
+  };
 }
 
 export async function ubahPasswordPelanggan(_prev: FormState, fd: FormData): Promise<FormState> {
