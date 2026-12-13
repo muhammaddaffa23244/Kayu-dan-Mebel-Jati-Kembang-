@@ -10,7 +10,7 @@ import { useFormStatus } from "react-dom";
 export function ConfirmButton({
   message,
   children,
-  className = "btn-danger btn-sm",
+  className = "btn-danger-halus btn-sm",
   labelYa = "Ya, lanjutkan",
   nada = "bahaya",
 }: {

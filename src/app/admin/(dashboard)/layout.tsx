@@ -2,22 +2,23 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { logoutAdmin, logoutSuperadmin } from "@/actions/auth";
 import { PanelShell } from "@/components/layout/PanelShell";
+import type { MenuPanel } from "@/components/layout/PanelNav";
 import { requireStaff } from "@/lib/auth";
 import { queryOne } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
-// Menu Admin (Karyawan) sesuai Wireframe A02–A10 dan Tabel 3.4.
-const MENU = [
-  { href: "/admin", label: "Dashboard", exact: true },
-  { href: "/admin/produk", label: "Produk" },
-  { href: "/admin/kategori", label: "Kategori" },
-  { href: "/admin/pesanan", label: "Pesanan" },
-  { href: "/admin/perusahaan", label: "Perusahaan" },
-  { href: "/admin/seo", label: "Konten SEO" },
-  { href: "/admin/pertanyaan", label: "Pertanyaan pesanan" },
-  { href: "/admin/ulasan", label: "Ulasan pelanggan" },
-  { href: "/admin/akun", label: "Akun saya" },
+// Menu Admin (Karyawan) sesuai Wireframe A02–A10 dan Tabel 3.4, dikelompokkan menurut tugas.
+// "Akun saya" ada di kartu akun (bawah sidebar) dan avatar di bilah atas, bukan di daftar menu.
+const MENU: MenuPanel[] = [
+  { href: "/admin", label: "Dashboard", exact: true, ikon: "dasbor" },
+  { href: "/admin/pesanan", label: "Pesanan", ikon: "struk", grup: "Penjualan" },
+  { href: "/admin/pertanyaan", label: "Pertanyaan pesanan", ikon: "chat", grup: "Penjualan" },
+  { href: "/admin/ulasan", label: "Ulasan pelanggan", ikon: "bintang", grup: "Penjualan" },
+  { href: "/admin/produk", label: "Produk", ikon: "paket", grup: "Katalog" },
+  { href: "/admin/kategori", label: "Kategori", ikon: "tag", grup: "Katalog" },
+  { href: "/admin/seo", label: "Konten SEO", ikon: "cari", grup: "Katalog" },
+  { href: "/admin/perusahaan", label: "Perusahaan", ikon: "toko", grup: "Toko" },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -29,20 +30,27 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       (SELECT COUNT(*) FROM pertanyaan WHERE sudah_ditanggapi = 0) AS pertanyaan`);
   const menu = MENU.map((m) =>
     m.href === "/admin/pesanan"
-      ? { ...m, jumlah: n?.pesanan ?? 0, ketJumlah: "pesanan perlu diproses" }
+      ? { ...m, jumlah: Number(n?.pesanan ?? 0), ketJumlah: "pesanan perlu diproses" }
       : m.href === "/admin/pertanyaan"
-        ? { ...m, jumlah: n?.pertanyaan ?? 0, ketJumlah: "pertanyaan belum ditanggapi" }
+        ? { ...m, jumlah: Number(n?.pertanyaan ?? 0), ketJumlah: "pertanyaan belum ditanggapi" }
         : m,
   );
   const owner = staff.role === "superadmin";
   return (
     <PanelShell
       peran={owner ? "Superadmin / Owner — operasional" : "Admin / Karyawan"}
+      peranSingkat={owner ? "Operasional" : "Admin"}
       nama={staff.nama}
       email={staff.email}
       menu={menu}
       logoutAction={owner ? logoutSuperadmin : logoutAdmin}
-      extra={owner ? <Link href="/superadmin" className="link">← Kembali ke manajemen Superadmin</Link> : undefined}
+      extra={
+        owner ? (
+          <Link href="/superadmin" className="flex items-center justify-between gap-2 font-semibold text-madu-300 hover:text-madu-100">
+            ← Kembali ke Superadmin
+          </Link>
+        ) : undefined
+      }
     >
       {children}
     </PanelShell>

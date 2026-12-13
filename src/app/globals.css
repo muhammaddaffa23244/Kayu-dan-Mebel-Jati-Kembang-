@@ -147,6 +147,13 @@
       inset 0 1px 0 rgb(255 255 255 / 0.18),
       0 8px 18px -8px rgb(153 27 27 / 0.6);
   }
+  /*
+   * Tombol hapus di daftar/tabel: tenang (garis merah tipis), supaya puluhan baris tidak "berteriak".
+   * Warna merah penuh baru muncul di dialog konfirmasinya.
+   */
+  .btn-danger-halus {
+    @apply btn border border-red-200 bg-white text-red-700 hover:border-red-300 hover:bg-red-50 hover:text-red-800;
+  }
   /* Kilau pernis yang melintas saat tombol disorot mouse. */
   .btn-primary,
   .btn-dark,
@@ -786,5 +793,95 @@ html.lenis body {
   .batang,
   .batang-datar {
     animation: none;
+  }
+}
+
+/*
+ * Panel Admin & Superadmin.
+ * Sidebar "meja kerja jati": cokelat jati gelap dengan serat tipis, menu aktif ditandai garis kuningan.
+ * Area kerja memakai huruf sans sistem (ringan, tanpa unduhan) agar tabel & angka padat mudah dibaca;
+ * judul tetap serif Lucida Bright sebagai identitas Jati Kembang.
+ */
+@layer components {
+  .panel-ui {
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Roboto, Arial, sans-serif;
+  }
+  .panel-ui :where(h1, h2, h3, .h-page, .h-section, .font-display) {
+    font-family: var(--font-display);
+  }
+  .panel-ui .h-page {
+    @apply text-[1.65rem] md:text-[2rem];
+  }
+  .panel-ui :where(.table, .tabular, .text-3xl, .text-2xl) {
+    font-variant-numeric: tabular-nums;
+  }
+  .panel-ui .table th {
+    @apply bg-kayu-50/80 text-[0.72rem] font-semibold tracking-wide text-stone-500;
+  }
+  .sidebar-jati {
+    color: var(--color-kayu-100);
+    background-color: var(--color-kayu-950);
+    background-image:
+      linear-gradient(180deg, rgb(255 255 255 / 0.04), transparent 35%),
+      repeating-linear-gradient(91deg, transparent 0 6px, rgb(255 255 255 / 0.022) 6px 7px, transparent 7px 15px, rgb(0 0 0 / 0.07) 15px 16px, transparent 16px 23px);
+    border-right: 1px solid rgb(0 0 0 / 0.25);
+  }
+  .menu-panel {
+    @apply relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-kayu-200 transition-colors duration-200;
+  }
+  .menu-panel svg {
+    @apply text-kayu-400 transition-colors duration-200;
+  }
+  @media (hover: hover) {
+    .menu-panel:hover {
+      @apply bg-white/[0.06] text-white;
+    }
+    .menu-panel:hover svg {
+      @apply text-kayu-200;
+    }
+  }
+  .menu-panel[aria-current="page"] {
+    @apply bg-white/[0.09] text-white;
+  }
+  .menu-panel[aria-current="page"] svg {
+    @apply text-madu-300;
+  }
+  /* Garis kuningan di tepi kiri menu aktif. */
+  .menu-panel[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    left: -0.75rem;
+    top: 0.45rem;
+    bottom: 0.45rem;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--color-madu-400);
+    box-shadow: 0 0 14px rgb(217 160 70 / 0.55);
+  }
+  .menu-panel:focus-visible {
+    @apply outline-madu-400;
+    outline-offset: 0;
+  }
+  .badge-menu {
+    @apply min-w-5 rounded-full bg-madu-400 px-1.5 text-center text-[11px] leading-5 font-bold text-kayu-950;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Kartu angka (KPI) panel. */
+  .kpi {
+    @apply card relative flex flex-col gap-3 p-4 transition sm:p-5;
+  }
+  @media (hover: hover) {
+    a.kpi:hover {
+      @apply -translate-y-0.5 border-kayu-300 shadow-serat;
+    }
+  }
+  .kpi-ikon {
+    @apply grid h-9 w-9 place-items-center rounded-lg bg-kayu-50 text-kayu-700 ring-1 ring-kayu-100;
+  }
+  .kpi[data-perlu="true"] {
+    @apply border-madu-300 bg-gradient-to-b from-madu-100/50 to-white;
+  }
+  .kpi[data-perlu="true"] .kpi-ikon {
+    @apply bg-madu-400 text-kayu-950 ring-madu-500/40;
   }
 }

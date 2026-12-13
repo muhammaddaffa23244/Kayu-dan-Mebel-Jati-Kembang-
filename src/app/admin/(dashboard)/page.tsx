@@ -1,5 +1,6 @@
 ﻿import Link from "next/link";
 import { AktivitasTerbaru } from "@/components/panel/AktivitasTerbaru";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { Badge, EmptyState, Notice } from "@/components/ui/Ui";
 import { query, queryOne } from "@/lib/db";
 import { formatRupiah, formatTanggal } from "@/lib/format";
@@ -67,13 +68,14 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
      FROM pesanan p JOIN "user" u ON u.id_user = p.id_user ORDER BY p.id_pesanan DESC LIMIT 8`,
   );
 
-  const kartu: [string, number, string][] = [
-    ["Menunggu pembayaran", ringkas?.menunggu_bayar ?? 0, "/admin/pesanan?status=menunggu_pembayaran"],
-    ["Perlu verifikasi transfer", ringkas?.verifikasi ?? 0, "/admin/pesanan?bayar=menunggu_verifikasi"],
-    ["Dibayar / disiapkan", ringkas?.perlu_diproses ?? 0, "/admin/pesanan?status=diproses"],
-    ["Siap diambil (pickup)", ringkas?.siap_diambil ?? 0, "/admin/pesanan?status=siap_diambil"],
-    ["Sedang dikirim", ringkas?.dikirim ?? 0, "/admin/pesanan?status=dikirim"],
-    ["Pesanan selesai", ringkas?.selesai ?? 0, "/admin/pesanan?status=selesai"],
+  // [label, jumlah, tautan, ikon, perlu tindakan admin bila > 0]
+  const kartu: [string, number, string, IconName, boolean][] = [
+    ["Perlu verifikasi transfer", Number(ringkas?.verifikasi ?? 0), "/admin/pesanan?bayar=menunggu_verifikasi", "kartu", true],
+    ["Dibayar / disiapkan", Number(ringkas?.perlu_diproses ?? 0), "/admin/pesanan?status=diproses", "paket", true],
+    ["Siap diambil (pickup)", Number(ringkas?.siap_diambil ?? 0), "/admin/pesanan?status=siap_diambil", "toko", false],
+    ["Sedang dikirim", Number(ringkas?.dikirim ?? 0), "/admin/pesanan?status=dikirim", "truk", false],
+    ["Menunggu pembayaran", Number(ringkas?.menunggu_bayar ?? 0), "/admin/pesanan?status=menunggu_pembayaran", "jam", false],
+    ["Pesanan selesai", Number(ringkas?.selesai ?? 0), "/admin/pesanan?status=selesai", "centang", false],
   ];
 
   return (
@@ -81,49 +83,70 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
       {akses === "owner" && (
         <Notice tone="peringatan">Menu tersebut khusus superadmin (owner). Akun admin hanya dapat membuka menu operasional di panel ini.</Notice>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="h-page">Dashboard operasional</h1>
-          <p className="text-sm text-stone-500">Ringkasan per {formatTanggal(new Date(), true)}</p>
+          <p className="mt-1 text-sm text-stone-500">Ringkasan per {formatTanggal(new Date(), true)}</p>
         </div>
-        <Link href="/admin/pesanan" className="btn-dark">Lihat daftar pesanan</Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/produk/tambah" className="btn-outline">Tambah produk</Link>
+          <Link href="/admin/pesanan" className="btn-dark">Lihat daftar pesanan</Link>
+        </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {kartu.map(([label, n, href]) => (
-          <Link key={label} href={href} className="card-pad hover:border-kayu-700">
-            <p className="text-xs text-stone-500">{label}</p>
-            <p className="mt-1 text-3xl font-bold">{n}</p>
+      <section aria-label="Ringkasan status pesanan" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+        {kartu.map(([label, n, href, ikon, perlu]) => (
+          <Link key={label} href={href} className="kpi" data-perlu={perlu && n > 0}>
+            <span className="kpi-ikon"><Icon name={ikon} className="h-[18px] w-[18px]" aria-hidden /></span>
+            <span>
+              <span className="block text-3xl leading-none font-semibold text-kayu-950">{n}</span>
+              <span className="mt-1.5 block text-xs leading-snug text-stone-500">{label}</span>
+            </span>
           </Link>
         ))}
-      </div>
+      </section>
 
-      <section>
-        <h2 className="h-section">Perlu tindak lanjut</h2>
+      <section className="card overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-kayu-100 px-5 py-4">
+          <div>
+            <h2 className="h-section">Perlu tindak lanjut</h2>
+            <p className="text-xs text-stone-500">Pembayaran yang perlu dicek dan pesanan yang sedang berjalan.</p>
+          </div>
+          {perluTindakan.length > 0 && <span className="rounded-full bg-madu-100 px-2.5 py-0.5 text-xs font-semibold text-kayu-800">{perluTindakan.length} pesanan</span>}
+        </div>
         {perluTindakan.length === 0 ? (
-          <p className="mt-2 text-sm text-stone-600">Tidak ada pesanan yang perlu diproses.</p>
+          <div className="flex items-center gap-3 px-5 py-6 text-sm text-stone-600">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-emerald-50 text-emerald-700"><Icon name="centang" className="h-5 w-5" aria-hidden /></span>
+            Tidak ada pesanan yang perlu diproses.
+          </div>
         ) : (
-          <ul className="mt-3 grid gap-3 md:grid-cols-2">
-            {perluTindakan.map((p) => (
-              <li key={p.id_pesanan} className="card-pad flex items-center justify-between gap-3">
-                <div className="text-sm">
-                  <p className="font-semibold">{p.kode_pesanan} • {p.nama}</p>
-                  <p className="text-stone-600">{formatRupiah(p.total_harga)}</p>
-                  <p className="mt-1 text-xs text-stone-600">
-                    <span className="font-semibold">{langkahBerikutnya(p).giliran === "admin" ? "Giliran admin: " : "Menunggu pelanggan: "}</span>
-                    {langkahBerikutnya(p).teks}
-                  </p>
-                  <div className="mt-1">
-                    {p.status_pembayaran === "menunggu_verifikasi" ? (
-                      <Badge status="menunggu_verifikasi">Perlu verifikasi pembayaran</Badge>
-                    ) : (
-                      <Badge status={p.status_pesanan}>{LABEL_STATUS_PESANAN[p.status_pesanan]}</Badge>
-                    )}
+          <ul className="divide-y divide-kayu-100">
+            {perluTindakan.map((p) => {
+              const langkah = langkahBerikutnya(p);
+              return (
+                <li key={p.id_pesanan} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 transition-colors hover:bg-kayu-50/60">
+                  <div className="min-w-0 flex-1 text-sm">
+                    <p className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-kayu-950">{p.kode_pesanan}</span>
+                      <span className="text-stone-500">{p.nama}</span>
+                      {p.status_pembayaran === "menunggu_verifikasi" ? (
+                        <Badge status="menunggu_verifikasi">Perlu verifikasi pembayaran</Badge>
+                      ) : (
+                        <Badge status={p.status_pesanan}>{LABEL_STATUS_PESANAN[p.status_pesanan]}</Badge>
+                      )}
+                    </p>
+                    <p className="mt-0.5 text-xs text-stone-600">
+                      <span className={`font-semibold ${langkah.giliran === "admin" ? "text-madu-600" : ""}`}>
+                        {langkah.giliran === "admin" ? "Giliran admin: " : "Menunggu pelanggan: "}
+                      </span>
+                      {langkah.teks}
+                    </p>
                   </div>
-                </div>
-                <Link href={`/admin/pesanan/${p.id_pesanan}`} className="btn-outline btn-sm">Buka detail</Link>
-              </li>
-            ))}
+                  <span className="tabular text-sm font-semibold text-kayu-900">{formatRupiah(p.total_harga)}</span>
+                  <Link href={`/admin/pesanan/${p.id_pesanan}`} className="btn-outline btn-sm">Buka detail</Link>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
@@ -156,13 +179,30 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
         )}
       </section>
 
-      <div className="flex flex-wrap gap-2">
-        <Link href="/admin/produk/tambah" className="btn-outline">Tambah produk</Link>
-        <Link href="/admin/kategori" className="btn-outline">Kelola kategori</Link>
-        <Link href="/admin/seo" className="btn-outline">Kelola konten SEO</Link>
-        <Link href="/admin/pertanyaan" className="btn-outline">Pertanyaan pesanan ({ringkas?.pertanyaan ?? 0} baru)</Link>
-        <Link href="/admin/ulasan" className="btn-outline">Ulasan pelanggan</Link>
-      </div>
+      <section aria-labelledby="judul-pintasan">
+        <h2 id="judul-pintasan" className="h-section">Pintasan</h2>
+        <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {(
+            [
+              ["/admin/produk", "paket", "Produk", `${ringkas?.produk ?? 0} produk di katalog`],
+              ["/admin/pertanyaan", "chat", "Pertanyaan pesanan", `${ringkas?.pertanyaan ?? 0} belum ditanggapi`],
+              ["/admin/kategori", "tag", "Kelola kategori", "Kelompok produk di katalog"],
+              ["/admin/seo", "cari", "Kelola konten SEO", "Judul, deskripsi, dan kata kunci"],
+            ] as [string, IconName, string, string][]
+          ).map(([href, ikon, judul, ket]) => (
+            <li key={href}>
+              <Link href={href} className="card group flex h-full items-center gap-3 p-4 transition hover:-translate-y-0.5 hover:border-kayu-300">
+                <span className="kpi-ikon"><Icon name={ikon} className="h-[18px] w-[18px]" aria-hidden /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-kayu-950">{judul}</span>
+                  <span className="block truncate text-xs text-stone-500">{ket}</span>
+                </span>
+                <Icon name="panah" className="h-4 w-4 text-kayu-300 transition group-hover:translate-x-0.5 group-hover:text-kayu-700" aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

@@ -41,58 +41,67 @@ export default async function DaftarProdukAdminPage({ searchParams }: Props) {
 
   return (
     <div>
-      <h1 className="h-page">Daftar produk</h1>
-      <div className="mt-4"><FlashMessage pesan={sp.pesan} galat={sp.galat} /></div>
-
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <form method="get" className="flex flex-wrap items-end gap-3">
-          <div>
-            <label htmlFor="q" className="label">Cari produk</label>
-            <input id="q" name="q" defaultValue={q} placeholder="Nama produk…" className="input w-56" />
-          </div>
-          <div>
-            <label htmlFor="kategori" className="label">Kategori</label>
-            <select id="kategori" name="kategori" defaultValue={idKategori || ""} className="input w-48">
-              <option value="">Semua kategori</option>
-              {kategori.map((k) => <option key={k.id_kategori} value={k.id_kategori}>{k.nama_kategori}</option>)}
-            </select>
-          </div>
-          <button type="submit" className="btn-outline">Terapkan</button>
-        </form>
+        <div>
+          <h1 className="h-page">Daftar produk</h1>
+          <p className="mt-1 text-sm text-stone-500">{total} produk{q || idKategori ? " sesuai filter" : " di katalog"}</p>
+        </div>
         <Link href="/admin/produk/tambah" className="btn-dark">Tambah produk</Link>
       </div>
+      <div className="mt-4"><FlashMessage pesan={sp.pesan} galat={sp.galat} /></div>
 
-      <p className="mt-4 text-sm text-stone-500">{total} produk</p>
+      <form method="get" className="card mt-5 flex flex-wrap items-end gap-3 p-4">
+        <div className="min-w-0 flex-1 basis-56">
+          <label htmlFor="q" className="label">Cari produk</label>
+          <input id="q" name="q" defaultValue={q} placeholder="Nama produk…" className="input" />
+        </div>
+        <div className="basis-48">
+          <label htmlFor="kategori" className="label">Kategori</label>
+          <select id="kategori" name="kategori" defaultValue={idKategori || ""} className="input">
+            <option value="">Semua kategori</option>
+            {kategori.map((k) => <option key={k.id_kategori} value={k.id_kategori}>{k.nama_kategori}</option>)}
+          </select>
+        </div>
+        <button type="submit" className="btn-outline">Terapkan</button>
+        {(q || idKategori > 0) && <Link href="/admin/produk" className="link self-center text-sm">Reset</Link>}
+      </form>
       {produk.length === 0 ? (
         <div className="mt-3">
           <EmptyState title="Produk tidak ditemukan.">Ubah kata kunci atau reset kategori; tambah produk jika diperlukan.</EmptyState>
         </div>
       ) : (
-        <div className="table-wrap mt-3 bg-white">
+        <div className="table-wrap mt-4 bg-white">
           <table className="table">
             <thead>
-              <tr><th>Gambar</th><th>Nama produk</th><th>Kategori</th><th>Harga</th><th>Ukuran</th><th>Konten SEO</th><th>Aksi</th></tr>
+              <tr><th>Produk</th><th>Kategori</th><th className="text-right">Harga</th><th>Ukuran</th><th>Konten SEO</th><th className="text-right">Aksi</th></tr>
             </thead>
             <tbody>
               {produk.map((p) => (
                 <tr key={p.id_produk}>
-                  <td><ProductImage produk={p} className="w-16 rounded" width={80} height={60} /></td>
                   <td>
-                    <Link href={`/produk/${p.slug}`} target="_blank" className="font-medium hover:underline">{p.nama_produk}</Link>
-                    <br /><span className="text-xs text-stone-500">/produk/{p.slug}</span>
+                    <div className="flex min-w-56 items-center gap-3">
+                      <ProductImage produk={p} className="w-14 shrink-0 rounded-lg" width={80} height={60} />
+                      <div className="min-w-0">
+                        <Link href={`/produk/${p.slug}`} target="_blank" className="font-semibold text-kayu-950 hover:underline">{p.nama_produk}</Link>
+                        <p className="truncate text-xs text-stone-500">/produk/{p.slug}</p>
+                      </div>
+                    </div>
                   </td>
-                  <td>{p.nama_kategori}</td>
-                  <td>{formatRupiah(p.harga)}</td>
-                  <td>{p.ukuran}</td>
-                  <td>
+                  <td className="align-middle"><span className="rounded-full bg-kayu-50 px-2.5 py-0.5 text-xs font-medium text-kayu-800 ring-1 ring-kayu-100">{p.nama_kategori}</span></td>
+                  <td className="text-right align-middle font-semibold whitespace-nowrap text-kayu-950">{formatRupiah(p.harga)}</td>
+                  <td className="align-middle text-xs text-stone-500">{p.ukuran}</td>
+                  <td className="align-middle">
                     {p.seo_status ? (
-                      <span className={p.seo_status === "publikasi" ? "text-green-700" : "text-amber-700"}>{p.seo_status === "publikasi" ? "Publikasi" : "Draf"}</span>
+                      <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${p.seo_status === "publikasi" ? "text-green-700" : "text-amber-700"}`}>
+                        <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${p.seo_status === "publikasi" ? "bg-green-600" : "bg-amber-500"}`} />
+                        {p.seo_status === "publikasi" ? "Publikasi" : "Draf"}
+                      </span>
                     ) : (
                       <Link href={`/admin/seo/editor?produk=${p.id_produk}`} className="link text-xs">Buat konten SEO</Link>
                     )}
                   </td>
-                  <td>
-                    <div className="flex gap-2">
+                  <td className="align-middle">
+                    <div className="flex justify-end gap-2">
                       <Link href={`/admin/produk/${p.id_produk}`} className="btn-outline btn-sm">Ubah</Link>
                       <form action={hapusProduk}>
                         <input type="hidden" name="id_produk" value={p.id_produk} />
