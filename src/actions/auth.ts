@@ -116,8 +116,8 @@ export async function loginStaf(_prev: FormState, fd: FormData): Promise<FormSta
   }
   return {
     error: peran === "superadmin"
-      ? "Email atau password owner salah."
-      : "Email atau password karyawan salah. Lupa password? Minta owner mengaturnya ulang.",
+      ? "Email atau password owner salah. Periksa huruf besar/kecil, lalu coba lagi. Lupa password? Atur ulang lewat npm run db:akun-staf."
+      : "Email atau password karyawan salah. Periksa huruf besar/kecil, lalu coba lagi. Lupa password? Minta owner mengaturnya ulang.",
     field: "password",
   };
 }
