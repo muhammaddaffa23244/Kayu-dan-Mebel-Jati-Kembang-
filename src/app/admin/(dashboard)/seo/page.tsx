@@ -1,4 +1,6 @@
-﻿import Link from "next/link";
+﻿import { Suspense } from "react";
+import { StatusGoogle, StatusGoogleMemuat } from "@/components/panel/StatusGoogle";
+import Link from "next/link";
 import { hapusSeo } from "@/actions/admin";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { EmptyState, FlashMessage } from "@/components/ui/Ui";
@@ -55,6 +57,12 @@ export default async function DaftarSeoPage({ searchParams }: Props) {
         Hanya konten berstatus “Publikasi” yang diterapkan pada website.
       </p>
       <div className="mt-4"><FlashMessage pesan={sp.pesan} galat={sp.galat} /></div>
+
+      <div className="mb-6">
+        <Suspense fallback={<StatusGoogleMemuat />}>
+          <StatusGoogle ringkas />
+        </Suspense>
+      </div>
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <form method="get" className="flex flex-wrap items-end gap-3">

@@ -2,12 +2,15 @@ import "server-only";
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+import { execute, queryOne } from "./db";
 import { slugify } from "./format";
 
 /*
- * File unggahan disimpan di folder `uploads/` (di luar `public/`), lalu
- * disajikan lewat route handler. Gambar produk & logo bersifat publik
- * (/gambar/...), sedangkan bukti transfer hanya dapat dibuka staf.
+ * File unggahan disimpan di tabel `berkas` (database), lalu disajikan lewat route handler.
+ * Dengan begitu file tetap ada saat website di-hosting (mis. Vercel, yang tidak menyimpan
+ * file di folder server secara permanen). Gambar produk & logo bersifat publik (/gambar/...),
+ * bukti transfer hanya dapat dibuka staf, dan foto profil hanya pemiliknya & staf.
+ * Folder `uploads/` lama tetap dibaca sebagai cadangan (lihat npm run db:unggahan).
  */
 
 export const UPLOAD_ROOT = path.join(process.cwd(), "uploads");
@@ -55,25 +58,20 @@ export async function saveUpload(
   const type = TYPES.find((t) => t.check(buf) && (allowPdf || t.ext !== "pdf"));
   if (!type) return { error: allowPdf ? "Format file harus JPG, PNG, WEBP, atau PDF." : "Format gambar harus JPG, PNG, atau WEBP." };
 
-  const dir = path.join(UPLOAD_ROOT, folder);
-  await fs.mkdir(dir, { recursive: true });
-
   const base = slugify(preferredName.replace(/\.[a-z0-9]+$/i, "")) || "file";
   let fileName = `${base}.${type.ext}`;
-  try {
-    await fs.access(path.join(dir, fileName));
-    fileName = `${base}-${crypto.randomBytes(3).toString("hex")}.${type.ext}`;
-  } catch {
-    // nama belum dipakai
-  }
-  await fs.writeFile(path.join(dir, fileName), buf);
+  const dipakai = await queryOne<{ ada: number }>("SELECT 1 AS ada FROM berkas WHERE folder = ? AND nama = ?", [folder, fileName]);
+  if (dipakai) fileName = `${base}-${crypto.randomBytes(3).toString("hex")}.${type.ext}`;
+  await execute("INSERT INTO berkas (folder, nama, mime, data) VALUES (?,?,?,?)", [folder, fileName, type.mime, buf]);
   return { fileName };
 }
 
 export async function deleteUpload(folder: UploadFolder, fileName: string | null | undefined) {
   if (!fileName) return;
   const safe = path.basename(fileName);
-  await fs.rm(path.join(UPLOAD_ROOT, folder, safe), { force: true });
+  await execute("DELETE FROM berkas WHERE folder = ? AND nama = ?", [folder, safe]);
+  // Salinan lama di folder uploads/ (sebelum pindah ke database) ikut dihapus bila ada.
+  await fs.rm(path.join(UPLOAD_ROOT, folder, safe), { force: true }).catch(() => {});
 }
 
 /** Membaca file unggahan dengan aman (tanpa path traversal). */
@@ -82,6 +80,9 @@ export async function readUpload(folder: UploadFolder, fileName: string): Promis
   if (safe !== fileName) return null;
   const mime = mimeFor(safe);
   if (!mime) return null;
+  const row = await queryOne<{ data: Buffer; mime: string }>("SELECT data, mime FROM berkas WHERE folder = ? AND nama = ?", [folder, safe]);
+  if (row) return { data: row.data, mime: row.mime };
+  // Cadangan: file lama di folder uploads/ yang belum dipindah ke database.
   try {
     const data = await fs.readFile(path.join(UPLOAD_ROOT, folder, safe));
     return { data, mime };

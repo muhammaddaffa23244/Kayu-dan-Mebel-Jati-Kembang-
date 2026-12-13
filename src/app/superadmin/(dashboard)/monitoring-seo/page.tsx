@@ -1,12 +1,12 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { StatusGoogle, StatusGoogleMemuat } from "@/components/panel/StatusGoogle";
 import { hapusCatatanSeo, simpanCatatanSeo } from "@/actions/superadmin";
 import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
-import { FlashMessage, Notice } from "@/components/ui/Ui";
+import { FlashMessage } from "@/components/ui/Ui";
 import { query, queryOne } from "@/lib/db";
-import { getPengaturan } from "@/lib/data";
 import { formatTanggal } from "@/lib/format";
-import { siteUrl } from "@/lib/seo";
 
 /*
  * Monitoring & evaluasi SEO (Use Case Superadmin "Monitoring & Evaluasi SEO (GSC & Analytics)",
@@ -31,9 +31,8 @@ const angka = (n: number, d = 1) => n.toFixed(d).replace(".", ",");
 
 export default async function MonitoringSeoPage({ searchParams }: { searchParams: Promise<{ pesan?: string }> }) {
   const sp = await searchParams;
-  const [catatan, pengaturan, cakupan] = await Promise.all([
+  const [catatan, cakupan] = await Promise.all([
     query<Catatan>("SELECT * FROM catatan_seo ORDER BY periode_mulai, id_catatan"),
-    getPengaturan(),
     queryOne<{ produk: number; seo: number; publik: number }>(
       `SELECT (SELECT COUNT(*) FROM produk) AS produk,
               (SELECT COUNT(*) FROM konten_seo WHERE id_produk IS NOT NULL) AS seo,
@@ -63,31 +62,21 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
       </div>
       <FlashMessage pesan={sp.pesan} />
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="card-pad text-sm">
-          <h2 className="h-section">Google Search Console</h2>
-          <p className="mt-1">{pengaturan.google_site_verification ? "Kode verifikasi terpasang." : "Kode verifikasi belum diisi."}</p>
-          <p className="mt-1 text-stone-600">Sitemap untuk dikirim: <code className="break-all">{siteUrl()}/sitemap.xml</code></p>
-          <a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer" className="link mt-2 inline-block">Buka Search Console ↗</a>
-        </div>
-        <div className="card-pad text-sm">
-          <h2 className="h-section">Google Analytics 4</h2>
-          <p className="mt-1">{pengaturan.ga_measurement_id ? `Aktif (${pengaturan.ga_measurement_id}).` : "Measurement ID belum diisi."}</p>
-          <p className="mt-1 text-stone-600">Event konversi: add_to_cart, begin_checkout, purchase.</p>
-          <a href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer" className="link mt-2 inline-block">Buka Google Analytics ↗</a>
-        </div>
+      <section className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Suspense fallback={<StatusGoogleMemuat />}>
+          <StatusGoogle bisaUbah />
+        </Suspense>
         <div className="card-pad text-sm">
           <h2 className="h-section">Cakupan konten SEO</h2>
           <p className="mt-1">{cakupan?.seo ?? 0} dari {cakupan?.produk ?? 0} produk memiliki konten SEO.</p>
           <p className="text-stone-600">{cakupan?.publik ?? 0} konten berstatus publikasi.</p>
           <Link href="/admin/seo" className="link mt-2 inline-block">Kelola konten SEO →</Link>
+          <p className="mt-4 border-t border-kayu-100 pt-3 text-xs text-stone-500">
+            Data impressions, clicks, dan posisi diambil dari menu Performa Search Console lalu dicatat di bawah
+            (data biasanya muncul beberapa hari setelah website terverifikasi).
+          </p>
         </div>
       </section>
-      {!pengaturan.google_site_verification && (
-        <Notice tone="peringatan">
-          Isi kode verifikasi Search Console dan Measurement ID GA4 di <Link href="/superadmin/pengaturan" className="underline">Pengaturan website</Link> setelah website dipublikasikan pada domain aktual.
-        </Notice>
-      )}
 
       <section>
         <h2 className="h-section">Perbandingan sebelum vs sesudah optimasi</h2>

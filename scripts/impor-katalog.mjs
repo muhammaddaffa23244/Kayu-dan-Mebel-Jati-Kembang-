@@ -23,8 +23,6 @@ const hapusContoh = process.argv.includes("--hapus-contoh");
 
 const dirKatalog = path.join(root, "database", "katalog");
 const katalog = JSON.parse(fs.readFileSync(path.join(dirKatalog, "katalog.json"), "utf8"));
-const dirUnggah = path.join(root, "uploads", "produk");
-fs.mkdirSync(dirUnggah, { recursive: true });
 
 const db = await hubungkan();
 const q = db.q;
@@ -49,7 +47,13 @@ try {
     const { rows: [ada] } = await q("SELECT id_produk FROM produk WHERE slug = ?", [slug]);
     if (ada) continue;
     const file = `${slug}.jpg`;
-    fs.copyFileSync(path.join(dirKatalog, "foto", p.foto), path.join(dirUnggah, file));
+    // Foto disimpan di tabel berkas (database) agar ikut tersedia saat website di-hosting.
+    await q("INSERT INTO berkas (folder, nama, mime, data) VALUES (?,?,?,?) ON CONFLICT (folder, nama) DO NOTHING", [
+      "produk",
+      file,
+      "image/jpeg",
+      fs.readFileSync(path.join(dirKatalog, "foto", p.foto)),
+    ]);
     await q(
       `INSERT INTO produk (id_kategori, nama_produk, slug, harga, ukuran, spesifikasi, deskripsi, gambar, alt_gambar)
        VALUES (?,?,?,?,?,?,?,?,?)`,

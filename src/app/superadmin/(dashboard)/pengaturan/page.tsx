@@ -67,8 +67,11 @@ export default async function PengaturanWebsitePage({ searchParams }: Props) {
             </div>
           </section>
 
-          <section className="card-pad space-y-4">
-            <h2 className="h-section">Integrasi Google (evaluasi SEO)</h2>
+          <section id="integrasi-google" className="card-pad scroll-mt-24 space-y-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="h-section">Integrasi Google (evaluasi SEO)</h2>
+              <Link href="/superadmin/monitoring-seo" className="link text-sm">Cek status koneksi</Link>
+            </div>
             <div>
               <label htmlFor="google_site_verification" className="label">Kode verifikasi Google Search Console</label>
               <input id="google_site_verification" name="google_site_verification" defaultValue={p.google_site_verification ?? ""} placeholder='nilai content dari &lt;meta name="google-site-verification"&gt;' className="input" />

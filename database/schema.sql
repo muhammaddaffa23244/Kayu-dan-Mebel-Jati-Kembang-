@@ -221,6 +221,17 @@ CREATE TABLE IF NOT EXISTS catatan_seo (
   dicatat_pada     TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 
+-- [TAMBAHAN] File unggahan (gambar produk, logo, bukti transfer, foto profil) disimpan di database,
+-- bukan di folder server, agar tetap ada saat website di-hosting (server hosting tidak menyimpan file permanen).
+CREATE TABLE IF NOT EXISTS berkas (
+  folder  VARCHAR(20)  NOT NULL,
+  nama    VARCHAR(255) NOT NULL,
+  mime    VARCHAR(50)  NOT NULL,
+  data    BYTEA        NOT NULL,
+  dibuat  TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  PRIMARY KEY (folder, nama)
+);
+
 -- Indeks untuk kolom foreign key (PostgreSQL tidak membuatnya otomatis).
 CREATE INDEX IF NOT EXISTS idx_produk_kategori      ON produk (id_kategori);
 CREATE INDEX IF NOT EXISTS idx_dk_produk            ON detail_keranjang (id_produk);
@@ -249,3 +260,4 @@ ALTER TABLE ulasan              ENABLE ROW LEVEL SECURITY;
 ALTER TABLE layanan_pengantaran ENABLE ROW LEVEL SECURITY;
 ALTER TABLE pertanyaan          ENABLE ROW LEVEL SECURITY;
 ALTER TABLE catatan_seo         ENABLE ROW LEVEL SECURITY;
+ALTER TABLE berkas              ENABLE ROW LEVEL SECURITY;
