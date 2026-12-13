@@ -1,11 +1,31 @@
 ﻿import Link from "next/link";
+import type { Metadata } from "next";
+import { GrafikPendapatan } from "@/components/panel/GrafikPendapatan";
 import { PrintButton } from "@/components/ui/PrintButton";
 import { Badge, Notice } from "@/components/ui/Ui";
 import { formatRupiah, formatTanggal, toDateInput } from "@/lib/format";
 import { getLaporan, periodeValid } from "@/lib/laporan";
 import { LABEL_PENGIRIMAN, LABEL_STATUS_PENGIRIMAN, LABEL_STATUS_PESANAN } from "@/lib/pesanan";
+import { pendapatanHarian, pendapatanPerBulan, produkTerlaris } from "@/lib/statistik";
+
+export const metadata: Metadata = { title: "Laporan" };
 
 type Props = { searchParams: Promise<{ dari?: string; sampai?: string; jenis?: string }> };
+
+/** Pintasan periode: [label, dari, sampai] dihitung dari tanggal hari ini (WIB). */
+function PINTASAN(hariIni: string): [string, string, string][] {
+  const [t, b] = hariIni.split("-").map(Number);
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const awalBulanLalu = iso(new Date(Date.UTC(t, b - 2, 1)));
+  const akhirBulanLalu = iso(new Date(Date.UTC(t, b - 1, 0)));
+  const tujuhHari = iso(new Date(Date.UTC(t, b - 1, Number(hariIni.slice(8)) - 6)));
+  return [
+    ["7 hari terakhir", tujuhHari, hariIni],
+    ["Bulan ini", hariIni.slice(0, 8) + "01", hariIni],
+    ["Bulan lalu", awalBulanLalu, akhirBulanLalu],
+    ["Tahun ini", `${t}-01-01`, hariIni],
+  ];
+}
 
 // Wireframe S06 (Gambar 3.49) & Sequence Diagram 3.21.
 export default async function LaporanPage({ searchParams }: Props) {
@@ -15,12 +35,19 @@ export default async function LaporanPage({ searchParams }: Props) {
   const diisi = sp.dari !== undefined || sp.sampai !== undefined;
   const periode = diisi ? periodeValid(sp.dari, sp.sampai) : { dari: awalBulan, sampai: hariIni };
   const jenis = sp.jenis === "pengiriman" ? "pengiriman" : "penjualan";
-  const data = periode ? await getLaporan(periode.dari, periode.sampai) : null;
+  const [data, harian, terlaris] = periode
+    ? await Promise.all([getLaporan(periode.dari, periode.sampai), pendapatanHarian(periode.dari, periode.sampai), produkTerlaris(5, periode)])
+    : [null, null, []];
+  // Periode panjang (> 3 bulan) ditampilkan per bulan agar grafik tetap terbaca.
+  const grafik = periode ? harian ?? (await pendapatanPerBulan(periode.dari, periode.sampai)) : null;
   const qs = periode ? `dari=${periode.dari}&sampai=${periode.sampai}` : "";
 
   return (
     <div className="space-y-6">
-      <h1 className="h-page">Laporan penjualan &amp; pengiriman</h1>
+      <div>
+        <h1 className="h-page">Laporan penjualan &amp; pengiriman</h1>
+        <p className="mt-1 text-sm text-stone-500">Penjualan terkonfirmasi = pembayaran lunas pada periode tanggal bayar. Unduh sebagai PDF atau CSV untuk arsip.</p>
+      </div>
 
       <form method="get" className="no-print card-pad flex flex-wrap items-end gap-3">
         <div>
@@ -33,6 +60,14 @@ export default async function LaporanPage({ searchParams }: Props) {
         </div>
         <input type="hidden" name="jenis" value={jenis} />
         <button type="submit" className="btn-dark">Tampilkan laporan</button>
+        <div className="flex w-full flex-wrap gap-2 text-xs">
+          <span className="self-center text-stone-500">Pintasan:</span>
+          {PINTASAN(hariIni).map(([label, d, sm]) => (
+            <Link key={label} href={`/superadmin/laporan?dari=${d}&sampai=${sm}&jenis=${jenis}`} className={`rounded-full px-3 py-1 ring-1 transition ${periode?.dari === d && periode?.sampai === sm ? "bg-kayu-900 text-white ring-kayu-900" : "bg-white text-kayu-900 ring-kayu-200 hover:ring-kayu-400"}`}>
+              {label}
+            </Link>
+          ))}
+        </div>
       </form>
 
       {!periode || !data ? (
@@ -58,6 +93,28 @@ export default async function LaporanPage({ searchParams }: Props) {
               <div key={l} className="card-pad"><p className="text-xs text-stone-500">{l}</p><p className="mt-1 text-xl font-bold">{v}</p></div>
             ))}
           </div>
+
+          {grafik && (
+            <div className="no-print">
+              <GrafikPendapatan data={grafik} judul={harian ? "Pendapatan lunas per hari" : "Pendapatan lunas per bulan"} />
+            </div>
+          )}
+
+          {terlaris.length > 0 && (
+            <section className="card-pad">
+              <h2 className="h-section">Produk terlaris pada periode ini</h2>
+              <ol className="mt-3 divide-y divide-kayu-100 text-sm">
+                {terlaris.map((t, i) => (
+                  <li key={t.id_produk} className="flex items-center gap-3 py-2">
+                    <span className="w-5 text-right font-semibold text-stone-500">{i + 1}</span>
+                    <span className="min-w-0 flex-1 truncate text-kayu-950">{t.nama_produk}</span>
+                    <span className="tabular-nums text-stone-600">{t.unit} unit</span>
+                    <span className="w-32 text-right tabular-nums">{formatRupiah(t.pendapatan)}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
 
           {data.terkonfirmasi.length === 0 ? (
             <Notice>Belum ada transaksi terkonfirmasi pada periode yang dipilih. Ubah periode; total ditampilkan Rp0.</Notice>
@@ -115,7 +172,7 @@ export default async function LaporanPage({ searchParams }: Props) {
 
           {data.belumBayar.length > 0 && (
             <section className="card-pad bg-stone-50">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-600">Di luar penjualan terkonfirmasi</h2>
+              <h2 className="text-sm font-semibold text-stone-700">Di luar penjualan terkonfirmasi (belum dibayar)</h2>
               <ul className="mt-2 space-y-1 text-sm text-stone-700">
                 {data.belumBayar.map((b) => (
                   <li key={b.kode_pesanan}>

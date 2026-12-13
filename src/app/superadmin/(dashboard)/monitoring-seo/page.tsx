@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { hapusCatatanSeo, simpanCatatanSeo } from "@/actions/superadmin";
-import { ActionForm, SubmitButton } from "@/components/ui/ActionForm";
+import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { FlashMessage, Notice } from "@/components/ui/Ui";
 import { query, queryOne } from "@/lib/db";
@@ -63,7 +63,7 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
       </div>
       <FlashMessage pesan={sp.pesan} />
 
-      <section className="grid gap-4 md:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="card-pad text-sm">
           <h2 className="h-section">Google Search Console</h2>
           <p className="mt-1">{pengaturan.google_site_verification ? "Kode verifikasi terpasang." : "Kode verifikasi belum diisi."}</p>
@@ -105,7 +105,7 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
         <p className="hint">Posisi rata-rata gabungan beberapa periode ditimbang dengan impressions. Untuk laporan, gunakan juga tangkapan layar Search Console.</p>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section>
           <h2 className="h-section">Catatan per periode</h2>
           <div className="table-wrap mt-3 bg-white">
@@ -144,6 +144,7 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
                 <option value="sebelum">Sebelum optimasi SEO On-Page</option>
                 <option value="sesudah">Sesudah optimasi SEO On-Page</option>
               </select>
+              <FieldError name="fase" />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
@@ -153,21 +154,25 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
               <div>
                 <label htmlFor="periode_selesai" className="label">Sampai *</label>
                 <input id="periode_selesai" name="periode_selesai" type="date" required className="input" />
+                <FieldError name="periode_selesai" />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label htmlFor="impressions" className="label">Impressions *</label>
                 <input id="impressions" name="impressions" inputMode="numeric" required className="input" />
+                <FieldError name="impressions" />
               </div>
               <div>
                 <label htmlFor="clicks" className="label">Clicks *</label>
                 <input id="clicks" name="clicks" inputMode="numeric" required className="input" />
+                <FieldError name="clicks" />
               </div>
             </div>
             <div>
               <label htmlFor="average_position" className="label">Average position *</label>
               <input id="average_position" name="average_position" inputMode="decimal" placeholder="mis. 3,3" required className="input" />
+              <FieldError name="average_position" />
             </div>
             <div>
               <label htmlFor="catatan" className="label">Catatan</label>

@@ -1,8 +1,9 @@
 ﻿import Link from "next/link";
-import { Icon, type IconName } from "@/components/ui/Icon";
+import { AktivitasTerbaru } from "@/components/panel/AktivitasTerbaru";
 import { Badge, EmptyState, Notice } from "@/components/ui/Ui";
 import { query, queryOne } from "@/lib/db";
 import { formatRupiah, formatTanggal } from "@/lib/format";
+import { aktivitasTerbaru } from "@/lib/statistik";
 import {
   LABEL_PENGIRIMAN,
   LABEL_STATUS_PESANAN,
@@ -51,28 +52,7 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
      ORDER BY (pb.status_pembayaran = 'menunggu_verifikasi') DESC, (p.status_pesanan IN ('dibayar','disiapkan')) DESC, p.id_pesanan LIMIT 8`,
   );
 
-  // Aktivitas pelanggan terbaru — hanya dari waktu yang tercatat (pesanan, pembayaran lunas, ulasan, pertanyaan).
-  const aktivitas = await query<{ jenis: "pesanan" | "lunas" | "ulasan" | "pertanyaan"; waktu: Date; nama: string; ref: string; id: number; rating: number | null }>(
-    `SELECT * FROM (
-       SELECT 'pesanan' AS jenis, p.tanggal_pesanan AS waktu, u.nama, p.kode_pesanan AS ref, p.id_pesanan AS id, NULL::int AS rating
-         FROM pesanan p JOIN "user" u ON u.id_user = p.id_user
-       UNION ALL
-       SELECT 'lunas', pb.tanggal_bayar, u.nama, p.kode_pesanan, p.id_pesanan, NULL
-         FROM pembayaran pb JOIN pesanan p ON p.id_pesanan = pb.id_pesanan JOIN "user" u ON u.id_user = p.id_user
-         WHERE pb.status_pembayaran = 'lunas' AND pb.tanggal_bayar IS NOT NULL
-       UNION ALL
-       SELECT 'ulasan', ul.tanggal_ulasan, u.nama, pr.nama_produk, ul.id_pesanan, ul.rating
-         FROM ulasan ul JOIN "user" u ON u.id_user = ul.id_user JOIN produk pr ON pr.id_produk = ul.id_produk
-       UNION ALL
-       SELECT 'pertanyaan', q.dikirim_pada, q.nama, q.kebutuhan, q.id_pertanyaan, NULL FROM pertanyaan q
-     ) a ORDER BY waktu DESC LIMIT 10`,
-  );
-  const AKTIVITAS: Record<(typeof aktivitas)[number]["jenis"], { ikon: IconName; teks: (a: (typeof aktivitas)[number]) => string; href: (a: (typeof aktivitas)[number]) => string }> = {
-    pesanan: { ikon: "keranjang", teks: (a) => `${a.nama} membuat pesanan ${a.ref}`, href: (a) => `/admin/pesanan/${a.id}` },
-    lunas: { ikon: "centang", teks: (a) => `Pembayaran ${a.ref} dari ${a.nama} lunas`, href: (a) => `/admin/pesanan/${a.id}` },
-    ulasan: { ikon: "bintang", teks: (a) => `${a.nama} memberi ulasan ${a.rating}★ untuk ${a.ref}`, href: () => "/admin/ulasan" },
-    pertanyaan: { ikon: "chat", teks: (a) => `${a.nama} bertanya: ${a.ref}`, href: () => "/admin/pertanyaan" },
-  };
+  const aktivitas = await aktivitasTerbaru(10);
 
   const terbaru = await query<{
     id_pesanan: number;
@@ -148,29 +128,7 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
         )}
       </section>
 
-      <section aria-labelledby="judul-aktivitas">
-        <h2 id="judul-aktivitas" className="h-section">Aktivitas pelanggan terbaru</h2>
-        {aktivitas.length === 0 ? (
-          <p className="mt-2 text-sm text-stone-600">Belum ada aktivitas pelanggan.</p>
-        ) : (
-          <ul className="card mt-3 divide-y divide-kayu-100">
-            {aktivitas.map((a, i) => {
-              const j = AKTIVITAS[a.jenis];
-              return (
-                <li key={`${a.jenis}-${a.id}-${i}`}>
-                  <Link href={j.href(a)} className="flex items-center gap-3 px-4 py-3 text-sm transition hover:bg-kayu-50">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-kayu-100 text-kayu-800">
-                      <Icon name={j.ikon} className="h-4 w-4" />
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-kayu-950">{j.teks(a)}</span>
-                    <span className="shrink-0 text-xs text-stone-500">{formatTanggal(a.waktu, true)}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+      <AktivitasTerbaru data={aktivitas} />
 
       <section>
         <h2 className="h-section">Pesanan terbaru</h2>

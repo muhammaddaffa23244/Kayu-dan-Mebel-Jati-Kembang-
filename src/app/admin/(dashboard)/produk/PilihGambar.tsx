@@ -10,7 +10,20 @@ const MAKS = 2 * 1024 * 1024;
  * Pilih gambar produk dengan pratinjau langsung. Jenis dan ukuran file diperiksa di browser
  * sebelum dikirim (server tetap memeriksa ulang di saveUpload).
  */
-export function PilihGambar({ awal, adaGambar }: { awal: ReactNode; adaGambar: boolean }) {
+export function PilihGambar({
+  awal,
+  adaGambar,
+  name = "gambar",
+  label,
+  kelasPratinjau = "aspect-[4/3] w-full object-cover",
+}: {
+  awal: ReactNode;
+  adaGambar: boolean;
+  /** Nama field formulir (mis. "logo" di Pengaturan website). */
+  name?: string;
+  label?: string;
+  kelasPratinjau?: string;
+}) {
   const ref = useRef<HTMLInputElement>(null);
   const [pratinjau, setPratinjau] = useState<{ url: string; nama: string; ukuran: string } | null>(null);
   const [galat, setGalat] = useState("");
@@ -29,7 +42,7 @@ export function PilihGambar({ awal, adaGambar }: { awal: ReactNode; adaGambar: b
       <div className="relative overflow-hidden rounded-xl">
         {pratinjau ? (
           // eslint-disable-next-line @next/next/no-img-element -- pratinjau lokal (blob:) sebelum diunggah
-          <img src={pratinjau.url} alt="Pratinjau gambar baru" className="aspect-[4/3] w-full object-cover" />
+          <img src={pratinjau.url} alt="Pratinjau gambar baru" className={kelasPratinjau} />
         ) : (
           awal
         )}
@@ -48,11 +61,11 @@ export function PilihGambar({ awal, adaGambar }: { awal: ReactNode; adaGambar: b
         </div>
       )}
       <div>
-        <label htmlFor="gambar" className="label">{adaGambar ? "Ganti gambar" : "Pilih / unggah gambar"}</label>
+        <label htmlFor={name} className="label">{label ?? (adaGambar ? "Ganti gambar" : "Pilih / unggah gambar")}</label>
         <input
           ref={ref}
-          id="gambar"
-          name="gambar"
+          id={name}
+          name={name}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           aria-invalid={galat ? true : undefined}
@@ -77,7 +90,7 @@ export function PilihGambar({ awal, adaGambar }: { awal: ReactNode; adaGambar: b
             <span aria-hidden>⚠</span> {galat}
           </p>
         )}
-        <FieldError name="gambar" />
+        <FieldError name={name} />
         <p className="hint">JPG, PNG, atau WEBP, maks. 2 MB.{adaGambar ? " Kosongkan bila tidak diganti." : ""}</p>
       </div>
     </div>

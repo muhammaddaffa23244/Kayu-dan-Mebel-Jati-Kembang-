@@ -8,7 +8,7 @@ import { PilihGambar } from "./PilihGambar";
 /** Form tambah / ubah produk (Wireframe A04, Gambar 3.37). */
 export function ProdukForm({ produk, kategori }: { produk: Produk | null; kategori: Kategori[] }) {
   return (
-    <ActionForm action={simpanProduk} className="grid gap-6 lg:grid-cols-[1fr_320px]">
+    <ActionForm action={simpanProduk} className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       {produk && <input type="hidden" name="id_produk" value={produk.id_produk} />}
       <section className="card-pad space-y-4">
         <h2 className="h-section">Informasi produk</h2>
@@ -17,7 +17,7 @@ export function ProdukForm({ produk, kategori }: { produk: Produk | null; katego
           <input id="nama_produk" name="nama_produk" defaultValue={produk?.nama_produk} maxLength={150} required className="input" />
           <FieldError name="nama_produk" />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="id_kategori" className="label">Kategori *</label>
             <select id="id_kategori" name="id_kategori" defaultValue={produk?.id_kategori ?? ""} required className="input">

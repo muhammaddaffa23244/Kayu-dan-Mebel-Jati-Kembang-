@@ -42,7 +42,14 @@ function createPool() {
 }
 
 export function getPool(): Pool {
-  if (!globalForDb.__jkPool) globalForDb.__jkPool = createPool();
+  if (!globalForDb.__jkPool) {
+    const pool = createPool();
+    // Tanggal di laporan (mis. tanggal_bayar::date, CURRENT_DATE) dihitung menurut WIB, sama dengan tampilan website.
+    pool.on("connect", (client) => {
+      client.query("SET TIME ZONE 'Asia/Jakarta'").catch(() => {});
+    });
+    globalForDb.__jkPool = pool;
+  }
   return globalForDb.__jkPool;
 }
 

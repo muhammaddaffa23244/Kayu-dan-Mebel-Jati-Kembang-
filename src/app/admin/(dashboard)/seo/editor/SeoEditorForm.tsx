@@ -51,7 +51,7 @@ export function SeoEditorForm({
   const urlAkhir = idProduk ? `/produk/${slug}` : urlHalaman;
 
   return (
-    <ActionForm action={simpanSeo} className="grid gap-6 xl:grid-cols-[1fr_360px]">
+    <ActionForm action={simpanSeo} className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
       {awal.id_seo && <input type="hidden" name="id_seo" value={awal.id_seo} />}
       <section className="card-pad space-y-4">
         <h2 className="h-section">Metadata On-Page</h2>

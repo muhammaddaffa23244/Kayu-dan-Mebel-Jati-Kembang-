@@ -40,11 +40,11 @@ export function CheckoutForm({
     `card flex cursor-pointer items-start gap-3 p-4 transition ${aktif ? "border-kayu-900 ring-2 ring-kayu-900" : "hover:border-kayu-300"}`;
 
   return (
-    <ActionForm action={buatPesanan} className="grid gap-8 lg:grid-cols-[1fr_360px]">
+    <ActionForm action={buatPesanan} className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="space-y-6">
         <fieldset>
           <legend className="h-section">1. Metode penerimaan</legend>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className={`${pilihan(metode === "pengantaran")} ${!adaLayanan ? "cursor-not-allowed opacity-50" : ""}`}>
               <input
                 type="radio"
@@ -101,7 +101,7 @@ export function CheckoutForm({
                   <input type="hidden" name="kode_pos" value={alamatTersimpan.kode_pos} />
                 </>
               ) : (
-                <div className="card grid gap-3 p-4 sm:grid-cols-2">
+                <div className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="nama_penerima" className="label">Nama penerima *</label>
                     <input id="nama_penerima" name="nama_penerima" required className="input" />

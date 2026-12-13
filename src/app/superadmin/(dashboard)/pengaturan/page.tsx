@@ -1,160 +1,194 @@
 import Link from "next/link";
-﻿import { hapusLayanan, simpanLayanan, simpanPengaturan, ubahPasswordSaya } from "@/actions/superadmin";
-import { ActionForm, SubmitButton } from "@/components/ui/ActionForm";
+import type { Metadata } from "next";
+import { hapusLayanan, simpanLayanan, simpanPengaturan } from "@/actions/superadmin";
+import { PilihGambar } from "@/app/admin/(dashboard)/produk/PilihGambar";
+import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
-import { FlashMessage } from "@/components/ui/Ui";
+import { Icon } from "@/components/ui/Icon";
 import { query } from "@/lib/db";
 import { getPengaturan, type LayananPengantaran } from "@/lib/data";
 import { formatRupiah } from "@/lib/format";
+import { kelengkapanWebsite } from "@/lib/statistik";
 
-type Props = { searchParams: Promise<{ pesan?: string; galat?: string; ubah?: string }> };
+export const metadata: Metadata = { title: "Pengaturan website" };
+
+type Props = { searchParams: Promise<{ ubah?: string }> };
 
 // Wireframe S05 (Gambar 3.48) — atribut class PengaturanWebsite + pengaturan tambahan.
 export default async function PengaturanWebsitePage({ searchParams }: Props) {
   const sp = await searchParams;
-  const p = await getPengaturan();
-  const layanan = await query<LayananPengantaran>("SELECT * FROM layanan_pengantaran ORDER BY id_layanan");
+  const [p, layanan, kelengkapan] = await Promise.all([
+    getPengaturan(),
+    query<LayananPengantaran>("SELECT * FROM layanan_pengantaran ORDER BY id_layanan"),
+    kelengkapanWebsite(),
+  ]);
   const diubah = sp.ubah ? layanan.find((l) => l.id_layanan === Number(sp.ubah)) ?? null : null;
+  const siap = kelengkapan.filter((k) => k.siap).length;
 
   return (
     <div className="space-y-8">
-      <h1 className="h-page">Pengaturan website</h1>
-      <FlashMessage pesan={sp.pesan} galat={sp.galat} />
+      <div>
+        <h1 className="h-page">Pengaturan website</h1>
+        <p className="mt-1 text-sm text-stone-500">Identitas, kontak, pembayaran, pengantaran, dan integrasi Google yang dipakai seluruh website.</p>
+      </div>
 
-      <ActionForm action={simpanPengaturan} className="grid gap-6 lg:grid-cols-[1fr_300px]">
-        <section className="card-pad space-y-4">
-          <h2 className="h-section">Identitas &amp; kontak website</h2>
-          <div>
-            <label htmlFor="nama_website" className="label">Nama website *</label>
-            <input id="nama_website" name="nama_website" defaultValue={p.nama_website} required className="input" />
-          </div>
-          <div>
-            <label htmlFor="kontak" className="label">Kontak</label>
-            <textarea id="kontak" name="kontak" rows={2} defaultValue={p.kontak ?? ""} placeholder="Telepon / email — kosongkan bila belum ada data aktual" className="input" />
-          </div>
-          <div>
-            <label htmlFor="alamat" className="label">Alamat *</label>
-            <textarea id="alamat" name="alamat" rows={2} defaultValue={p.alamat} required className="input" />
-          </div>
-          <div>
-            <label htmlFor="informasi_footer" className="label">Informasi footer *</label>
-            <textarea id="informasi_footer" name="informasi_footer" rows={2} defaultValue={p.informasi_footer} required className="input" />
-          </div>
+      <ActionForm action={simpanPengaturan} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="space-y-6">
+          <section className="card-pad space-y-4">
+            <h2 className="h-section">Identitas &amp; kontak</h2>
+            <div>
+              <label htmlFor="nama_website" className="label">Nama website *</label>
+              <input id="nama_website" name="nama_website" defaultValue={p.nama_website} required className="input" />
+              <FieldError name="nama_website" />
+            </div>
+            <div>
+              <label htmlFor="kontak" className="label">Kontak</label>
+              <textarea id="kontak" name="kontak" rows={2} defaultValue={p.kontak ?? ""} placeholder="Telepon / WhatsApp / email resmi perusahaan" className="input" />
+              <p className="hint">Kosongkan bila belum ada data aktual; footer tidak menampilkan kontak palsu.</p>
+            </div>
+            <div>
+              <label htmlFor="alamat" className="label">Alamat *</label>
+              <textarea id="alamat" name="alamat" rows={2} defaultValue={p.alamat} required className="input" />
+              <FieldError name="alamat" />
+            </div>
+            <div>
+              <label htmlFor="informasi_footer" className="label">Informasi footer *</label>
+              <textarea id="informasi_footer" name="informasi_footer" rows={2} defaultValue={p.informasi_footer} required className="input" />
+              <FieldError name="informasi_footer" />
+            </div>
+          </section>
 
-          <h2 className="h-section pt-2">Pembayaran transfer manual</h2>
-          <div>
-            <label htmlFor="info_transfer_manual" className="label">Rekening tujuan transfer manual</label>
-            <textarea id="info_transfer_manual" name="info_transfer_manual" rows={3} defaultValue={p.info_transfer_manual ?? ""} placeholder="Nama bank, nomor rekening, atas nama" className="input" />
-            <p className="hint">Kosongkan untuk menonaktifkan opsi transfer manual. Isi hanya dengan rekening resmi perusahaan.</p>
-          </div>
+          <section className="card-pad space-y-4">
+            <h2 className="h-section">Pembayaran transfer manual</h2>
+            <div>
+              <label htmlFor="info_transfer_manual" className="label">Rekening tujuan transfer manual</label>
+              <textarea id="info_transfer_manual" name="info_transfer_manual" rows={3} defaultValue={p.info_transfer_manual ?? ""} placeholder="Nama bank, nomor rekening, atas nama" className="input" />
+              <p className="hint">Tampil di halaman pembayaran pelanggan. Kosongkan untuk menonaktifkan transfer manual; isi hanya dengan rekening resmi perusahaan.</p>
+            </div>
+          </section>
 
-          <h2 className="h-section pt-2">Integrasi evaluasi SEO</h2>
-          <div>
-            <label htmlFor="google_site_verification" className="label">Kode verifikasi Google Search Console</label>
-            <input id="google_site_verification" name="google_site_verification" defaultValue={p.google_site_verification ?? ""} placeholder='nilai content dari &lt;meta name="google-site-verification"&gt;' className="input" />
-            <p className="hint">Dipasang sebagai tag meta di setiap halaman untuk verifikasi kepemilikan properti (metode “Tag HTML”).</p>
-          </div>
-          <div>
-            <label htmlFor="ga_measurement_id" className="label">Measurement ID Google Analytics 4</label>
-            <input id="ga_measurement_id" name="ga_measurement_id" defaultValue={p.ga_measurement_id ?? ""} placeholder="G-XXXXXXXXXX" className="input" />
-            <p className="hint">Mengaktifkan pelacakan pengguna, views, dan event konversi add_to_cart, begin_checkout, purchase.</p>
-          </div>
-        </section>
+          <section className="card-pad space-y-4">
+            <h2 className="h-section">Integrasi Google (evaluasi SEO)</h2>
+            <div>
+              <label htmlFor="google_site_verification" className="label">Kode verifikasi Google Search Console</label>
+              <input id="google_site_verification" name="google_site_verification" defaultValue={p.google_site_verification ?? ""} placeholder='nilai content dari &lt;meta name="google-site-verification"&gt;' className="input" />
+              <FieldError name="google_site_verification" />
+              <p className="hint">Dipasang sebagai tag meta di setiap halaman (metode verifikasi “Tag HTML”). Boleh menempelkan tag lengkapnya.</p>
+            </div>
+            <div>
+              <label htmlFor="ga_measurement_id" className="label">Measurement ID Google Analytics 4</label>
+              <input id="ga_measurement_id" name="ga_measurement_id" defaultValue={p.ga_measurement_id ?? ""} placeholder="G-XXXXXXXXXX" className="input" />
+              <FieldError name="ga_measurement_id" />
+              <p className="hint">Mencatat kunjungan dan event add_to_cart, begin_checkout, purchase.</p>
+            </div>
+          </section>
+        </div>
 
-        <aside className="space-y-4">
+        <aside className="space-y-4 lg:sticky lg:top-24">
           <section className="card-pad space-y-3">
             <h2 className="h-section">Logo</h2>
-            {p.logo ? (
-              // eslint-disable-next-line @next/next/no-img-element -- logo dari folder unggahan
-              <img src={`/gambar/logo/${encodeURIComponent(p.logo)}`} alt={`Logo ${p.nama_website}`} width={160} height={160} className="h-32 w-auto rounded border border-stone-200 object-contain" />
-            ) : (
-              <div className="placeholder-img h-32 rounded">Logo belum diberikan</div>
-            )}
-            <input name="logo" type="file" accept="image/jpeg,image/png,image/webp" className="input" aria-label="Unggah / ganti logo" />
-            <p className="hint">JPG, PNG, WEBP, maks. 2 MB.</p>
+            <PilihGambar
+              name="logo"
+              label={p.logo ? "Ganti logo" : "Unggah logo"}
+              adaGambar={Boolean(p.logo)}
+              kelasPratinjau="h-32 w-full bg-white object-contain"
+              awal={
+                p.logo ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- logo dari folder unggahan
+                  <img src={`/gambar/logo/${encodeURIComponent(p.logo)}`} alt={`Logo ${p.nama_website}`} width={160} height={128} className="h-32 w-full rounded-xl border border-stone-200 bg-white object-contain" />
+                ) : (
+                  <div className="placeholder-img h-32 rounded-xl">Logo belum diunggah</div>
+                )
+              }
+            />
             {p.logo && (
-              <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="hapus_logo" /> Hapus logo</label>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="hapus_logo" className="accent-kayu-800" /> Hapus logo</label>
             )}
           </section>
           <section className="card-pad text-sm">
             <h2 className="h-section">Pratinjau footer</h2>
-            <p className="mt-2 font-bold uppercase">{p.nama_website}</p>
+            <p className="mt-2 font-semibold text-kayu-950">{p.nama_website}</p>
             <p className="text-stone-600">{p.informasi_footer}</p>
             <p className="text-stone-600">{p.alamat}</p>
+            {p.kontak && <p className="text-stone-600">{p.kontak}</p>}
           </section>
           <SubmitButton className="btn-dark w-full">Simpan pengaturan</SubmitButton>
+          <p className="flex items-center gap-2 text-xs text-stone-500">
+            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-kayu-100" aria-hidden>
+              <span className="block h-full rounded-full bg-green-600 transition-[width] duration-500" style={{ width: `${(siap / kelengkapan.length) * 100}%` }} />
+            </span>
+            {siap} dari {kelengkapan.length} siap
+          </p>
         </aside>
       </ActionForm>
 
-      <section className="card-pad">
+      <section className="card-pad" id="layanan">
         <h2 className="h-section">Layanan pengantaran</h2>
         <p className="mt-1 text-sm text-stone-600">
-          Ditampilkan sebagai pilihan saat checkout metode pengantaran. Jika tidak ada layanan aktif, pelanggan hanya dapat memilih pickup.
+          Pilihan pengantaran saat checkout. Bila tidak ada layanan aktif, pelanggan hanya dapat memilih pickup di lokasi.
         </p>
-        <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_320px]">
-          <div className="table-wrap">
-            <table className="table">
-              <thead><tr><th>Layanan</th><th>Biaya</th><th>Estimasi</th><th>Status</th><th>Aksi</th></tr></thead>
-              <tbody>
-                {layanan.length === 0 && <tr><td colSpan={5} className="text-stone-500">Belum ada layanan pengantaran.</td></tr>}
-                {layanan.map((l) => (
-                  <tr key={l.id_layanan}>
-                    <td>{l.nama_layanan}</td>
-                    <td>{formatRupiah(l.biaya)}</td>
-                    <td>{l.estimasi ?? "-"}</td>
-                    <td>{l.aktif ? "Aktif" : "Nonaktif"}</td>
-                    <td>
-                      <div className="flex gap-2">
-                        <Link href={`/superadmin/pengaturan?ubah=${l.id_layanan}`} className="btn-outline btn-sm">Ubah</Link>
-                        <form action={hapusLayanan}>
-                          <input type="hidden" name="id_layanan" value={l.id_layanan} />
-                          <ConfirmButton message={`Hapus layanan "${l.nama_layanan}"?`} labelYa="Ya, hapus">Hapus</ConfirmButton>
-                        </form>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <ActionForm key={diubah?.id_layanan ?? "baru"} action={simpanLayanan} className="space-y-3">
+        <div className="mt-4 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          {layanan.length === 0 ? (
+            <p className="rounded-xl bg-kayu-50 p-4 text-sm text-stone-600">Belum ada layanan pengantaran. Tambahkan lewat formulir di samping.</p>
+          ) : (
+            <ul className="space-y-2">
+              {layanan.map((l) => (
+                <li
+                  key={l.id_layanan}
+                  className={`flex flex-wrap items-center gap-3 rounded-xl border border-kayu-100 p-3 transition hover:border-kayu-300 ${diubah?.id_layanan === l.id_layanan ? "ring-2 ring-madu-400" : ""}`}
+                >
+                  <Icon name="truk" className="h-5 w-5 shrink-0 text-kayu-700" />
+                  <div className="min-w-40 flex-1">
+                    <p className="font-semibold text-kayu-950">{l.nama_layanan}</p>
+                    <p className="text-xs text-stone-500">{formatRupiah(l.biaya)} • {l.estimasi ?? "estimasi belum diisi"}</p>
+                  </div>
+                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${l.aktif ? "bg-green-50 text-green-800 ring-1 ring-green-600/20" : "bg-stone-100 text-stone-600"}`}>
+                    {l.aktif ? "Aktif" : "Nonaktif"}
+                  </span>
+                  <div className="flex gap-2">
+                    <Link href={`/superadmin/pengaturan?ubah=${l.id_layanan}#layanan`} className="btn-outline btn-sm">Ubah</Link>
+                    <form action={hapusLayanan}>
+                      <input type="hidden" name="id_layanan" value={l.id_layanan} />
+                      <ConfirmButton message={`Hapus layanan "${l.nama_layanan}"? Layanan tidak lagi muncul saat checkout; pesanan lama tetap tersimpan.`} labelYa="Ya, hapus">Hapus</ConfirmButton>
+                    </form>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <ActionForm key={diubah?.id_layanan ?? "baru"} action={simpanLayanan} className="space-y-3 rounded-2xl bg-kayu-50/60 p-4 ring-1 ring-kayu-100">
+            <h3 className="font-semibold text-kayu-950">{diubah ? `Ubah ${diubah.nama_layanan}` : "Tambah layanan"}</h3>
             {diubah && <input type="hidden" name="id_layanan" value={diubah.id_layanan} />}
             <div>
               <label htmlFor="nama_layanan" className="label">Nama layanan *</label>
               <input id="nama_layanan" name="nama_layanan" defaultValue={diubah?.nama_layanan} placeholder="mis. Pengantaran lokal Kota Madiun" className="input" />
+              <FieldError name="nama_layanan" />
             </div>
             <div>
               <label htmlFor="biaya" className="label">Biaya (Rp) *</label>
-              <input id="biaya" name="biaya" inputMode="numeric" defaultValue={diubah ? String(Math.round(diubah.biaya)) : ""} className="input" />
+              <input id="biaya" name="biaya" inputMode="numeric" defaultValue={diubah ? String(Math.round(diubah.biaya)) : ""} placeholder="mis. 150000" className="input" />
+              <FieldError name="biaya" />
             </div>
             <div>
               <label htmlFor="estimasi" className="label">Estimasi</label>
               <input id="estimasi" name="estimasi" defaultValue={diubah?.estimasi ?? ""} placeholder="mis. 2–3 hari setelah siap" className="input" />
             </div>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="aktif" defaultChecked={diubah ? Boolean(diubah.aktif) : true} /> Aktif</label>
-            <SubmitButton className="btn-dark">{diubah ? "Simpan perubahan" : "Tambah layanan"}</SubmitButton>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="aktif" defaultChecked={diubah ? Boolean(diubah.aktif) : true} className="accent-kayu-800" /> Aktif (tampil saat checkout)
+            </label>
+            <div className="flex gap-2">
+              <SubmitButton className="btn-dark">{diubah ? "Simpan perubahan" : "Tambah layanan"}</SubmitButton>
+              {diubah && <Link href="/superadmin/pengaturan#layanan" className="btn-outline">Batal</Link>}
+            </div>
           </ActionForm>
         </div>
       </section>
 
-      <section className="card-pad max-w-xl">
-        <h2 className="h-section">Ganti password akun saya</h2>
-        <ActionForm action={ubahPasswordSaya} className="mt-3 space-y-3" resetOnSuccess>
-          <div>
-            <label htmlFor="password_lama" className="label">Password lama *</label>
-            <input id="password_lama" name="password_lama" type="password" autoComplete="current-password" className="input" />
-          </div>
-          <div>
-            <label htmlFor="password" className="label">Password baru *</label>
-            <input id="password" name="password" type="password" autoComplete="new-password" className="input" />
-          </div>
-          <div>
-            <label htmlFor="konfirmasi" className="label">Konfirmasi password baru *</label>
-            <input id="konfirmasi" name="konfirmasi" type="password" autoComplete="new-password" className="input" />
-          </div>
-          <SubmitButton className="btn-outline">Ganti password</SubmitButton>
-        </ActionForm>
-      </section>
+      <p className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-4 text-sm text-stone-600 ring-1 ring-kayu-100">
+        <Icon name="kunci" className="h-4 w-4 text-kayu-700" />
+        Nama dan password akun Superadmin diubah di
+        <Link href="/superadmin/akun" className="link">Akun saya</Link>.
+      </p>
     </div>
   );
 }

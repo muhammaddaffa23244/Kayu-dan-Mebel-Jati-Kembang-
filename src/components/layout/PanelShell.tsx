@@ -13,6 +13,7 @@ export async function PanelShell({
   menu,
   logoutAction,
   extra,
+  akunHref = "/admin/akun",
   children,
 }: {
   peran: string;
@@ -21,6 +22,7 @@ export async function PanelShell({
   menu: MenuPanel[];
   logoutAction: () => Promise<void>;
   extra?: ReactNode;
+  akunHref?: string;
   children: ReactNode;
 }) {
   // Notifikasi hasil tindakan (mis. "Produk berhasil ditambahkan") yang dititipkan server action.
@@ -35,7 +37,7 @@ export async function PanelShell({
               <span className="rounded-full bg-kayu-100 px-2.5 py-0.5 text-xs font-semibold text-kayu-700">{peran}</span>
             </div>
             <div className="flex items-center gap-3 text-sm">
-              <Link href="/admin/akun" title="Akun saya" className="rounded-full px-2 py-1 text-stone-600 transition hover:bg-kayu-50 hover:text-kayu-900">
+              <Link href={akunHref} title="Akun saya" className="rounded-full px-2 py-1 text-stone-600 transition hover:bg-kayu-50 hover:text-kayu-900">
                 {nama} <span className="hidden text-stone-400 sm:inline">({email})</span>
               </Link>
               <form action={logoutAction}>

@@ -55,7 +55,7 @@ export default async function PembayaranPage({ params, searchParams }: Props) {
       <h1 className="h-page">Pembayaran</h1>
       <LangkahBelanja aktif={lunas ? 4 : 3} />
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_340px]">
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
           <section className="card p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -180,7 +180,7 @@ export default async function PembayaranPage({ params, searchParams }: Props) {
               </p>
               <ActionForm action={pilihMetodePembayaran} className="mt-4 space-y-3">
                 <input type="hidden" name="kode" value={p.kode_pesanan} />
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {(
                     [
                       ["qris", "QRIS", "Pindai kode QR", "cari"],

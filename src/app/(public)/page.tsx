@@ -132,7 +132,7 @@ export default async function BerandaPage() {
     <>
       {/* 1. Tagline + fakta toko */}
       <section className="hero-cahaya relative overflow-hidden bg-kayu-900 text-kayu-50">
-        <div className="container-page grid items-center gap-12 py-14 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:py-24">
+        <div className="container-page grid grid-cols-1 items-center gap-12 py-14 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:py-24">
           <div className="pudar-naik">
             <p className="muncul inline-flex items-center gap-2 rounded-full bg-white/[0.07] px-3.5 py-1.5 text-sm font-medium text-madu-300 ring-1 ring-white/10">
               {nama}, Kota Madiun
@@ -219,7 +219,7 @@ export default async function BerandaPage() {
         {/* 3. Cara belanja — urutan nyata, jadi diberi nomor */}
         <section id="cara-belanja" aria-labelledby="judul-cara" className="scroll-mt-24">
           <h2 id="judul-cara" className="tampil font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Cara belanja</h2>
-          <ol className="tampil-grid mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="tampil-grid mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {langkah.map((l, i) => (
               <li key={l.judul} className="tampil angkat group card-pad">
                 <p className="font-display text-5xl font-semibold leading-none tabular-nums text-madu-500 transition duration-500 ease-lentur group-hover:-translate-y-0.5 group-hover:scale-110 origin-bottom-left">{i + 1}</p>
@@ -242,7 +242,7 @@ export default async function BerandaPage() {
               </div>
               <Link href="/ulasan" className="btn-outline">Semua ulasan</Link>
             </div>
-            <ul className="tampil-grid mt-8 grid gap-5 md:grid-cols-3">
+            <ul className="tampil-grid mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
               {ulasan.map((u) => (
                 <li key={u.id_ulasan} className="tampil angkat card-pad">
                   <Stars value={u.rating} />
@@ -260,7 +260,7 @@ export default async function BerandaPage() {
         {/* 5. Pesanan khusus (job order) */}
         <section className="tampil relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-madu-300 via-madu-400 to-madu-500 px-6 py-10 text-kayu-950 shadow-[inset_0_1px_0_rgb(255_255_255/0.5),0_30px_60px_-30px_rgb(168_111_29/0.8)] sm:px-8 sm:py-12 md:px-14">
           <span aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/25 blur-3xl" />
-          <div className="grid items-center gap-6 md:grid-cols-[1fr_auto]">
+          <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
             <div>
               <h2 className="font-display text-3xl leading-tight font-semibold sm:text-4xl">Ukuran rumah Anda tidak ada di katalog?</h2>
               <p className="mt-2 max-w-2xl text-lg text-kayu-900">
@@ -274,11 +274,11 @@ export default async function BerandaPage() {
 
         {/* 6. Lokasi & kontak */}
         {perusahaan && (
-          <section className="tampil grid gap-8 border-t border-kayu-200 pt-12 md:grid-cols-[1fr_1.4fr]" aria-labelledby="judul-profil">
+          <section className="tampil grid grid-cols-1 gap-8 border-t border-kayu-200 pt-12 md:grid-cols-[minmax(0,1fr)_1.4fr]" aria-labelledby="judul-profil">
             <h2 id="judul-profil" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Datang ke tempat kami</h2>
             <div>
               <p className="leading-relaxed text-stone-700">{perusahaan.profil}</p>
-              <dl className="mt-5 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+              <dl className="mt-5 grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
                 <div>
                   <dt className="font-semibold text-kayu-950">Alamat</dt>
                   <dd className="text-stone-600">{perusahaan.alamat}</dd>

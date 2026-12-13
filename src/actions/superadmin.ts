@@ -1,9 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { hashPassword, requireSuperadmin, verifyPassword } from "@/lib/auth";
+import { hashPassword, requireSuperadmin } from "@/lib/auth";
 import { execute, isDuplicateError, queryOne } from "@/lib/db";
-import { type FormState, int, isEmail, isKodePos, isPhone, missing, str } from "@/lib/form";
+import { type FormState, int, isEmail, isKodePos, isPhone, str, wajib } from "@/lib/form";
 import { gagalPanel, selesaiPanel } from "@/lib/notif-server";
 import { deleteUpload, isUploadedFile, saveUpload } from "@/lib/upload";
 
@@ -15,11 +14,11 @@ import { deleteUpload, isUploadedFile, saveUpload } from "@/lib/upload";
 const selesai = selesaiPanel;
 const gagal = gagalPanel;
 
-function cekPassword(fd: FormData, wajib: boolean): string | null | { error: string } {
+function cekPassword(fd: FormData, wajib: boolean): string | null | { error: string; field: string } {
   const pw = str(fd, "password");
-  if (!pw) return wajib ? { error: "Password wajib diisi saat menambah akun." } : null;
-  if (pw.length < 8) return { error: "Password minimal 8 karakter." };
-  if (pw !== str(fd, "konfirmasi")) return { error: "Konfirmasi password tidak sama." };
+  if (!pw) return wajib ? { error: "Password wajib diisi saat menambah akun.", field: "password" } : null;
+  if (pw.length < 8) return { error: "Password minimal 8 karakter.", field: "password" };
+  if (pw !== str(fd, "konfirmasi")) return { error: "Konfirmasi password tidak sama dengan password.", field: "konfirmasi" };
   return pw;
 }
 
@@ -29,10 +28,10 @@ function cekPassword(fd: FormData, wajib: boolean): string | null | { error: str
 export async function simpanAdmin(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireSuperadmin();
   const id = int(fd, "id_admin") || 0;
-  const kosong = missing(fd, { nama: "Nama", email: "Email" });
-  if (kosong) return { error: `${kosong} wajib diisi.` };
+  const kosong = wajib(fd, { nama: "Nama", email: "Email" });
+  if (kosong) return kosong;
   const email = str(fd, "email").toLowerCase();
-  if (!isEmail(email)) return { error: "Format email tidak valid." };
+  if (!isEmail(email)) return { error: "Format email tidak valid (contoh: nama@jatikembang.com).", field: "email" };
   const pw = cekPassword(fd, !id);
   if (pw && typeof pw === "object") return pw;
   try {
@@ -43,7 +42,7 @@ export async function simpanAdmin(_prev: FormState, fd: FormData): Promise<FormS
       await execute("INSERT INTO admin (nama, email, password) VALUES (?,?,?)", [str(fd, "nama"), email, await hashPassword(pw as string)]);
     }
   } catch (err) {
-    if (isDuplicateError(err)) return { error: "Email sudah dipakai akun admin lain." };
+    if (isDuplicateError(err)) return { error: "Email sudah dipakai akun admin lain.", field: "email" };
     throw err;
   }
   return selesai("/superadmin/karyawan", id ? "Akun admin berhasil diubah." : "Akun admin berhasil ditambahkan.");
@@ -61,12 +60,12 @@ export async function hapusAdmin(fd: FormData) {
 export async function simpanUser(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireSuperadmin();
   const id = int(fd, "id_user") || 0;
-  const kosong = missing(fd, { nama: "Nama", email: "Email", no_hp: "Nomor HP", alamat: "Alamat", kode_pos: "Kode pos" });
-  if (kosong) return { error: `${kosong} wajib diisi.` };
+  const kosong = wajib(fd, { nama: "Nama", email: "Email", no_hp: "Nomor HP", kode_pos: "Kode pos", alamat: "Alamat" });
+  if (kosong) return kosong;
   const email = str(fd, "email").toLowerCase();
-  if (!isEmail(email)) return { error: "Format email tidak valid." };
-  if (!isPhone(str(fd, "no_hp"))) return { error: "Nomor HP tidak valid." };
-  if (!isKodePos(str(fd, "kode_pos"))) return { error: "Kode pos harus 5 digit angka." };
+  if (!isEmail(email)) return { error: "Format email tidak valid (contoh: nama@gmail.com).", field: "email" };
+  if (!isPhone(str(fd, "no_hp"))) return { error: "Nomor HP tidak valid (contoh: 081234567890).", field: "no_hp" };
+  if (!isKodePos(str(fd, "kode_pos"))) return { error: "Kode pos harus 5 digit angka.", field: "kode_pos" };
   const pw = cekPassword(fd, !id);
   if (pw && typeof pw === "object") return pw;
   const values = [str(fd, "nama"), email, str(fd, "no_hp"), str(fd, "alamat"), str(fd, "kode_pos")];
@@ -81,7 +80,7 @@ export async function simpanUser(_prev: FormState, fd: FormData): Promise<FormSt
       ]);
     }
   } catch (err) {
-    if (isDuplicateError(err)) return { error: "Email sudah dipakai pelanggan lain." };
+    if (isDuplicateError(err)) return { error: "Email sudah dipakai pelanggan lain.", field: "email" };
     throw err;
   }
   return selesai("/superadmin/pelanggan", id ? "Data pelanggan berhasil diubah." : "Pelanggan berhasil ditambahkan.");
@@ -104,12 +103,14 @@ export async function hapusUser(fd: FormData) {
 // ---------------------------------------------------------------------------
 export async function simpanPengaturan(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireSuperadmin();
-  const kosong = missing(fd, { nama_website: "Nama website", alamat: "Alamat", informasi_footer: "Informasi footer" });
-  if (kosong) return { error: `${kosong} wajib diisi.` };
-  const ga = str(fd, "ga_measurement_id");
-  if (ga && !/^G-[A-Z0-9]{4,20}$/.test(ga)) return { error: "Measurement ID Google Analytics 4 berformat G-XXXXXXX." };
+  const kosong = wajib(fd, { nama_website: "Nama website", alamat: "Alamat", informasi_footer: "Informasi footer" });
+  if (kosong) return kosong;
+  const ga = str(fd, "ga_measurement_id").toUpperCase();
+  if (ga && !/^G-[A-Z0-9]{4,20}$/.test(ga)) return { error: "Measurement ID Google Analytics 4 berformat G-XXXXXXX.", field: "ga_measurement_id" };
   const gsc = str(fd, "google_site_verification").replace(/^.*content="([^"]+)".*$/, "$1");
-  if (gsc && !/^[A-Za-z0-9_-]{10,100}$/.test(gsc)) return { error: "Kode verifikasi Search Console tidak valid (isi nilai content dari tag meta)." };
+  if (gsc && !/^[A-Za-z0-9_-]{10,100}$/.test(gsc)) {
+    return { error: "Kode verifikasi Search Console tidak valid (isi nilai content dari tag meta).", field: "google_site_verification" };
+  }
 
   const lama = await queryOne<{ id_pengaturan: number; logo: string | null }>(
     "SELECT id_pengaturan, logo FROM pengaturan_website ORDER BY id_pengaturan LIMIT 1",
@@ -118,7 +119,7 @@ export async function simpanPengaturan(_prev: FormState, fd: FormData): Promise<
   const file = fd.get("logo");
   if (isUploadedFile(file)) {
     const saved = await saveUpload(file, "logo", `logo-${str(fd, "nama_website")}`);
-    if ("error" in saved) return { error: saved.error };
+    if ("error" in saved) return { error: saved.error, field: "logo" };
     if (lama?.logo) await deleteUpload("logo", lama.logo);
     logo = saved.fileName;
   }
@@ -150,8 +151,7 @@ export async function simpanPengaturan(_prev: FormState, fd: FormData): Promise<
       values,
     );
   }
-  revalidatePath("/", "layout");
-  return { ok: "Pengaturan website berhasil disimpan." };
+  return selesai("/superadmin/pengaturan", "Pengaturan website disimpan", { pesan: "Perubahan langsung tampil di header, footer, dan halaman pelanggan." });
 }
 
 export async function simpanLayanan(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -159,28 +159,20 @@ export async function simpanLayanan(_prev: FormState, fd: FormData): Promise<For
   const id = int(fd, "id_layanan") || 0;
   const nama = str(fd, "nama_layanan");
   const biaya = Number(str(fd, "biaya").replace(/[.\s]/g, ""));
-  if (!nama) return { error: "Nama layanan wajib diisi." };
-  if (!Number.isFinite(biaya) || biaya < 0) return { error: "Biaya harus angka 0 atau lebih." };
+  if (!nama) return { error: "Nama layanan wajib diisi.", field: "nama_layanan" };
+  if (!str(fd, "biaya") || !Number.isFinite(biaya) || biaya < 0) return { error: "Biaya harus angka 0 atau lebih, tanpa titik (mis. 150000).", field: "biaya" };
   const values = [nama.slice(0, 100), biaya, str(fd, "estimasi").slice(0, 100) || null, fd.get("aktif") === "on" ? 1 : 0];
   if (id) await execute("UPDATE layanan_pengantaran SET nama_layanan=?, biaya=?, estimasi=?, aktif=? WHERE id_layanan=?", [...values, id]);
   else await execute("INSERT INTO layanan_pengantaran (nama_layanan, biaya, estimasi, aktif) VALUES (?,?,?,?)", values);
-  return selesai("/superadmin/pengaturan", "Layanan pengantaran disimpan.");
+  return selesai("/superadmin/pengaturan", id ? "Layanan pengantaran diubah" : "Layanan pengantaran ditambahkan", {
+    pesan: fd.get("aktif") === "on" ? "Layanan ini muncul sebagai pilihan saat pelanggan checkout." : "Layanan nonaktif, tidak tampil saat checkout.",
+  });
 }
 
 export async function hapusLayanan(fd: FormData) {
   await requireSuperadmin();
   await execute("DELETE FROM layanan_pengantaran WHERE id_layanan = ?", [int(fd, "id_layanan")]);
   return selesai("/superadmin/pengaturan", "Layanan pengantaran dihapus", { nada: "bahaya", ikon: "hapus" });
-}
-
-export async function ubahPasswordSaya(_prev: FormState, fd: FormData): Promise<FormState> {
-  const owner = await requireSuperadmin();
-  const akun = await queryOne<{ password: string }>("SELECT password FROM superadmin WHERE id_superadmin = ?", [owner.id]);
-  if (!akun || !(await verifyPassword(str(fd, "password_lama"), akun.password))) return { error: "Password lama salah." };
-  const pw = cekPassword(fd, true);
-  if (typeof pw === "object" && pw) return pw;
-  await execute("UPDATE superadmin SET password = ? WHERE id_superadmin = ?", [await hashPassword(pw as string), owner.id]);
-  return { ok: "Password berhasil diganti." };
 }
 
 // ---------------------------------------------------------------------------
@@ -194,13 +186,13 @@ export async function simpanCatatanSeo(_prev: FormState, fd: FormData): Promise<
   const impressions = int(fd, "impressions");
   const clicks = int(fd, "clicks");
   const posisi = Number(str(fd, "average_position").replace(",", "."));
-  if (fase !== "sebelum" && fase !== "sesudah") return { error: "Pilih fase: sebelum atau sesudah optimasi." };
+  if (fase !== "sebelum" && fase !== "sesudah") return { error: "Pilih fase: sebelum atau sesudah optimasi.", field: "fase" };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(mulai) || !/^\d{4}-\d{2}-\d{2}$/.test(akhir) || mulai > akhir) {
-    return { error: "Periode tidak valid (tanggal awal tidak boleh melebihi tanggal akhir)." };
+    return { error: "Periode tidak valid (tanggal awal tidak boleh melebihi tanggal akhir).", field: "periode_selesai" };
   }
-  if (!(impressions >= 0) || !(clicks >= 0)) return { error: "Impressions dan clicks harus angka 0 atau lebih." };
-  if (clicks > impressions) return { error: "Clicks tidak boleh melebihi impressions." };
-  if (!Number.isFinite(posisi) || posisi < 0) return { error: "Average position harus angka (mis. 3,3)." };
+  if (!(impressions >= 0) || !(clicks >= 0)) return { error: "Impressions dan clicks harus angka 0 atau lebih.", field: "impressions" };
+  if (clicks > impressions) return { error: "Clicks tidak boleh melebihi impressions.", field: "clicks" };
+  if (!Number.isFinite(posisi) || posisi < 0) return { error: "Average position harus angka (mis. 3,3).", field: "average_position" };
   await execute(
     "INSERT INTO catatan_seo (fase, periode_mulai, periode_selesai, impressions, clicks, average_position, catatan) VALUES (?,?,?,?,?,?,?)",
     [fase, mulai, akhir, impressions, clicks, posisi, str(fd, "catatan") || null],

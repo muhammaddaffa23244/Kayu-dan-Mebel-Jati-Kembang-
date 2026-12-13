@@ -31,7 +31,7 @@ export default async function KeranjangPage() {
           </EmptyState>
         </div>
       ) : (
-        <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
           <section aria-label="Isi keranjang">
             <p className="text-sm font-semibold text-kayu-900">
               {unit} unit / {items.length} jenis produk

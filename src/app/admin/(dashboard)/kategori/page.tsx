@@ -23,7 +23,7 @@ export default async function KategoriAdminPage({ searchParams }: Props) {
       <h1 className="h-page">Kategori produk</h1>
       <div className="mt-4"><FlashMessage pesan={sp.pesan} galat={sp.galat} /></div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div>
           <form method="get" className="flex items-end gap-2">
             <div className="flex-1">

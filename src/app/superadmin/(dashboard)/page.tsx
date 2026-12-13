@@ -1,83 +1,281 @@
 ﻿import Link from "next/link";
-import { query, queryOne } from "@/lib/db";
-import { getPengaturan } from "@/lib/data";
+import { AktivitasTerbaru } from "@/components/panel/AktivitasTerbaru";
+import { GrafikPendapatan } from "@/components/panel/GrafikPendapatan";
+import { Icon, type IconName } from "@/components/ui/Icon";
+import { Stars } from "@/components/ui/Ui";
+import { requireSuperadmin } from "@/lib/auth";
+import { queryOne } from "@/lib/db";
 import { formatRupiah, formatTanggal, toDateInput } from "@/lib/format";
 import { getLaporan } from "@/lib/laporan";
+import { LABEL_STATUS_PESANAN, type StatusPesanan } from "@/lib/pesanan";
+import {
+  aktivitasTerbaru,
+  hitungStatus,
+  kelengkapanWebsite,
+  labelKunci,
+  pendapatanBulanan,
+  produkTerlaris,
+  ringkasUlasan,
+} from "@/lib/statistik";
 
-// Wireframe S02 (Gambar 3.45) — ikhtisar bulan berjalan.
+const ALUR: StatusPesanan[] = ["menunggu_pembayaran", "dibayar", "disiapkan", "dikirim", "siap_diambil", "selesai"];
+
+function sapaan(jam: number): string {
+  if (jam < 11) return "Selamat pagi";
+  if (jam < 15) return "Selamat siang";
+  if (jam < 19) return "Selamat sore";
+  return "Selamat malam";
+}
+
+/** "naik 12% dari Nov 2026" / "turun 8% …" / "sama dengan …" — perbandingan dengan bulan sebelumnya. */
+function perbandingan(kini: number, lalu: number, bulanLalu: string): { teks: string; arah: "naik" | "turun" | "sama" } | null {
+  if (lalu === 0) return kini > 0 ? { teks: `${bulanLalu}: belum ada pendapatan`, arah: "naik" } : null;
+  const persen = Math.round(((kini - lalu) / lalu) * 100);
+  if (persen === 0) return { teks: `sama dengan ${bulanLalu}`, arah: "sama" };
+  return { teks: `${persen > 0 ? "naik" : "turun"} ${Math.abs(persen)}% dari ${bulanLalu}`, arah: persen > 0 ? "naik" : "turun" };
+}
+
+// Wireframe S02 (Gambar 3.45) — ikhtisar manajemen: pendapatan, alur pesanan, akun, dan kesiapan website.
 export default async function DashboardSuperadminPage() {
+  const owner = await requireSuperadmin();
   const now = new Date();
   const sampai = toDateInput(now);
   const dari = sampai.slice(0, 8) + "01";
-  const [laporan, akun, pengaturan, menunggu] = await Promise.all([
+  const jam = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Jakarta" }).format(now));
+
+  const [laporan, bulanan, status, terlaris, ulasan, kelengkapan, akun, pertanyaan, aktivitas] = await Promise.all([
     getLaporan(dari, sampai),
-    queryOne<{ admin: number; user: number }>(`SELECT (SELECT COUNT(*) FROM admin) AS admin, (SELECT COUNT(*) FROM "user") AS "user"`),
-    getPengaturan(),
-    query<{ n: number }>("SELECT COUNT(*) AS n FROM pesanan WHERE status_pesanan = 'menunggu_pembayaran'"),
+    pendapatanBulanan(6),
+    hitungStatus(),
+    produkTerlaris(5),
+    ringkasUlasan(),
+    kelengkapanWebsite(),
+    queryOne<{ admin: number; user: number; google: number }>(
+      `SELECT (SELECT COUNT(*) FROM admin) AS admin, (SELECT COUNT(*) FROM "user") AS "user",
+              (SELECT COUNT(*) FROM "user" WHERE google_id IS NOT NULL) AS google`,
+    ),
+    queryOne<{ n: number }>("SELECT COUNT(*) AS n FROM pertanyaan WHERE sudah_ditanggapi = 0"),
+    aktivitasTerbaru(8),
   ]);
   const r = laporan.ringkasan;
+  const kini = bulanan.at(-1);
+  const lalu = bulanan.at(-2);
+  const banding = kini && lalu ? perbandingan(kini.total, lalu.total, labelKunci(lalu.kunci)) : null;
+  const diproses = status.per("dibayar") + status.per("disiapkan");
+  const belumSiap = kelengkapan.filter((k) => !k.siap);
+  const maksTerlaris = Math.max(1, ...terlaris.map((t) => t.unit));
+
+  type Perhatian = { ikon: IconName; jumlah: number; teks: string; href: string };
+  const semuaPerhatian: Perhatian[] = [
+    { ikon: "kartu", jumlah: status.verifikasi, teks: "bukti transfer menunggu diperiksa", href: "/admin/pesanan?bayar=menunggu_verifikasi" },
+    { ikon: "paket", jumlah: diproses, teks: "pesanan lunas perlu disiapkan", href: "/admin/pesanan?status=diproses" },
+    { ikon: "chat", jumlah: pertanyaan?.n ?? 0, teks: "pertanyaan pesanan khusus belum dijawab", href: "/admin/pertanyaan" },
+    { ikon: "gerigi", jumlah: belumSiap.length, teks: "pengaturan website belum lengkap", href: "#kesiapan" },
+  ];
+  const perhatian = semuaPerhatian.filter((p) => p.jumlah > 0);
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
+          <p className="text-sm text-stone-500">{sapaan(jam)}, {owner.nama}</p>
           <h1 className="h-page">Dashboard manajemen</h1>
-          <p className="text-sm text-stone-500">Periode {formatTanggal(dari)} – {formatTanggal(sampai)} (bulan berjalan)</p>
+          <p className="mt-1 text-sm text-stone-500">Bulan berjalan: {formatTanggal(dari)} – {formatTanggal(sampai)}</p>
         </div>
-        <Link href="/superadmin/laporan" className="btn-dark">Buka laporan</Link>
-      </div>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin" className="btn-outline">Panel operasional</Link>
+          <Link href="/superadmin/laporan" className="btn-dark">
+            <Icon name="grafik" className="h-4 w-4" /> Buka laporan
+          </Link>
+        </div>
+      </header>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          ["Pembayaran terkonfirmasi", formatRupiah(r.totalDibayar)],
-          ["Penjualan produk", formatRupiah(r.penjualanProduk)],
-          ["Biaya pengantaran", formatRupiah(r.totalOngkir)],
-          ["Pesanan dibayar", String(r.jumlahPesanan)],
-        ].map(([l, v]) => (
-          <div key={l} className="card-pad">
-            <p className="text-xs text-stone-500">{l}</p>
-            <p className="mt-1 text-2xl font-bold">{v}</p>
-          </div>
-        ))}
-      </div>
+      {/* Hal yang menunggu tindakan — hanya muncul bila ada. */}
+      {perhatian.length > 0 ? (
+        <section aria-labelledby="judul-perhatian" className="rounded-2xl border border-madu-300/60 bg-madu-100/50 p-4 md:p-5">
+          <h2 id="judul-perhatian" className="font-semibold text-kayu-950">Perlu perhatian</h2>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+            {perhatian.map((p) => (
+              <li key={p.teks}>
+                <Link
+                  href={p.href}
+                  className="group flex h-full items-center gap-3 rounded-xl bg-white/80 px-3 py-2.5 text-sm ring-1 ring-kayu-100 transition hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:ring-madu-300"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-madu-100 text-kayu-900">
+                    <Icon name={p.ikon} className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1 leading-snug">
+                    <span className="font-display text-lg font-semibold text-kayu-950">{p.jumlah}</span> {p.teks}
+                  </span>
+                  <Icon name="panah" className="h-4 w-4 shrink-0 text-kayu-700 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <p className="flex items-center gap-2 rounded-2xl bg-green-50 px-4 py-3 text-sm text-green-900 ring-1 ring-green-600/15">
+          <Icon name="centang" className="h-4 w-4" /> Tidak ada yang menunggu tindakan. Semua pesanan, pertanyaan, dan pengaturan sudah ditangani.
+        </p>
+      )}
 
-      <div className="grid gap-4 md:grid-cols-3">
+      {/* Angka utama bulan berjalan */}
+      <section aria-label="Ringkasan bulan berjalan" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="card-pad">
-          <h2 className="h-section">Admin / karyawan</h2>
-          <p className="mt-1 text-2xl font-bold">{akun?.admin ?? 0} akun</p>
-          <p className="text-xs text-stone-500">Kelola nama, email, dan password admin.</p>
-          <Link href="/superadmin/karyawan" className="btn-outline btn-sm mt-3">Kelola admin</Link>
+          <p className="text-xs text-stone-500">Pendapatan lunas bulan ini</p>
+          <p className="mt-1 font-display text-2xl font-bold text-kayu-950">{formatRupiah(r.totalDibayar)}</p>
+          {banding ? (
+            <p className="mt-1 flex items-center gap-1 text-xs text-stone-600">
+              <span aria-hidden className={banding.arah === "naik" ? "text-green-700" : banding.arah === "turun" ? "text-red-700" : ""}>
+                {banding.arah === "naik" ? "▲" : banding.arah === "turun" ? "▼" : "■"}
+              </span>
+              {banding.teks}
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-stone-500">Termasuk biaya pengantaran {formatRupiah(r.totalOngkir)}</p>
+          )}
         </div>
         <div className="card-pad">
-          <h2 className="h-section">User / pelanggan</h2>
-          <p className="mt-1 text-2xl font-bold">{akun?.user ?? 0} akun</p>
-          <p className="text-xs text-stone-500">Kelola profil pelanggan dan atribut alamat.</p>
-          <Link href="/superadmin/pelanggan" className="btn-outline btn-sm mt-3">Kelola user</Link>
+          <p className="text-xs text-stone-500">Pesanan lunas bulan ini</p>
+          <p className="mt-1 font-display text-2xl font-bold text-kayu-950">{r.jumlahPesanan}</p>
+          <p className="mt-1 text-xs text-stone-500">{r.pengantaran} diantar • {r.pickup} pickup</p>
         </div>
         <div className="card-pad">
-          <h2 className="h-section">Pengaturan website</h2>
-          <p className="mt-1 text-sm">{pengaturan.nama_website}</p>
-          <p className="text-xs text-stone-500">
-            Logo: {pengaturan.logo ? "ada" : "belum ada"} • GA4: {pengaturan.ga_measurement_id ? "aktif" : "belum"} • Search Console:{" "}
-            {pengaturan.google_site_verification ? "terverifikasi (kode terpasang)" : "belum"}
+          <p className="text-xs text-stone-500">Rata-rata nilai pesanan</p>
+          <p className="mt-1 font-display text-2xl font-bold text-kayu-950">{r.jumlahPesanan ? formatRupiah(Math.round(r.totalDibayar / r.jumlahPesanan)) : "–"}</p>
+          <p className="mt-1 text-xs text-stone-500">Penjualan produk {formatRupiah(r.penjualanProduk)}</p>
+        </div>
+        <Link href="/admin/ulasan" className="card-pad group block transition hover:-translate-y-0.5 hover:shadow-md">
+          <p className="text-xs text-stone-500">Kepuasan pelanggan</p>
+          <p className="mt-1 flex items-center gap-2 font-display text-2xl font-bold text-kayu-950">
+            {ulasan.rata ? ulasan.rata.toFixed(1) : "–"}
+            {ulasan.rata ? <Stars value={ulasan.rata} /> : null}
           </p>
-          <Link href="/superadmin/pengaturan" className="btn-outline btn-sm mt-3">Buka pengaturan</Link>
-        </div>
+          <p className="mt-1 text-xs text-stone-500 group-hover:text-kayu-800">{ulasan.total} ulasan • lihat semua</p>
+        </Link>
+      </section>
+
+      <GrafikPendapatan data={bulanan} judul="Pendapatan lunas 6 bulan terakhir" keterangan="Dihitung dari tanggal pembayaran dinyatakan lunas, termasuk biaya pengantaran." />
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* Alur pesanan: jumlah per status, urut sesuai tahapan */}
+        <section aria-labelledby="judul-alur" className="card-pad">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 id="judul-alur" className="h-section">Alur pesanan</h2>
+            <span className="text-xs text-stone-500">{status.total} pesanan seluruh waktu</span>
+          </div>
+          <ol className="mt-4 space-y-1">
+            {ALUR.map((s, i) => {
+              const n = status.per(s);
+              return (
+                <li key={s}>
+                  <Link href={`/admin/pesanan?status=${s}`} className="group flex items-center gap-3 rounded-xl px-2 py-2 text-sm transition-colors hover:bg-kayu-50">
+                    <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${n > 0 ? "bg-kayu-800 text-white" : "bg-kayu-100 text-kayu-700"}`}>
+                      {i + 1}
+                    </span>
+                    <span className="flex-1 text-kayu-950">{LABEL_STATUS_PESANAN[s]}</span>
+                    <span className="font-display text-lg font-semibold tabular-nums text-kayu-950">{n}</span>
+                    <Icon name="panah" className="h-3.5 w-3.5 text-kayu-600 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+          {status.per("dibatalkan") > 0 && (
+            <Link href="/admin/pesanan?status=dibatalkan" className="mt-2 block px-2 text-xs text-stone-500 hover:text-kayu-800 hover:underline">
+              {status.per("dibatalkan")} pesanan dibatalkan
+            </Link>
+          )}
+        </section>
+
+        {/* Produk terlaris dari pesanan lunas */}
+        <section aria-labelledby="judul-terlaris" className="card-pad">
+          <h2 id="judul-terlaris" className="h-section">Produk terlaris</h2>
+          <p className="text-xs text-stone-500">Berdasarkan unit pada pesanan yang sudah lunas</p>
+          {terlaris.length === 0 ? (
+            <p className="mt-4 text-sm text-stone-600">Belum ada penjualan lunas. Produk terlaris muncul setelah pembayaran pertama dinyatakan lunas.</p>
+          ) : (
+            <ol className="mt-4 space-y-3">
+              {terlaris.map((t) => (
+                <li key={t.id_produk}>
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <Link href={`/produk/${t.slug}`} target="_blank" className="min-w-0 truncate font-medium text-kayu-950 hover:underline">{t.nama_produk}</Link>
+                    <span className="shrink-0 tabular-nums text-stone-600">{t.unit} unit</span>
+                  </div>
+                  <div className="mt-1 flex items-center gap-2">
+                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-kayu-100">
+                      <span className="batang-datar block h-full rounded-full bg-[#a86f1d]" style={{ width: `${(t.unit / maksTerlaris) * 100}%` }} />
+                    </span>
+                    <span className="w-24 shrink-0 text-right text-xs tabular-nums text-stone-500">{formatRupiah(t.pendapatan)}</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
       </div>
 
-      <section>
-        <h2 className="h-section">Ringkasan penerimaan pesanan (dibayar bulan ini)</h2>
-        <div className="table-wrap mt-3 bg-white">
-          <table className="table">
-            <thead><tr><th>Jenis</th><th>Pesanan dibayar</th><th>Biaya</th></tr></thead>
-            <tbody>
-              <tr><td>Pengantaran</td><td>{r.pengantaran}</td><td>{formatRupiah(r.totalOngkir)}</td></tr>
-              <tr><td>Pickup</td><td>{r.pickup}</td><td>{formatRupiah(0)}</td></tr>
-              <tr><td>Belum dibayar (seluruh waktu)</td><td>{menunggu[0]?.n ?? 0}</td><td className="text-stone-500">Tidak masuk total terkonfirmasi</td></tr>
-            </tbody>
-          </table>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+        <div className="space-y-6">
+          {/* Akun */}
+          <section aria-labelledby="judul-akun" className="card-pad">
+            <h2 id="judul-akun" className="h-section">Akun</h2>
+            <ul className="mt-3 divide-y divide-kayu-100 text-sm">
+              <li>
+                <Link href="/superadmin/karyawan" className="group flex items-center gap-3 py-3 transition-colors hover:text-kayu-800">
+                  <Icon name="perisai" className="h-5 w-5 text-kayu-700" />
+                  <span className="flex-1">Admin / karyawan</span>
+                  <span className="font-display text-lg font-semibold">{akun?.admin ?? 0}</span>
+                  <Icon name="panah" className="h-3.5 w-3.5 text-kayu-600 transition group-hover:translate-x-0.5" />
+                </Link>
+              </li>
+              <li>
+                <Link href="/superadmin/pelanggan" className="group flex items-center gap-3 py-3 transition-colors hover:text-kayu-800">
+                  <Icon name="grup" className="h-5 w-5 text-kayu-700" />
+                  <span className="flex-1">
+                    Pelanggan
+                    <span className="block text-xs text-stone-500">{akun?.google ?? 0} mendaftar lewat Google</span>
+                  </span>
+                  <span className="font-display text-lg font-semibold">{akun?.user ?? 0}</span>
+                  <Icon name="panah" className="h-3.5 w-3.5 text-kayu-600 transition group-hover:translate-x-0.5" />
+                </Link>
+              </li>
+            </ul>
+          </section>
+
+          {/* Kesiapan website */}
+          <section id="kesiapan" aria-labelledby="judul-kesiapan" className="card-pad scroll-mt-24">
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 id="judul-kesiapan" className="h-section">Kesiapan website</h2>
+              <span className="text-xs text-stone-500">{kelengkapan.length - belumSiap.length} dari {kelengkapan.length} siap</span>
+            </div>
+            <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-kayu-100" aria-hidden>
+              <span className="batang-datar block h-full rounded-full bg-green-600" style={{ width: `${((kelengkapan.length - belumSiap.length) / kelengkapan.length) * 100}%` }} />
+            </span>
+            <ul className="mt-3 space-y-2 text-sm">
+              {kelengkapan.map((k) => (
+                <li key={k.label} className="flex items-start gap-2">
+                  <span
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${k.siap ? "bg-green-100 text-green-800" : "bg-stone-100 text-stone-500"}`}
+                  >
+                    <Icon name={k.siap ? "centang" : "jam"} className="h-3 w-3" />
+                  </span>
+                  <span>
+                    <span className={k.siap ? "text-kayu-950" : "font-medium text-kayu-950"}>{k.label}</span>
+                    <span className="sr-only">{k.siap ? ": sudah diatur." : ": belum diatur."}</span>
+                    {!k.siap && <span className="block text-xs text-stone-500">{k.keterangan}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {belumSiap.length > 0 && (
+              <Link href="/superadmin/pengaturan" className="btn-outline btn-sm mt-4">Lengkapi pengaturan</Link>
+            )}
+          </section>
         </div>
-      </section>
+
+        <AktivitasTerbaru data={aktivitas} />
+      </div>
     </div>
   );
 }

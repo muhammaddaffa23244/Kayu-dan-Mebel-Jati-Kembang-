@@ -27,6 +27,7 @@ export function PasswordInput({
   cocokDengan,
   onValue,
   autoFocus,
+  wajib = true,
 }: {
   id: string;
   name: string;
@@ -37,6 +38,7 @@ export function PasswordInput({
   cocokDengan?: string;
   onValue?: (v: string) => void;
   autoFocus?: boolean;
+  wajib?: boolean;
 }) {
   const [lihat, setLihat] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
@@ -69,7 +71,7 @@ export function PasswordInput({
           autoComplete={autoComplete}
           minLength={minLength}
           autoFocus={autoFocus}
-          required
+          required={wajib}
           value={nilai}
           onChange={(e) => {
             setNilai(e.target.value);

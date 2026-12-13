@@ -1,11 +1,22 @@
 ﻿import Link from "next/link";
+import type { Metadata } from "next";
 import { hapusAdmin, simpanAdmin } from "@/actions/superadmin";
-import { ActionForm, SubmitButton } from "@/components/ui/ActionForm";
+import { PasswordBaru } from "@/app/(public)/daftar/PasswordBaru";
+import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
-import { EmptyState, FlashMessage } from "@/components/ui/Ui";
+import { Icon } from "@/components/ui/Icon";
+import { EmptyState } from "@/components/ui/Ui";
 import { query } from "@/lib/db";
 
-type Props = { searchParams: Promise<{ q?: string; ubah?: string; pesan?: string; galat?: string }> };
+export const metadata: Metadata = { title: "Kelola admin" };
+
+type Props = { searchParams: Promise<{ q?: string; ubah?: string }> };
+
+const HAK_AKSES = ["Produk & kategori", "Pesanan & pembayaran", "Informasi perusahaan", "Konten SEO", "Pertanyaan & ulasan"];
+
+function inisial(nama: string): string {
+  return nama.split(/\s+/).filter(Boolean).slice(0, 2).map((k) => k[0]?.toUpperCase()).join("") || "?";
+}
 
 // Wireframe S03 (Gambar 3.46) — atribut class Admin: nama, email, password.
 export default async function KelolaKaryawanPage({ searchParams }: Props) {
@@ -18,72 +29,82 @@ export default async function KelolaKaryawanPage({ searchParams }: Props) {
   const diubah = sp.ubah ? admin.find((a) => a.id_admin === Number(sp.ubah)) ?? null : null;
 
   return (
-    <div>
-      <h1 className="h-page">Kelola admin / karyawan</h1>
-      <div className="mt-4"><FlashMessage pesan={sp.pesan} galat={sp.galat} /></div>
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <div>
+    <div className="space-y-6">
+      <div>
+        <h1 className="h-page">Kelola admin / karyawan</h1>
+        <p className="mt-1 text-sm text-stone-500">Karyawan masuk lewat Login staf (peran Admin) dan mengelola operasional harian.</p>
+      </div>
+
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="min-w-0 space-y-4">
           <form method="get" className="flex items-end gap-2">
             <div className="flex-1">
               <label htmlFor="q" className="label">Cari nama / email admin</label>
-              <input id="q" name="q" defaultValue={q} className="input" />
+              <input id="q" name="q" type="search" defaultValue={q} className="input" />
             </div>
             <button type="submit" className="btn-outline">Cari</button>
           </form>
+
           {admin.length === 0 ? (
-            <div className="mt-4"><EmptyState title="Belum ada akun admin." /></div>
+            <EmptyState icon="perisai" title={q ? "Tidak ada admin yang cocok." : "Belum ada akun admin."}>
+              {q ? <Link href="/superadmin/karyawan" className="link">Tampilkan semua admin</Link> : "Tambahkan karyawan lewat formulir di samping."}
+            </EmptyState>
           ) : (
-            <div className="table-wrap mt-4 bg-white">
-              <table className="table">
-                <thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Aksi</th></tr></thead>
-                <tbody>
-                  {admin.map((a) => (
-                    <tr key={a.id_admin}>
-                      <td>{a.nama}</td>
-                      <td>{a.email}</td>
-                      <td>Admin</td>
-                      <td>
-                        <div className="flex gap-2">
-                          <Link href={`/superadmin/karyawan?ubah=${a.id_admin}`} className="btn-outline btn-sm">Ubah</Link>
-                          <form action={hapusAdmin}>
-                            <input type="hidden" name="id_admin" value={a.id_admin} />
-                            <ConfirmButton message={`Hapus akun admin "${a.nama}"? Akun tidak dapat mengakses area admin setelah dihapus.`} labelYa="Ya, hapus">Hapus</ConfirmButton>
-                          </form>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {admin.map((a) => (
+                <li key={a.id_admin} className={`card-pad flex flex-col gap-3 transition hover:shadow-md ${diubah?.id_admin === a.id_admin ? "ring-2 ring-madu-400" : ""}`}>
+                  <div className="flex items-center gap-3">
+                    <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-kayu-700 to-kayu-900 font-display text-base font-semibold text-white">
+                      {inisial(a.nama)}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-kayu-950">{a.nama}</p>
+                      <p className="truncate text-sm text-stone-600">{a.email}</p>
+                    </div>
+                  </div>
+                  <div className="mt-auto flex gap-2">
+                    <Link href={`/superadmin/karyawan?ubah=${a.id_admin}#form`} className="btn-outline btn-sm">Ubah</Link>
+                    <form action={hapusAdmin}>
+                      <input type="hidden" name="id_admin" value={a.id_admin} />
+                      <ConfirmButton message={`Hapus akun admin "${a.nama}"? Akun ini tidak dapat lagi masuk ke panel admin.`} labelYa="Ya, hapus">Hapus</ConfirmButton>
+                    </form>
+                  </div>
+                </li>
+              ))}
+            </ul>
           )}
-          <p className="hint">Password tidak pernah ditampilkan.</p>
+
+          <section className="rounded-2xl bg-kayu-50 p-4 text-sm ring-1 ring-kayu-100">
+            <h2 className="font-semibold text-kayu-950">Hak akses admin</h2>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {HAK_AKSES.map((h) => (
+                <li key={h} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs text-kayu-900 ring-1 ring-kayu-100">
+                  <Icon name="centang" className="h-3 w-3 text-green-700" /> {h}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-xs text-stone-500">Kelola akun, pengaturan website, laporan, dan monitoring SEO hanya untuk Superadmin.</p>
+          </section>
         </div>
 
-        <section className="card-pad h-fit">
-          <h2 className="h-section mb-3">{diubah ? "Ubah admin" : "Tambah admin"}</h2>
+        <section id="form" className="card-pad scroll-mt-24 lg:sticky lg:top-24">
+          <h2 className="h-section">{diubah ? `Ubah ${diubah.nama}` : "Tambah admin"}</h2>
+          <p className="mb-3 text-xs text-stone-500">{diubah ? "Kosongkan password bila tidak diganti." : "Berikan email dan password ini kepada karyawan."}</p>
           <ActionForm key={diubah?.id_admin ?? "baru"} action={simpanAdmin} className="space-y-3">
             {diubah && <input type="hidden" name="id_admin" value={diubah.id_admin} />}
             <div>
               <label htmlFor="nama" className="label">Nama *</label>
               <input id="nama" name="nama" defaultValue={diubah?.nama} required className="input" />
+              <FieldError name="nama" />
             </div>
             <div>
               <label htmlFor="email" className="label">Email *</label>
               <input id="email" name="email" type="email" defaultValue={diubah?.email} required className="input" />
+              <FieldError name="email" />
             </div>
-            <div>
-              <label htmlFor="password" className="label">Password {diubah ? "" : "*"}</label>
-              <input id="password" name="password" type="password" autoComplete="new-password" className="input" />
-              <p className="hint">{diubah ? "Kosongkan bila password tidak diganti." : "Wajib saat menambah, minimal 8 karakter."}</p>
-            </div>
-            <div>
-              <label htmlFor="konfirmasi" className="label">Konfirmasi password</label>
-              <input id="konfirmasi" name="konfirmasi" type="password" autoComplete="new-password" className="input" />
-            </div>
-            <p className="hint">Hak akses admin: produk, kategori, pesanan, informasi perusahaan, konten SEO.</p>
-            <div className="flex gap-2">
-              <SubmitButton className="btn-dark">Simpan admin</SubmitButton>
+            <PasswordBaru wajib={!diubah} bantuan={diubah ? "Kosongkan bila password tidak diganti." : undefined} />
+            <div className="flex gap-2 pt-1">
+              <SubmitButton className="btn-dark">{diubah ? "Simpan perubahan" : "Tambah admin"}</SubmitButton>
               {diubah && <Link href="/superadmin/karyawan" className="btn-outline">Batal</Link>}
             </div>
           </ActionForm>

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { logoutSuperadmin } from "@/actions/auth";
 import { PanelShell } from "@/components/layout/PanelShell";
 import { requireSuperadmin } from "@/lib/auth";
+import { kelengkapanWebsite } from "@/lib/statistik";
 
 export const metadata: Metadata = { title: "Superadmin", robots: { index: false, follow: false } };
 
@@ -14,16 +15,21 @@ const MENU = [
   { href: "/superadmin/pengaturan", label: "Pengaturan website" },
   { href: "/superadmin/laporan", label: "Laporan" },
   { href: "/superadmin/monitoring-seo", label: "Monitoring SEO" },
+  { href: "/superadmin/akun", label: "Akun saya" },
 ];
 
 export default async function SuperadminLayout({ children }: { children: React.ReactNode }) {
   const owner = await requireSuperadmin();
+  // Badge menu: jumlah pengaturan website yang belum lengkap (kontak, rekening, layanan, logo, Google).
+  const belum = (await kelengkapanWebsite()).filter((k) => !k.siap).length;
+  const menu = MENU.map((m) => (m.href === "/superadmin/pengaturan" ? { ...m, jumlah: belum, ketJumlah: "pengaturan belum lengkap" } : m));
   return (
     <PanelShell
       peran="Superadmin / Owner"
       nama={owner.nama}
       email={owner.email}
-      menu={MENU}
+      menu={menu}
+      akunHref="/superadmin/akun"
       logoutAction={logoutSuperadmin}
       extra={
         <>
