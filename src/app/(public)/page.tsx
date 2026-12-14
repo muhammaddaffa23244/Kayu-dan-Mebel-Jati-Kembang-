@@ -18,6 +18,13 @@ import { buildMetadata, getSeoByUrl } from "@/lib/seo";
  * → ulasan → pesanan khusus (job order) → lokasi.
  */
 
+/*
+ * Foto hero dipilih dari katalog asli: yang latarnya rapi dan bernuansa hangat (meja ukir, pintu panel,
+ * jendela krepyak), bukan foto bengkel. Bila salah satunya dihapus/tanpa foto, posisinya diisi otomatis
+ * oleh foto pertama dari kategori lain.
+ */
+const FOTO_HERO = ["meja-jati-model-04", "pintu-jati-model-06", "jendela-jati-model-06"];
+
 export async function generateMetadata(): Promise<Metadata> {
   const [seo, pengaturan, perusahaan] = await Promise.all([getSeoByUrl("/"), getPengaturan(), getPerusahaan()]);
   return buildMetadata({
@@ -76,7 +83,7 @@ function PapanHarga({ baris, judul }: { baris: BarisHarga[]; judul: string }) {
 }
 
 export default async function BerandaPage() {
-  const [seo, { items: produk, total }, perusahaan, layanan, papan, berfoto, ringkasUlasan, ulasan, pengaturan] = await Promise.all([
+  const [seo, { items: produk, total }, perusahaan, layanan, papan, { berfoto, termurah }, ringkasUlasan, ulasan, pengaturan] = await Promise.all([
     getSeoByUrl("/"),
     cariProduk({ urut: "terbaru", limit: 8 }),
     getPerusahaan(),
@@ -86,11 +93,20 @@ export default async function BerandaPage() {
        FROM kategori k LEFT JOIN produk p ON p.id_kategori = k.id_kategori
        GROUP BY k.id_kategori ORDER BY k.id_kategori`,
     ),
-    // Satu foto per kategori (produk pertama tiap kategori), maksimal 3, agar foto hero beragam
+    // Foto hero: pilihan FOTO_HERO dulu, sisanya satu foto per kategori lain agar tetap beragam.
+    // Sekaligus mencari produk termurah agar angka "harga mulai" bisa ditunjuk produknya.
     cariProduk({ urut: "terbaru", limit: 200 }).then((r) => {
-      const pertama = new Map<number, (typeof r.items)[number]>();
-      for (const p of [...r.items].reverse()) if (p.gambar && !pertama.has(p.id_kategori)) pertama.set(p.id_kategori, p);
-      return [...pertama.values()].slice(0, 3);
+      const pilihan = FOTO_HERO.map((slug) => r.items.find((p) => p.slug === slug && p.gambar)).filter((p) => p !== undefined);
+      const kategoriTerpakai = new Set(pilihan.map((p) => p.id_kategori));
+      for (const p of [...r.items].reverse()) {
+        if (pilihan.length >= 3) break;
+        if (p.gambar && !kategoriTerpakai.has(p.id_kategori)) {
+          pilihan.push(p);
+          kategoriTerpakai.add(p.id_kategori);
+        }
+      }
+      const termurah = r.items.reduce<(typeof r.items)[number] | null>((m, p) => (m === null || Number(p.harga) < Number(m.harga) ? p : m), null);
+      return { berfoto: pilihan.slice(0, 3), termurah };
     }),
     queryOne<{ rata: number | null; jumlah: number }>("SELECT AVG(rating) AS rata, COUNT(*) AS jumlah FROM ulasan"),
     query<{ id_ulasan: number; rating: number; komentar: string; nama: string; nama_produk: string; slug: string }>(
@@ -106,16 +122,16 @@ export default async function BerandaPage() {
   const namaKategori = barisHarga.map((b) => b.nama_kategori.toLowerCase());
   const daftarKategori =
     namaKategori.length > 1 ? `${namaKategori.slice(0, -1).join(", ")}, dan ${namaKategori.at(-1)}` : (namaKategori[0] ?? "mebel");
-  const hargaAda = barisHarga.filter((b) => b.termurah !== null);
-  const termurah = hargaAda.length ? Math.min(...hargaAda.map((b) => Number(b.termurah))) : null;
   const jumlahUlasan = Number(ringkasUlasan?.jumlah ?? 0);
   const rataUlasan = ringkasUlasan?.rata ? Number(ringkasUlasan.rata) : 0;
   const adaFoto = berfoto.length > 0;
 
-  const fakta = [
+  const fakta: { nilai: string; label: string; href?: string; ket?: string }[] = [
     { nilai: String(total), label: "model produk" },
     { nilai: String(barisHarga.length), label: "kategori" },
-    ...(termurah !== null ? [{ nilai: formatRupiah(termurah), label: "harga termurah" }] : []),
+    ...(termurah
+      ? [{ nilai: formatRupiah(termurah.harga), label: "harga mulai", href: `/produk/${termurah.slug}`, ket: termurah.nama_produk }]
+      : []),
     ...(jumlahUlasan > 0 ? [{ nilai: `${rataUlasan.toFixed(1)}/5`, label: `dari ${jumlahUlasan} ulasan` }] : []),
   ];
 
@@ -160,7 +176,17 @@ export default async function BerandaPage() {
                   <div key={f.label}>
                     <dt className="sr-only">{f.label}</dt>
                     <dd className="font-display text-3xl font-semibold tabular-nums text-white">{f.nilai}</dd>
-                    <dd className="text-sm text-kayu-300">{f.label}</dd>
+                    <dd className="text-sm text-kayu-300">
+                      {f.label}
+                      {f.href && f.ket && (
+                        <>
+                          {" "}
+                          <Link href={f.href} className="block text-kayu-200 underline decoration-kayu-500 underline-offset-2 hover:text-white">
+                            {f.ket}
+                          </Link>
+                        </>
+                      )}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -177,7 +203,11 @@ export default async function BerandaPage() {
                   className={`group relative overflow-hidden rounded-2xl shadow-[0_24px_50px_-20px_rgb(0_0_0/0.7)] ring-1 ring-white/10 transition-[translate] duration-200 ease-out hover:-translate-y-1 ${i === 0 ? "col-span-2" : ""}`}
                 >
                   <ProductImage produk={p} className="foto-halus w-full group-hover:scale-[1.04]" eager={i === 0} />
-                  <span className="absolute bottom-2.5 left-2.5 right-2.5 flex flex-wrap items-baseline justify-between gap-x-3 rounded-xl bg-kayu-950/80 px-3 py-2 text-sm font-semibold text-white ring-1 ring-white/10">
+                  <span
+                    className={`absolute bottom-2 left-2 right-2 flex flex-wrap items-baseline justify-between gap-x-3 rounded-xl bg-kayu-950/80 font-semibold text-white ring-1 ring-white/10 ${
+                      i === 0 ? "px-3 py-2 text-sm" : "px-2.5 py-1.5 text-xs"
+                    }`}
+                  >
                     {p.nama_produk} <span className="font-medium text-madu-300">{formatRupiah(p.harga)}</span>
                   </span>
                 </Link>
