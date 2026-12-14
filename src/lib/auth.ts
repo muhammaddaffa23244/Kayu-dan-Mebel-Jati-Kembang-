@@ -1,7 +1,7 @@
 import "server-only";
 import crypto from "node:crypto";
 import { promisify } from "node:util";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { queryOne } from "./db";
 import { COOKIE_SESI, bacaToken, buatToken, opsiCookie, type Role } from "./sesi-token";
@@ -87,8 +87,12 @@ export async function getStaff(): Promise<StaffSession | null> {
  * menjelaskan bahwa sesi berakhir otomatis, bukan sekadar meminta login.
  */
 async function sesiStafBerakhir(): Promise<boolean> {
+  if ((await headers()).get("x-sesi-staf-berakhir") === "1") return true; // ditandai src/proxy.ts
   const store = await cookies();
-  return (["admin", "superadmin"] as const).some((r) => store.has(COOKIE_SESI[r]) && !bacaToken(store.get(COOKIE_SESI[r])?.value, r));
+  return (["admin", "superadmin"] as const).some((r) => {
+    const nilai = store.get(COOKIE_SESI[r])?.value;
+    return Boolean(nilai) && !bacaToken(nilai, r);
+  });
 }
 
 export async function requireStaff(): Promise<StaffSession> {
