@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 
 /*
  * Google Analytics 4 (Subbab 1.1 & 2.7): mengamati jumlah pengguna, views,
- * keterlibatan, dan aktivitas konversi (add_to_cart, begin_checkout, purchase).
+ * keterlibatan, dan aktivitas konversi (view_item, add_to_cart, begin_checkout, purchase).
  * Aktif hanya bila Measurement ID diisi Superadmin di Pengaturan Website.
  */
 

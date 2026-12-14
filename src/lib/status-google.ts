@@ -71,7 +71,7 @@ export async function cekKoneksiGoogle(): Promise<{ base: string; publik: boolea
       : !gaFormat
         ? { kunci: "ga4", judul: "Kode Google Analytics 4", nada: "gagal", ket: `"${ga}" bukan format Measurement ID (contoh G-AB12CD34EF).` }
         : html.includes(ga)
-          ? { kunci: "ga4", judul: "Kode Google Analytics 4", nada: "ok", ket: `${ga} aktif di halaman pelanggan (kunjungan, add_to_cart, begin_checkout, purchase).`, tautan: { href: t.analytics, label: "Buka Analytics" } }
+          ? { kunci: "ga4", judul: "Kode Google Analytics 4", nada: "ok", ket: `${ga} aktif di halaman pelanggan (kunjungan, view_item, add_to_cart, begin_checkout, purchase).`, tautan: { href: t.analytics, label: "Buka Analytics" } }
           : { kunci: "ga4", judul: "Kode Google Analytics 4", nada: "gagal", ket: beranda ? `${ga} belum terbaca di beranda.` : "Beranda tidak dapat dibuka untuk diperiksa." },
   );
 

@@ -70,6 +70,15 @@ export default async function ProdukPage({ params, searchParams }: Props) {
       <JsonLd
         data={jsonLdProduk(produk, { deskripsi: seo?.meta_description ?? truncate(produk.deskripsi, 300), ringkasan })}
       />
+      {/* GA4: pelanggan membuka detail produk (Subbab 3.8.2, event view_item). */}
+      <TrackEvent
+        name="view_item"
+        params={{
+          currency: "IDR",
+          value: produk.harga,
+          items: [{ item_id: String(produk.id_produk), item_name: produk.nama_produk, item_category: produk.nama_kategori, price: produk.harga }],
+        }}
+      />
 
       {jumlahDitambahkan > 0 && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900" role="status">

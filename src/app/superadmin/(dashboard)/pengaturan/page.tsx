@@ -82,7 +82,7 @@ export default async function PengaturanWebsitePage({ searchParams }: Props) {
               <label htmlFor="ga_measurement_id" className="label">Measurement ID Google Analytics 4</label>
               <input id="ga_measurement_id" name="ga_measurement_id" defaultValue={p.ga_measurement_id ?? ""} placeholder="G-XXXXXXXXXX" className="input" />
               <FieldError name="ga_measurement_id" />
-              <p className="hint">Mencatat kunjungan dan event add_to_cart, begin_checkout, purchase.</p>
+              <p className="hint">Mencatat kunjungan dan event view_item, add_to_cart, begin_checkout, purchase.</p>
             </div>
           </section>
         </div>
@@ -185,6 +185,19 @@ export default async function PengaturanWebsitePage({ searchParams }: Props) {
             </div>
           </ActionForm>
         </div>
+      </section>
+
+      <section className="card-pad flex flex-wrap items-center justify-between gap-4" id="cadangan" aria-labelledby="judul-cadangan">
+        <div className="max-w-xl">
+          <h2 id="judul-cadangan" className="h-section">Cadangan data</h2>
+          <p className="mt-1 text-sm text-stone-600">
+            Unduh isi seluruh tabel database (produk, kategori, pesanan, akun, konten SEO, pengaturan) dalam satu file JSON.
+            File berisi email pelanggan dan hash password, jadi simpan di tempat yang aman.
+          </p>
+        </div>
+        <a href="/superadmin/pengaturan/cadangan" download className="btn-outline btn-sm">
+          <Icon name="paket" className="h-4 w-4" /> Unduh cadangan data
+        </a>
       </section>
 
       <p className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-4 text-sm text-stone-600 ring-1 ring-kayu-100">

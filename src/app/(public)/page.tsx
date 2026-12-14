@@ -22,11 +22,11 @@ import { buildMetadata, getSeoByUrl } from "@/lib/seo";
  */
 
 /*
- * Foto hero dipilih dari katalog asli: yang latarnya rapi dan bernuansa hangat (meja ukir, pintu panel,
+ * Foto hero dipilih dari katalog asli: yang tajam dan bernuansa hangat (meja makan kaki lengkung, pintu panel,
  * jendela krepyak), bukan foto bengkel. Bila salah satunya dihapus/tanpa foto, posisinya diisi otomatis
  * oleh foto pertama dari kategori lain.
  */
-const FOTO_HERO = ["meja-jati-model-04", "pintu-jati-model-06", "jendela-jati-model-06"];
+const FOTO_HERO = ["meja-jati-model-05", "pintu-jati-model-06", "jendela-jati-model-06"];
 
 export async function generateMetadata(): Promise<Metadata> {
   const [seo, pengaturan, perusahaan] = await Promise.all([getSeoByUrl("/"), getPengaturan(), getPerusahaan()]);
