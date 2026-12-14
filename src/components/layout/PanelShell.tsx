@@ -3,10 +3,12 @@ import type { ReactNode } from "react";
 import { Notifikasi } from "@/components/ui/Notifikasi";
 import { COOKIE_NOTIF } from "@/lib/notif";
 import { type MenuPanel, PanelFrame } from "./PanelNav";
+import { PengingatSesi } from "./PengingatSesi";
 
 /** Kerangka halaman pengelolaan (Admin & Superadmin): sidebar, bilah atas, konten, dan notifikasi. */
 export async function PanelShell({
   peran,
+  peranSesi,
   peranSingkat,
   nama,
   email,
@@ -17,6 +19,8 @@ export async function PanelShell({
   children,
 }: {
   peran: string;
+  /** Peran akun yang sedang login, untuk pengingat sesi & tujuan login ulang. */
+  peranSesi: "admin" | "superadmin";
   /** Label pendek untuk posisi halaman di bilah atas, mis. "Admin" atau "Superadmin". */
   peranSingkat?: string;
   nama: string;
@@ -43,6 +47,7 @@ export async function PanelShell({
       >
         {children}
       </PanelFrame>
+      <PengingatSesi peran={peranSesi} />
     </Notifikasi>
   );
 }

@@ -25,6 +25,7 @@ export default async function SuperadminLayout({ children }: { children: React.R
   const menu = MENU.map((m) => (m.href === "/superadmin/pengaturan" ? { ...m, jumlah: belum, ketJumlah: "pengaturan belum lengkap" } : m));
   return (
     <PanelShell
+      peranSesi="superadmin"
       peran="Superadmin / Owner"
       peranSingkat="Superadmin"
       nama={owner.nama}

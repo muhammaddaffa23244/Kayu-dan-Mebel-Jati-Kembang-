@@ -38,6 +38,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const owner = staff.role === "superadmin";
   return (
     <PanelShell
+      peranSesi={owner ? "superadmin" : "admin"}
       peran={owner ? "Superadmin / Owner — operasional" : "Admin / Karyawan"}
       peranSingkat={owner ? "Operasional" : "Admin"}
       nama={staff.nama}

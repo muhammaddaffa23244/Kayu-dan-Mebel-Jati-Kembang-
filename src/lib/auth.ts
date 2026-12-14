@@ -4,33 +4,18 @@ import { promisify } from "node:util";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { queryOne } from "./db";
+import { COOKIE_SESI, bacaToken, buatToken, opsiCookie, type Role } from "./sesi-token";
 
 /*
  * Autentikasi tiga aktor (Tabel 2.1): User (Pelanggan), Admin (Karyawan),
  * Superadmin (Owner). Setiap aktor memiliki cookie sesi sendiri yang
- * ditandatangani HMAC-SHA256, dan password disimpan sebagai hash scrypt.
+ * ditandatangani HMAC-SHA256 (lib/sesi-token.ts), dan password disimpan sebagai hash scrypt.
+ * Sesi staf berakhir saat browser ditutup, setelah 2 jam tidak aktif, atau 12 jam sejak login.
  */
 
-export type Role = "user" | "admin" | "superadmin";
-
-const COOKIE: Record<Role, string> = {
-  user: "jk_user",
-  admin: "jk_admin",
-  superadmin: "jk_superadmin",
-};
-const SESSION_DAYS = 7;
+export type { Role };
 
 const scrypt = promisify(crypto.scrypt) as (pw: string, salt: string, len: number) => Promise<Buffer>;
-
-function secret(): string {
-  const s = process.env.SESSION_SECRET;
-  if (s && s.length >= 32) return s;
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("SESSION_SECRET wajib diisi (min. 32 karakter) pada lingkungan production.");
-  }
-  // Mode development: rahasia turunan agar website tetap dapat dicoba.
-  return "dev-only-secret::" + (process.env.DATABASE_URL ?? "jati-kembang");
-}
 
 export async function hashPassword(password: string): Promise<string> {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -46,51 +31,19 @@ export async function verifyPassword(password: string, stored: string): Promise<
   return expected.length === computed.length && crypto.timingSafeEqual(expected, computed);
 }
 
-function sign(data: string): string {
-  return crypto.createHmac("sha256", secret()).update(data).digest("base64url");
-}
-
-function encodeToken(role: Role, id: number): string {
-  const payload = Buffer.from(JSON.stringify({ r: role, id, exp: Date.now() + SESSION_DAYS * 86400_000 })).toString(
-    "base64url",
-  );
-  return `${payload}.${sign(payload)}`;
-}
-
-function decodeToken(token: string | undefined, role: Role): number | null {
-  if (!token) return null;
-  const [payload, sig] = token.split(".");
-  if (!payload || !sig) return null;
-  const expected = sign(payload);
-  if (expected.length !== sig.length || !crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(sig))) return null;
-  try {
-    const data = JSON.parse(Buffer.from(payload, "base64url").toString()) as { r: Role; id: number; exp: number };
-    if (data.r !== role || data.exp < Date.now() || !Number.isInteger(data.id)) return null;
-    return data.id;
-  } catch {
-    return null;
-  }
-}
-
 export async function createSession(role: Role, id: number) {
   const store = await cookies();
-  store.set(COOKIE[role], encodeToken(role, id), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: SESSION_DAYS * 86400,
-  });
+  store.set(COOKIE_SESI[role], buatToken(role, id), opsiCookie(role));
 }
 
 export async function destroySession(role: Role) {
   const store = await cookies();
-  store.delete(COOKIE[role]);
+  store.delete(COOKIE_SESI[role]);
 }
 
 async function sessionId(role: Role): Promise<number | null> {
   const store = await cookies();
-  return decodeToken(store.get(COOKIE[role])?.value, role);
+  return bacaToken(store.get(COOKIE_SESI[role])?.value, role)?.id ?? null;
 }
 
 export type SessionUser = { id: number; nama: string; email: string };
@@ -129,15 +82,26 @@ export async function getStaff(): Promise<StaffSession | null> {
   return null;
 }
 
+/**
+ * Ada cookie sesi staf yang ditolak (tidak aktif 2 jam / lewat 12 jam): dipakai agar halaman login
+ * menjelaskan bahwa sesi berakhir otomatis, bukan sekadar meminta login.
+ */
+async function sesiStafBerakhir(): Promise<boolean> {
+  const store = await cookies();
+  return (["admin", "superadmin"] as const).some((r) => store.has(COOKIE_SESI[r]) && !bacaToken(store.get(COOKIE_SESI[r])?.value, r));
+}
+
 export async function requireStaff(): Promise<StaffSession> {
   const staff = await getStaff();
-  if (!staff) redirect("/staf/login?peran=admin");
+  if (!staff) redirect(`/staf/login?peran=admin${(await sesiStafBerakhir()) ? "&sesi=habis" : ""}`);
   return staff;
 }
 
 export async function requireSuperadmin(): Promise<SessionUser> {
   const owner = await getSession("superadmin");
   // Admin yang membuka menu khusus owner dikembalikan ke panelnya sendiri.
-  if (!owner) redirect((await getSession("admin")) ? "/admin?akses=owner" : "/staf/login?peran=superadmin");
+  if (!owner) {
+    redirect((await getSession("admin")) ? "/admin?akses=owner" : `/staf/login?peran=superadmin${(await sesiStafBerakhir()) ? "&sesi=habis" : ""}`);
+  }
   return owner;
 }
