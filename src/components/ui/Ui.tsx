@@ -40,9 +40,9 @@ export function FlashMessage({ pesan, galat }: { pesan?: string; galat?: string 
 }
 
 /** Breadcrumb sebagai internal link dan petunjuk struktur halaman (SEO On-Page). */
-export function Breadcrumb({ items }: { items: { label: string; href?: string }[] }) {
+export function Breadcrumb({ items, gelap = false }: { items: { label: string; href?: string }[]; gelap?: boolean }) {
   return (
-    <nav aria-label="Breadcrumb" className="mb-4 text-xs text-stone-500">
+    <nav aria-label="Breadcrumb" className={`mb-4 text-xs ${gelap ? "text-kayu-300" : "text-stone-500"}`}>
       <ol className="flex flex-wrap items-center gap-1">
         {items.map((item, i) => (
           <li key={i} className="flex items-center gap-1">
@@ -52,7 +52,7 @@ export function Breadcrumb({ items }: { items: { label: string; href?: string }[
                 {item.label}
               </Link>
             ) : (
-              <span aria-current="page" className="text-stone-700">
+              <span aria-current="page" className={gelap ? "text-kayu-100" : "text-stone-700"}>
                 {item.label}
               </span>
             )}

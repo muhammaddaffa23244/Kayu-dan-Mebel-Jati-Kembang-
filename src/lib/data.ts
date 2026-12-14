@@ -99,6 +99,66 @@ export const getKategoriDenganJumlah = cache(
   }, "kategori-jumlah"),
 );
 
+export type EtalaseKategori = {
+  id_kategori: number;
+  nama_kategori: string;
+  slug: string;
+  jumlah: number;
+  termurah: number | null;
+  termahal: number | null;
+  /** Satu foto mewakili kategori (pilihan FOTO_KATEGORI, atau foto produk pertama). */
+  foto: Pick<Produk, "gambar" | "nama_produk" | "alt_gambar"> | null;
+};
+
+/*
+ * Foto wakil tiap kategori dipilih dari katalog asli: yang latarnya rapi (bukan foto bengkel),
+ * agar deretan kategori di beranda & halaman tentang terlihat seragam. Bila produknya dihapus
+ * atau belum berfoto, dipakai foto produk pertama di kategori itu.
+ */
+const FOTO_KATEGORI = [
+  "kusen-jati-model-03",
+  "jendela-jati-model-03",
+  "pintu-jati-model-03",
+  "kursi-jati-model-03",
+  "meja-jati-model-01",
+  "dipan-jati-model-03",
+  "rak-jati-model-05",
+  "lemari-jati-model-04",
+];
+
+/** Kategori beserta jumlah model, rentang harga, dan satu foto wakil (beranda & tentang kami). */
+export const getEtalaseKategori = cache(
+  cachePublik(async (): Promise<EtalaseKategori[]> => {
+    const [baris, foto] = await Promise.all([
+      query<{ id_kategori: number; nama_kategori: string; slug: string; jumlah: number; termurah: number | null; termahal: number | null }>(
+        `SELECT k.id_kategori, k.nama_kategori, k.slug, COUNT(p.id_produk) AS jumlah, MIN(p.harga) AS termurah, MAX(p.harga) AS termahal
+         FROM kategori k LEFT JOIN produk p ON p.id_kategori = k.id_kategori
+         GROUP BY k.id_kategori ORDER BY k.id_kategori`,
+      ),
+      query<{ id_kategori: number; gambar: string; nama_produk: string; alt_gambar: string | null; pilihan: boolean }>(
+        `SELECT id_kategori, gambar, nama_produk, alt_gambar, slug IN (${FOTO_KATEGORI.map(() => "?").join(", ")}) AS pilihan
+         FROM produk WHERE gambar IS NOT NULL AND gambar <> '' ORDER BY id_produk`,
+        FOTO_KATEGORI,
+      ),
+    ]);
+    const wakil = new Map<number, (typeof foto)[number]>();
+    for (const f of foto) {
+      const ada = wakil.get(Number(f.id_kategori));
+      if (!ada || (f.pilihan && !ada.pilihan)) wakil.set(Number(f.id_kategori), f);
+    }
+    return baris.map((b) => {
+      const f = wakil.get(Number(b.id_kategori));
+      return {
+        ...b,
+        jumlah: Number(b.jumlah),
+        termurah: b.termurah === null ? null : Number(b.termurah),
+        termahal: b.termahal === null ? null : Number(b.termahal),
+        foto: f ? { gambar: f.gambar, nama_produk: f.nama_produk, alt_gambar: f.alt_gambar } : null,
+      };
+    });
+  }, "etalase-kategori"),
+);
+
 export async function cariProduk(opts: {
   q?: string;
   idKategori?: number;

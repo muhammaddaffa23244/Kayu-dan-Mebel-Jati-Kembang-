@@ -2,20 +2,23 @@ import type React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
+import { KategoriBerfoto } from "@/components/KategoriBerfoto";
+import { LingkarTahun } from "@/components/LingkarTahun";
 import { ProductCard, ProductImage } from "@/components/ProductCard";
 import { Stars } from "@/components/ui/Ui";
-import { cariProduk, getLayananAktif, getPengaturan, getPerusahaan } from "@/lib/data";
+import { cariProduk, getEtalaseKategori, getLayananAktif, getPengaturan, getPerusahaan } from "@/lib/data";
 import { query, queryOne } from "@/lib/db";
-import { formatRupiah, namaSingkat, truncate } from "@/lib/format";
+import { formatRupiah, namaSingkat, rentangHarga, truncate } from "@/lib/format";
 import { jsonLdToko } from "@/lib/json-ld";
+import { PERJALANAN, TAHUN_MULAI, lamaUsaha } from "@/lib/sejarah";
 import { buildMetadata, getSeoByUrl } from "@/lib/seo";
 
 /*
  * Wireframe P01 (Gambar 3.24) — halaman utama.
  * Seluruh angka (jumlah model, kategori, rentang harga, ulasan) dihitung langsung dari database,
  * sehingga ikut berubah ketika admin memasukkan data katalog asli. Tidak ada klaim yang tidak berdasar data.
- * Urutan section mengikuti bobot fitur: katalog → cara belanja (keranjang, pengiriman, pembayaran)
- * → ulasan → pesanan khusus (job order) → lokasi.
+ * Urutan section: inti toko di hero (apa, di mana, sejak kapan, harga mulai) → kategori berfoto
+ * → produk terbaru → cerita singkat sejak 2004 → cara belanja → ulasan → pesanan khusus → lokasi.
  */
 
 /*
@@ -39,17 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type BarisHarga = { nama_kategori: string; slug: string; jumlah: number; termurah: number | null; termahal: number | null };
 
-/** Rp1.500.000 → "1,5 jt"; Rp450.000 → "450 rb" (untuk papan harga yang ringkas). */
-function ringkas(n: number) {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt`;
-  if (n >= 1_000) return `${Math.round(n / 1_000)} rb`;
-  return String(n);
-}
-
-function rentang(min: number, max: number) {
-  return min === max ? `Rp${ringkas(min)}` : `Rp${ringkas(min)} – ${ringkas(max)}`;
-}
-
+/** Papan harga gelap: dipakai di hero bila katalog belum punya foto produk sama sekali. */
 function PapanHarga({ baris, judul }: { baris: BarisHarga[]; judul: string }) {
   return (
     <div className="hero-cahaya rounded-[1.75rem] bg-kayu-950 p-2 shadow-serat-lg ring-1 ring-black/40">
@@ -71,7 +64,7 @@ function PapanHarga({ baris, judul }: { baris: BarisHarga[]; judul: string }) {
                 <span className="hidden whitespace-nowrap text-xs text-kayu-400 sm:inline">{b.jumlah} model</span>
                 <span aria-hidden className="min-w-4 flex-1 translate-y-[-4px] border-b border-dotted border-kayu-600 transition-colors duration-300 group-hover:border-madu-500" />
                 <span className="whitespace-nowrap text-right tabular-nums text-madu-300">
-                  {b.termurah !== null && b.termahal !== null ? rentang(b.termurah, b.termahal) : "segera hadir"}
+                  {b.termurah !== null && b.termahal !== null ? rentangHarga(b.termurah, b.termahal) : "segera hadir"}
                 </span>
               </Link>
             </li>
@@ -83,16 +76,12 @@ function PapanHarga({ baris, judul }: { baris: BarisHarga[]; judul: string }) {
 }
 
 export default async function BerandaPage() {
-  const [seo, { items: produk, total }, perusahaan, layanan, papan, { berfoto, termurah }, ringkasUlasan, ulasan, pengaturan] = await Promise.all([
+  const [seo, { items: produk, total }, perusahaan, layanan, etalase, { berfoto, termurah }, ringkasUlasan, ulasan, pengaturan] = await Promise.all([
     getSeoByUrl("/"),
     cariProduk({ urut: "terbaru", limit: 8 }),
     getPerusahaan(),
     getLayananAktif(),
-    query<BarisHarga>(
-      `SELECT k.nama_kategori, k.slug, COUNT(p.id_produk) AS jumlah, MIN(p.harga) AS termurah, MAX(p.harga) AS termahal
-       FROM kategori k LEFT JOIN produk p ON p.id_kategori = k.id_kategori
-       GROUP BY k.id_kategori ORDER BY k.id_kategori`,
-    ),
+    getEtalaseKategori(),
     // Foto hero: pilihan FOTO_HERO dulu, sisanya satu foto per kategori lain agar tetap beragam.
     // Sekaligus mencari produk termurah untuk angka "harga mulai".
     cariProduk({ urut: "terbaru", limit: 200 }).then((r) => {
@@ -118,7 +107,9 @@ export default async function BerandaPage() {
   ]);
 
   const nama = perusahaan?.nama_perusahaan ?? "Jati Kembang";
-  const barisHarga = papan.map((b) => ({ ...b, jumlah: Number(b.jumlah) }));
+  const barisHarga: BarisHarga[] = etalase;
+  const lama = lamaUsaha();
+  const tahunIni = new Date().getFullYear();
   const namaKategori = barisHarga.map((b) => b.nama_kategori.toLowerCase());
   const daftarKategori =
     namaKategori.length > 1 ? `${namaKategori.slice(0, -1).join(", ")}, dan ${namaKategori.at(-1)}` : (namaKategori[0] ?? "mebel");
@@ -153,7 +144,7 @@ export default async function BerandaPage() {
         <div className="container-page grid grid-cols-1 items-center gap-12 py-14 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:py-24">
           <div>
             <p className="muncul inline-flex items-center gap-2 rounded-full bg-white/[0.07] px-3.5 py-1.5 text-sm font-medium text-madu-300 ring-1 ring-white/10">
-              {nama}, Kota Madiun
+              {nama}, Kota Madiun, sejak {TAHUN_MULAI}
             </p>
             <h1
               className="muncul-geser mt-5 max-w-xl text-balance font-display text-[2.5rem] font-semibold leading-[1.08] text-white sm:text-6xl lg:text-[4.1rem]"
@@ -209,10 +200,19 @@ export default async function BerandaPage() {
       </section>
 
       <div className="container-page space-y-20 py-16">
-        {/* Bila foto produk sudah ada, papan harga pindah ke bawah hero sebagai navigasi kategori */}
-        {adaFoto && barisHarga.length > 0 && (
-          <section aria-label="Kategori dan harga" className="tampil mx-auto max-w-3xl">
-            <PapanHarga baris={barisHarga} judul="Kategori dan harga" />
+        {/* Bila foto produk sudah ada, kategori tampil berfoto dengan rentang harganya */}
+        {adaFoto && etalase.length > 0 && (
+          <section aria-labelledby="judul-kategori">
+            <div className="tampil flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 id="judul-kategori" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Pilih dari {etalase.length} kategori</h2>
+                <p className="mt-1 text-stone-600">Rentang harga per unit, dari model termurah sampai termahal.</p>
+              </div>
+              <Link href="/katalog" className="btn-outline">Buka katalog</Link>
+            </div>
+            <div className="mt-8">
+              <KategoriBerfoto kategori={etalase} />
+            </div>
           </section>
         )}
 
@@ -238,7 +238,31 @@ export default async function BerandaPage() {
           )}
         </section>
 
-        {/* 3. Cara belanja — urutan nyata, jadi diberi nomor */}
+        {/* 3. Cerita singkat: sejak 2004 (lengkapnya di halaman Tentang kami) */}
+        <section
+          aria-labelledby="judul-cerita"
+          className="tampil hero-cahaya grid grid-cols-1 items-center gap-10 overflow-hidden rounded-[2rem] bg-kayu-900 px-6 py-10 text-kayu-50 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:px-14"
+        >
+          <div>
+            <p className="text-sm font-semibold text-madu-300">{lama} tahun mengurus kayu jati</p>
+            <h2 id="judul-cerita" className="mt-2 max-w-lg text-balance font-display text-3xl font-semibold leading-tight text-white sm:text-4xl">
+              Dari kulakan kayu menjadi perusahaan mebel jati
+            </h2>
+            <ol className="mt-8 space-y-5 border-l border-white/15 pl-6">
+              {PERJALANAN.map((b) => (
+                <li key={b.tahun} className="relative">
+                  <span aria-hidden className="absolute -left-[calc(1.5rem+5px)] top-2 h-2.5 w-2.5 rounded-full bg-madu-400" />
+                  <p className="font-display text-xl font-semibold tabular-nums text-madu-300">{b.tahun}</p>
+                  <p className="mt-0.5 text-kayu-100">{b.isi}</p>
+                </li>
+              ))}
+            </ol>
+            <Link href="/tentang-kontak" className="btn-light mt-8">Baca cerita kami</Link>
+          </div>
+          <LingkarTahun tahunIni={tahunIni} className="mx-auto w-full max-w-sm" />
+        </section>
+
+        {/* 4. Cara belanja — urutan nyata, jadi diberi nomor */}
         <section id="cara-belanja" aria-labelledby="judul-cara" className="scroll-mt-24">
           <h2 id="judul-cara" className="tampil font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Cara belanja</h2>
           <ol className="tampil-grid mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -252,7 +276,7 @@ export default async function BerandaPage() {
           </ol>
         </section>
 
-        {/* 4. Ulasan — hanya tampil bila ada ulasan asli */}
+        {/* 5. Ulasan — hanya tampil bila ada ulasan asli */}
         {ulasan.length > 0 && (
           <section aria-labelledby="judul-ulasan">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -279,9 +303,8 @@ export default async function BerandaPage() {
           </section>
         )}
 
-        {/* 5. Pesanan khusus (job order) */}
-        <section className="tampil relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-madu-300 via-madu-400 to-madu-500 px-6 py-10 text-kayu-950 shadow-[inset_0_1px_0_rgb(255_255_255/0.5),0_30px_60px_-30px_rgb(168_111_29/0.8)] sm:px-8 sm:py-12 md:px-14">
-          <span aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/25 blur-3xl" />
+        {/* 6. Pesanan khusus (job order) */}
+        <section className="tampil rounded-[2rem] bg-madu-300 px-6 py-10 text-kayu-950 ring-1 ring-madu-400/60 sm:px-8 sm:py-12 md:px-14">
           <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
             <div>
               <h2 className="font-display text-3xl leading-tight font-semibold sm:text-4xl">Ukuran rumah Anda tidak ada di katalog?</h2>
@@ -294,7 +317,7 @@ export default async function BerandaPage() {
           </div>
         </section>
 
-        {/* 6. Lokasi & kontak */}
+        {/* 7. Lokasi & kontak */}
         {perusahaan && (
           <section className="tampil grid grid-cols-1 gap-8 border-t border-kayu-200 pt-12 md:grid-cols-[minmax(0,1fr)_1.4fr]" aria-labelledby="judul-profil">
             <h2 id="judul-profil" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Datang ke tempat kami</h2>

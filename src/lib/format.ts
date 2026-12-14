@@ -57,3 +57,15 @@ export function tautanWhatsApp(noHp: string | null | undefined, pesan?: string):
   if (!/^62\d{8,13}$/.test(n)) return null;
   return `https://wa.me/${n}${pesan ? `?text=${encodeURIComponent(pesan)}` : ""}`;
 }
+
+/** Rp1.500.000 → "1,5 jt"; Rp450.000 → "450 rb" (untuk daftar harga yang ringkas). */
+export function ringkasRupiah(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt`;
+  if (n >= 1_000) return `${Math.round(n / 1_000)} rb`;
+  return String(n);
+}
+
+/** Rentang harga ringkas, mis. "Rp120 rb – 1,1 jt"; satu harga bila termurah = termahal. */
+export function rentangHarga(min: number, max: number): string {
+  return min === max ? `Rp${ringkasRupiah(min)}` : `Rp${ringkasRupiah(min)} – ${ringkasRupiah(max)}`;
+}

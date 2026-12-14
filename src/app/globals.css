@@ -849,3 +849,46 @@ html::-webkit-scrollbar-track {
     @apply bg-madu-400 text-kayu-950 ring-madu-500/40;
   }
 }
+
+/*
+ * Lingkar tahun (src/components/LingkarTahun.tsx): penampang kayu jati, satu lingkar per tahun sejak 2004.
+ * Saat halaman dibuka lingkar tumbuh dari pusat ke luar satu kali (hanya transform & opacity, ringan).
+ * Menyorot keterangan di bawahnya menebalkan lingkar yang dimaksud.
+ */
+.lt-biasa {
+  stroke: rgb(74 46 26 / 0.32);
+  stroke-width: 1.1;
+}
+.lt-berdiri {
+  stroke: var(--color-kayu-50);
+  stroke-width: 2.2;
+  transition: stroke-width 0.2s ease-out;
+}
+.lt-pusat {
+  stroke: var(--color-madu-300);
+  stroke-width: 2;
+  transition: stroke-width 0.2s ease-out;
+}
+.lingkar-tahun:has([data-tanda="berdiri"]:hover) .lt-berdiri {
+  stroke-width: 4.5;
+}
+.lingkar-tahun:has([data-tanda="pusat"]:hover) .lt-pusat {
+  stroke-width: 5;
+}
+.lt-label {
+  cursor: default;
+}
+@keyframes lt-tumbuh {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lt-tumbuh {
+    transform-box: view-box;
+    transform-origin: 200px 200px;
+    animation: lt-tumbuh 0.7s var(--ease-lentur) both;
+    animation-delay: calc(var(--i, 0) * 22ms);
+  }
+}
