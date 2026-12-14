@@ -24,3 +24,6 @@ Thumbs.db
 .claude/
 AGENTS.md
 CLAUDE.md
+
+# Cadangan database (berisi data pribadi pelanggan)
+cadangan/
