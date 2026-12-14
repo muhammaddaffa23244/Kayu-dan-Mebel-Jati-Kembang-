@@ -63,20 +63,14 @@ export default async function MasukPage({ searchParams }: Props) {
         <Link href={`/daftar${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`} className="link">Daftar →</Link>
       </p>
 
-      <div className="mt-8 rounded-lg border border-kayu-100 bg-kayu-50 p-4 text-sm text-stone-600">
-        <p className="font-semibold text-kayu-950">Karyawan atau owner Jati Kembang?</p>
-        {staff ? (
-          <p className="mt-1">
+      {staff && (
+        <div className="mt-8 rounded-lg border border-kayu-100 bg-kayu-50 p-4 text-sm text-stone-600">
+          <p>
             Anda sedang masuk sebagai {staff.role === "superadmin" ? "owner" : "karyawan"} ({staff.nama}).{" "}
             <Link href={staff.role === "superadmin" ? "/superadmin" : "/admin"} className="link">Buka panel →</Link>
           </p>
-        ) : (
-          <p className="mt-1">
-            Halaman ini khusus pelanggan. Admin dan superadmin masuk lewat{" "}
-            <Link href="/staf/login" className="link">Login staf</Link>.
-          </p>
-        )}
-      </div>
+        </div>
+      )}
     </AuthShell>
   );
 }
