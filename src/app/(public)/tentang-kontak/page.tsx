@@ -7,6 +7,7 @@ import { KategoriBerfoto } from "@/components/KategoriBerfoto";
 import { LingkarTahun } from "@/components/LingkarTahun";
 import { SeoInternalLink } from "@/components/SeoInternalLink";
 import { ActionForm, SubmitButton } from "@/components/ui/ActionForm";
+import { Icon } from "@/components/ui/Icon";
 import { Breadcrumb } from "@/components/ui/Ui";
 import { getSession } from "@/lib/auth";
 import { queryOne } from "@/lib/db";
@@ -166,58 +167,80 @@ export default async function TentangKontakPage({ searchParams }: { searchParams
         <section aria-labelledby="judul-cara-pesan">
           <h2 id="judul-cara-pesan" className="tampil font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Dua cara memesan</h2>
           <div className="tampil-grid mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-            <div className="tampil angkat card-pad flex flex-col">
-              <h3 className="font-display text-2xl font-semibold text-kayu-950">Beli dari katalog</h3>
+            <div className="tampil angkat card flex flex-col p-6 sm:p-8">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-kayu-100 text-kayu-800" aria-hidden>
+                <Icon name="keranjang" className="h-6 w-6" />
+              </span>
+              <h3 className="mt-5 font-display text-2xl font-semibold text-kayu-950">Beli dari katalog</h3>
               <p className="mt-2 flex-1 leading-relaxed text-stone-700">
                 Harga per unit dan ukuran tercantum di setiap produk. Masukkan ke keranjang, bayar online, lalu pilih diantar
                 atau ambil sendiri di alamat kami.
               </p>
-              <Link href="/katalog" className="btn-dark mt-5 self-start">Buka katalog</Link>
+              <Link href="/katalog" className="btn-dark mt-6 self-start">Buka katalog</Link>
             </div>
-            <div className="tampil angkat card-pad flex flex-col border-madu-300 bg-madu-100/50">
-              <h3 className="font-display text-2xl font-semibold text-kayu-950">Pesan dengan ukuran sendiri</h3>
+            <div className="tampil angkat card flex flex-col border-madu-300 bg-madu-100/60 p-6 sm:p-8">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-madu-300 text-kayu-900" aria-hidden>
+                <Icon name="penggaris" className="h-6 w-6" />
+              </span>
+              <h3 className="mt-5 font-display text-2xl font-semibold text-kayu-950">Pesan dengan ukuran sendiri</h3>
               <p className="mt-2 flex-1 leading-relaxed text-stone-700">
                 Kirim ukuran dan kebutuhan Anda lewat formulir di bawah. Admin membalas dengan penawaran harga di halaman pesanan
                 khusus Anda; DP dan jadwal pengerjaan dikonfirmasi langsung oleh perusahaan.
               </p>
-              <a href="#tanya" className="btn-outline mt-5 self-start">Isi formulir</a>
+              <a href="#tanya" className="btn-outline mt-6 self-start">Isi formulir</a>
             </div>
           </div>
         </section>
 
-        {/* 5. Alamat & kontak + formulir pertanyaan / pesanan khusus */}
-        <div className="grid gap-6 md:grid-cols-2 md:items-start">
-          <section className="card-pad" aria-labelledby="judul-alamat">
-            <h2 id="judul-alamat" className="h-section">Alamat &amp; kontak</h2>
-            <p className="mt-3 font-semibold">{nama}</p>
-            <address className="mt-1 not-italic text-sm text-stone-700">{perusahaan?.alamat}</address>
+        {/* 5. Alamat & kontak + formulir pertanyaan / pesanan khusus, satu panel dengan tinggi kolom yang sama */}
+        <div className="tampil grid overflow-hidden rounded-[2rem] border border-kayu-100 bg-white shadow-serat lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+          <section className="hero-cahaya flex flex-col bg-kayu-900 p-6 text-kayu-50 sm:p-10" aria-labelledby="judul-alamat">
+            <h2 id="judul-alamat" className="font-display text-2xl font-semibold text-white sm:text-3xl">Alamat &amp; kontak</h2>
+            <p className="mt-5 flex items-center gap-2 font-semibold text-white">
+              <Icon name="lokasi" className="h-5 w-5 shrink-0 text-madu-300" />
+              {nama}
+            </p>
+            <address className="mt-1 pl-7 not-italic leading-relaxed text-kayu-200">{perusahaan?.alamat}</address>
             {kontak.length > 0 ? (
-              <dl className="mt-3 space-y-1 text-sm">
+              <dl className="mt-4 space-y-1 pl-7 text-sm">
                 {kontak.map(([label, v]) => (
                   <div key={label} className="flex gap-2">
-                    <dt className="w-20 shrink-0 text-stone-500">{label}</dt>
-                    <dd>{v}</dd>
+                    <dt className="w-20 shrink-0 text-kayu-300">{label}</dt>
+                    <dd className="text-kayu-50">{v}</dd>
                   </div>
                 ))}
               </dl>
             ) : (
-              <p className="mt-3 text-sm text-stone-500">Kontak telepon dan email belum dicantumkan perusahaan.</p>
+              <p className="mt-4 pl-7 text-sm text-kayu-300">Untuk pertanyaan produk dan ukuran khusus, isi formulir pertanyaan di halaman ini.</p>
             )}
-            {mapsUrl && (
-              <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="btn-outline btn-sm mt-4">
-                Buka lokasi di Google Maps ↗
-              </a>
+            {perusahaan?.alamat && (
+              <div className="mt-6 min-h-56 flex-1 overflow-hidden rounded-2xl ring-1 ring-white/15">
+                <iframe
+                  title={`Peta lokasi ${nama}`}
+                  src={`https://www.google.com/maps?q=${encodeURIComponent(`${nama}, ${perusahaan.alamat}`)}&output=embed`}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="h-full min-h-56 w-full border-0 grayscale-[0.25] sepia-[0.15]"
+                />
+              </div>
             )}
-            <p className="hint mt-4">Pickup pesanan dilakukan di alamat ini setelah status pesanan “Siap diambil”.</p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+              {mapsUrl && (
+                <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="btn-light btn-sm">
+                  Buka di Google Maps ↗
+                </a>
+              )}
+              <p className="text-xs text-kayu-300">Pickup dilakukan di alamat ini setelah status pesanan “Siap diambil”.</p>
+            </div>
           </section>
 
-          <section id="tanya" className="card-pad scroll-mt-32" aria-labelledby="judul-tanya">
-            <h2 id="judul-tanya" className="h-section">Tanyakan produk / pesanan khusus</h2>
-            <p className="mt-1 text-sm text-stone-600">
+          <section id="tanya" className="scroll-mt-32 p-6 sm:p-10" aria-labelledby="judul-tanya">
+            <h2 id="judul-tanya" className="font-display text-2xl font-semibold text-kayu-950 sm:text-3xl">Tanyakan produk / pesanan khusus</h2>
+            <p className="mt-2 max-w-prose text-sm leading-relaxed text-stone-600">
               Jelaskan ukuran, jumlah, dan model yang Anda butuhkan. Balasan dan penawaran harga dari admin tampil di halaman
               status pesanan khusus Anda.
             </p>
-            <ActionForm action={kirimPertanyaan} className="mt-4 space-y-3" resetOnSuccess>
+            <ActionForm action={kirimPertanyaan} className="mt-6 space-y-4" resetOnSuccess>
               <div>
                 <label htmlFor="t-nama" className="label">Nama *</label>
                 <input id="t-nama" name="nama" required maxLength={100} defaultValue={pelanggan?.nama ?? ""} autoComplete="name" className="input" />
@@ -251,9 +274,9 @@ export default async function TentangKontakPage({ searchParams }: { searchParams
               </div>
               <div>
                 <label htmlFor="t-detail" className="label">Ukuran &amp; spesifikasi kebutuhan *</label>
-                <textarea id="t-detail" name="detail" rows={4} required placeholder="Jelaskan ukuran, jumlah, dan kebutuhan pesanan…" className="input" />
+                <textarea id="t-detail" name="detail" rows={5} required placeholder="Contoh: kusen pintu 2 buah, ukuran 90 × 210 cm, model panel" className="input" />
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-kayu-100 pt-4">
                 <SubmitButton pendingText="Mengirim…">Kirim pertanyaan</SubmitButton>
                 <p className="text-xs text-stone-500">
                   DP dan jadwal pengerjaan dikonfirmasi langsung oleh perusahaan.{" "}
