@@ -13,7 +13,7 @@
     "db:cek": "node --env-file=.env scripts/db-cek.mjs",
     "db:akun-staf": "node --env-file=.env scripts/atur-akun-staf.mjs",
     "db:unggahan": "node --env-file=.env scripts/pindah-unggahan.mjs",
-    "db:cadangan": "node --env-file=.env scripts/cadangan-db.mjs"
+    "db:cadangan": "node --env-file=.env scripts/cadangan-db.mjs --ke ../jati-kembang-web/cadangan"
   },
   "keywords": [],
   "author": "",
