@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { TAG_PUBLIK } from "@/lib/cache-publik";
 import { hashPassword, requireStaff, verifyPassword } from "@/lib/auth";
 import { execute, isDuplicateError, isForeignKeyError, queryOne, transaction } from "@/lib/db";
 import { slugify } from "@/lib/format";
@@ -245,6 +246,7 @@ export async function simpanPerusahaan(_prev: FormState, fd: FormData): Promise<
   } else {
     await execute("INSERT INTO perusahaan (nama_perusahaan, profil, alamat, no_telepon, email, website) VALUES (?,?,?,?,?,?)", values);
   }
+  updateTag(TAG_PUBLIK);
   revalidatePath("/", "layout");
   return { ok: "Informasi perusahaan berhasil disimpan." };
 }

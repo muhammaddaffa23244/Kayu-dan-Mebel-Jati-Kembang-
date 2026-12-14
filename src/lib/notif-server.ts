@@ -1,4 +1,5 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { TAG_PUBLIK } from "./cache-publik";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { COOKIE_NOTIF, idNotif, type Notif } from "./notif";
@@ -20,6 +21,8 @@ type OpsiSelesai = { pesan?: string; nada?: Notif["nada"]; ikon?: Notif["ikon"] 
 
 /** Panel admin/superadmin: tindakan berhasil → notifikasi (hijau, atau merah untuk hapus/batal) lalu kembali ke `path`. */
 export async function selesaiPanel(path: string, judul: string, opsi: OpsiSelesai = {}): Promise<never> {
+  // Perubahan dari panel (produk, kategori, SEO, pengaturan, layanan, dll.) langsung tampil di halaman publik.
+  updateTag(TAG_PUBLIK);
   revalidatePath("/", "layout");
   await kirimNotif({ nada: opsi.nada ?? "sukses", judul: judul.replace(/\.$/, ""), pesan: opsi.pesan, ikon: opsi.ikon });
   redirect(path);

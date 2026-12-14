@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { cachePublik } from "./cache-publik";
 import { query, queryOne } from "./db";
 
 export type Pengaturan = {
@@ -64,17 +65,23 @@ const FALLBACK_PENGATURAN: Pengaturan = {
   ga_measurement_id: null,
 };
 
-export const getPengaturan = cache(async (): Promise<Pengaturan> => {
-  return (await queryOne<Pengaturan>("SELECT * FROM pengaturan_website ORDER BY id_pengaturan LIMIT 1")) ?? FALLBACK_PENGATURAN;
-});
+export const getPengaturan = cache(
+  cachePublik(async (): Promise<Pengaturan> => {
+    return (await queryOne<Pengaturan>("SELECT * FROM pengaturan_website ORDER BY id_pengaturan LIMIT 1")) ?? FALLBACK_PENGATURAN;
+  }, "pengaturan"),
+);
 
-export const getPerusahaan = cache(async (): Promise<Perusahaan | null> => {
-  return queryOne<Perusahaan>("SELECT * FROM perusahaan ORDER BY id_perusahaan LIMIT 1");
-});
+export const getPerusahaan = cache(
+  cachePublik(async (): Promise<Perusahaan | null> => {
+    return queryOne<Perusahaan>("SELECT * FROM perusahaan ORDER BY id_perusahaan LIMIT 1");
+  }, "perusahaan"),
+);
 
-export const getKategoriList = cache(async (): Promise<Kategori[]> => {
-  return query<Kategori>("SELECT * FROM kategori ORDER BY id_kategori");
-});
+export const getKategoriList = cache(
+  cachePublik(async (): Promise<Kategori[]> => {
+    return query<Kategori>("SELECT * FROM kategori ORDER BY id_kategori");
+  }, "kategori"),
+);
 
 const PRODUK_SELECT = `
   SELECT p.*, k.nama_kategori, k.slug AS slug_kategori,
@@ -83,12 +90,14 @@ const PRODUK_SELECT = `
   FROM produk p JOIN kategori k ON k.id_kategori = p.id_kategori`;
 
 /** Kategori beserta jumlah produknya (kartu kategori di beranda & filter katalog). */
-export const getKategoriDenganJumlah = cache(async (): Promise<(Kategori & { jumlah: number })[]> => {
-  return query<Kategori & { jumlah: number }>(
-    `SELECT k.*, (SELECT COUNT(*) FROM produk p WHERE p.id_kategori = k.id_kategori) AS jumlah
-     FROM kategori k ORDER BY k.id_kategori`,
-  );
-});
+export const getKategoriDenganJumlah = cache(
+  cachePublik(async (): Promise<(Kategori & { jumlah: number })[]> => {
+    return query<Kategori & { jumlah: number }>(
+      `SELECT k.*, (SELECT COUNT(*) FROM produk p WHERE p.id_kategori = k.id_kategori) AS jumlah
+       FROM kategori k ORDER BY k.id_kategori`,
+    );
+  }, "kategori-jumlah"),
+);
 
 export async function cariProduk(opts: {
   q?: string;
@@ -155,9 +164,11 @@ export async function getProdukTerkait(produk: Produk, limit = 4): Promise<Produ
   );
 }
 
-export async function getLayananAktif(): Promise<LayananPengantaran[]> {
-  return query<LayananPengantaran>("SELECT * FROM layanan_pengantaran WHERE aktif = 1 ORDER BY biaya, id_layanan");
-}
+export const getLayananAktif = cache(
+  cachePublik(async (): Promise<LayananPengantaran[]> => {
+    return query<LayananPengantaran>("SELECT * FROM layanan_pengantaran WHERE aktif = 1 ORDER BY biaya, id_layanan");
+  }, "layanan-aktif"),
+);
 
 export async function getRingkasanUlasan(idProduk: number) {
   const row = await queryOne<{ rata: number | null; jumlah: number }>(

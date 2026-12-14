@@ -1,5 +1,7 @@
 import "server-only";
 import type { Metadata } from "next";
+import { cache } from "react";
+import { cachePublik } from "./cache-publik";
 import { queryOne } from "./db";
 import { getKategoriList } from "./data";
 
@@ -28,9 +30,12 @@ export function siteUrl(): string {
   return (process.env.SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 }
 
-export async function getSeoByUrl(url: string): Promise<KontenSEO | null> {
-  return queryOne<KontenSEO>("SELECT * FROM konten_seo WHERE url = ? AND status = 'publikasi'", [url]);
-}
+/** Dipanggil generateMetadata & halaman sekaligus: cache() menyatukannya, cachePublik menyimpannya antar-permintaan. */
+export const getSeoByUrl = cache(
+  cachePublik(async (url: string): Promise<KontenSEO | null> => {
+    return queryOne<KontenSEO>("SELECT * FROM konten_seo WHERE url = ? AND status = 'publikasi'", [url]);
+  }, "seo-url"),
+);
 
 export async function getSeoByProduk(idProduk: number): Promise<KontenSEO | null> {
   return queryOne<KontenSEO>("SELECT * FROM konten_seo WHERE id_produk = ? AND status = 'publikasi'", [idProduk]);

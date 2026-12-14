@@ -358,13 +358,13 @@
 /* Halaman baru masuk dengan halus saat pindah halaman (src/app/(public)/template.tsx). */
 @keyframes halaman-masuk {
   from {
-    opacity: 0.5;
-    transform: translateY(8px);
+    opacity: 0.85;
+    transform: translateY(4px);
   }
 }
 .halaman-masuk {
-  /* "backwards": setelah selesai tidak menyisakan transform, jadi elemen fixed/sticky tetap normal */
-  animation: halaman-masuk 0.45s var(--ease-lentur) backwards;
+  /* Singkat (0,2 dtk) agar klik terasa instan; "backwards" tidak menyisakan transform pada elemen fixed/sticky. */
+  animation: halaman-masuk 0.2s ease-out backwards;
 }
 
 /*
