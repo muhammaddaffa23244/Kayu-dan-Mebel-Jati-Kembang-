@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Breadcrumb, EmptyState, LangkahBelanja } from "@/components/ui/Ui";
 import { requireUser } from "@/lib/auth";
 import { getIsiKeranjang } from "@/lib/data";
+import { InfoBelanjaRingkas } from "@/components/InfoBelanja";
 import { formatRupiah } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Keranjang", robots: { index: false } };
@@ -82,8 +83,11 @@ export default async function KeranjangPage() {
               <span>Subtotal</span>
               <span className="text-kayu-800">{formatRupiah(subtotal)}</span>
             </div>
-            <p className="hint">Biaya pengantaran dipilih saat checkout; pickup tanpa biaya pengantaran.</p>
+            <p className="hint">Biaya pengantaran dipilih saat checkout.</p>
             <Link href="/checkout" className="btn-accent btn-lg mt-5 w-full">Lanjut checkout</Link>
+            <div className="mt-5 border-t border-kayu-100 pt-4">
+              <InfoBelanjaRingkas />
+            </div>
           </aside>
         </div>
       )}

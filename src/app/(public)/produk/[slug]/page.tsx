@@ -3,9 +3,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { tambahKeKeranjang } from "@/actions/keranjang";
 import { TrackEvent } from "@/components/Analytics";
+import { InfoBelanjaLengkap, InfoBelanjaRingkas } from "@/components/InfoBelanja";
 import { JsonLd } from "@/components/JsonLd";
 import { ProductCard, ProductImage } from "@/components/ProductCard";
 import { SeoInternalLink } from "@/components/SeoInternalLink";
+import { TanyaJawab } from "@/components/TanyaJawab";
 import { Icon, ikonKategori } from "@/components/ui/Icon";
 import { Breadcrumb, Stars } from "@/components/ui/Ui";
 import { gambarUrl, getProdukBySlug, getProdukTerkait, getRingkasanUlasan } from "@/lib/data";
@@ -131,19 +133,9 @@ export default async function ProdukPage({ params, searchParams }: Props) {
 
           <div className="card mt-6 p-5">
             <FormBeli action={tambahKeKeranjang} idProduk={produk.id_produk} harga={produk.harga} />
-            <ul className="mt-5 space-y-2.5 border-t border-kayu-100 pt-4 text-sm text-stone-700">
-              <li className="flex gap-2.5"><Icon name="truk" className="h-5 w-5 shrink-0 text-madu-600" /> Pengantaran atau pickup dipilih saat checkout.</li>
-              <li className="flex gap-2.5"><Icon name="kartu" className="h-5 w-5 shrink-0 text-madu-600" /> Bayar dengan QRIS, Virtual Account, atau E-Wallet.</li>
-              <li className="flex gap-2.5">
-                <Icon name="penggaris" className="h-5 w-5 shrink-0 text-madu-600" />
-                <span>
-                  Butuh ukuran lain?{" "}
-                  <Link href={`/tentang-kontak?kebutuhan=${encodeURIComponent(produk.nama_produk)}#tanya`} className="link">
-                    Tanyakan ukuran khusus
-                  </Link>
-                </span>
-              </li>
-            </ul>
+            <div className="mt-5 border-t border-kayu-100 pt-4">
+              <InfoBelanjaRingkas namaProduk={produk.nama_produk} />
+            </div>
           </div>
           <SeoInternalLink href={seo?.internal_link} />
         </div>
@@ -154,6 +146,8 @@ export default async function ProdukPage({ params, searchParams }: Props) {
           <li><a href="#deskripsi" className="block border-b-2 border-transparent py-3 hover:border-madu-500">Deskripsi</a></li>
           <li><a href="#spesifikasi" className="block border-b-2 border-transparent py-3 hover:border-madu-500">Spesifikasi</a></li>
           <li><a href="#ulasan" className="block border-b-2 border-transparent py-3 hover:border-madu-500">Ulasan ({ringkasan.jumlah})</a></li>
+          <li><a href="#info-belanja" className="block border-b-2 border-transparent py-3 hover:border-madu-500">Pengiriman &amp; pembayaran</a></li>
+          <li><a href="#tanya-jawab" className="block border-b-2 border-transparent py-3 hover:border-madu-500">Tanya jawab</a></li>
         </ul>
       </nav>
 
@@ -216,8 +210,12 @@ export default async function ProdukPage({ params, searchParams }: Props) {
         </div>
       </section>
 
+      <div className="mt-14">
+        <InfoBelanjaLengkap />
+      </div>
+
       {terkait.length > 0 && (
-        <section className="mt-12" aria-labelledby="judul-terkait">
+        <section className="mt-14" aria-labelledby="judul-terkait">
           <h2 id="judul-terkait" className="font-display text-3xl text-kayu-950">Produk terkait</h2>
           <div className="tampil-grid mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {terkait.map((p) => (
@@ -228,6 +226,8 @@ export default async function ProdukPage({ params, searchParams }: Props) {
           </div>
         </section>
       )}
+
+      <TanyaJawab className="mt-16 border-t border-kayu-200 pt-12" />
     </div>
   );
 }

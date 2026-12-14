@@ -116,7 +116,11 @@ export default async function DaftarPesananAdminPage({ searchParams }: Props) {
 
       <p className="mt-4 text-sm text-stone-500">{pesanan.length} pesanan ditampilkan</p>
       {pesanan.length === 0 ? (
-        <div className="mt-3"><EmptyState title="Tidak ada pesanan sesuai filter." /></div>
+        <div className="mt-3">
+          <EmptyState title="Tidak ada pesanan sesuai filter" icon="cari">
+            <Link href="/admin/pesanan" className="link">Tampilkan semua pesanan</Link>
+          </EmptyState>
+        </div>
       ) : (
         <div className="table-wrap mt-3 bg-white">
           <table className="table">

@@ -11,6 +11,7 @@ import { query, queryOne } from "@/lib/db";
 import { formatRupiah, namaSingkat, rentangHarga, truncate } from "@/lib/format";
 import { jsonLdToko } from "@/lib/json-ld";
 import { PERJALANAN, TAHUN_MULAI, lamaUsaha } from "@/lib/sejarah";
+import { TanyaJawab } from "@/components/TanyaJawab";
 import { buildMetadata, getSeoByUrl } from "@/lib/seo";
 
 /*
@@ -303,7 +304,10 @@ export default async function BerandaPage() {
           </section>
         )}
 
-        {/* 6. Pesanan khusus (job order) */}
+        {/* 6. Tanya jawab: jawaban atas keraguan umum sebelum membeli */}
+        <TanyaJawab />
+
+        {/* 7. Pesanan khusus (job order) */}
         <section className="tampil rounded-[2rem] bg-madu-300 px-6 py-10 text-kayu-950 ring-1 ring-madu-400/60 sm:px-8 sm:py-12 md:px-14">
           <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
             <div>
@@ -317,7 +321,7 @@ export default async function BerandaPage() {
           </div>
         </section>
 
-        {/* 7. Lokasi & kontak */}
+        {/* 8. Lokasi & kontak */}
         {perusahaan && (
           <section className="tampil grid grid-cols-1 gap-8 border-t border-kayu-200 pt-12 md:grid-cols-[minmax(0,1fr)_1.4fr]" aria-labelledby="judul-profil">
             <h2 id="judul-profil" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Datang ke tempat kami</h2>

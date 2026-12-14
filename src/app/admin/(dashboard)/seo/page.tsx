@@ -84,7 +84,12 @@ export default async function DaftarSeoPage({ searchParams }: Props) {
       </div>
 
       {konten.length === 0 ? (
-        <div className="mt-4"><EmptyState title="Belum ada konten SEO." /></div>
+        <div className="mt-4">
+          <EmptyState title="Belum ada konten SEO" icon="cari">
+            Konten SEO mengatur judul, meta description, dan kata kunci yang dibaca Google untuk tiap produk atau halaman.
+            <div className="mt-4"><Link href="/admin/seo/editor" className="btn-dark btn-sm">Buat konten SEO pertama</Link></div>
+          </EmptyState>
+        </div>
       ) : (
         <div className="table-wrap mt-4 bg-white">
           <table className="table">

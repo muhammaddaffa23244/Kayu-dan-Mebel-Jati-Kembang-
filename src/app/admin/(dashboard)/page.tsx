@@ -156,7 +156,12 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
       <section>
         <h2 className="h-section">Pesanan terbaru</h2>
         {terbaru.length === 0 ? (
-          <div className="mt-3"><EmptyState title="Belum ada pesanan masuk." /></div>
+          <div className="mt-3">
+            <EmptyState title="Belum ada pesanan masuk" icon="keranjang">
+              Pesanan dari pelanggan akan tampil di sini setelah mereka checkout.{" "}
+              <Link href="/" className="link">Lihat website</Link>
+            </EmptyState>
+          </div>
         ) : (
           <div className="table-wrap mt-3 bg-white">
             <table className="table">
