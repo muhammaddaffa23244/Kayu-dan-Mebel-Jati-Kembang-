@@ -1,11 +1,13 @@
 import type React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
 import { ProductCard, ProductImage } from "@/components/ProductCard";
 import { Stars } from "@/components/ui/Ui";
 import { cariProduk, getLayananAktif, getPengaturan, getPerusahaan } from "@/lib/data";
 import { query, queryOne } from "@/lib/db";
 import { formatRupiah, namaSingkat, truncate } from "@/lib/format";
+import { jsonLdToko } from "@/lib/json-ld";
 import { buildMetadata, getSeoByUrl } from "@/lib/seo";
 
 /*
@@ -74,7 +76,7 @@ function PapanHarga({ baris, judul }: { baris: BarisHarga[]; judul: string }) {
 }
 
 export default async function BerandaPage() {
-  const [seo, { items: produk, total }, perusahaan, layanan, papan, berfoto, ringkasUlasan, ulasan] = await Promise.all([
+  const [seo, { items: produk, total }, perusahaan, layanan, papan, berfoto, ringkasUlasan, ulasan, pengaturan] = await Promise.all([
     getSeoByUrl("/"),
     cariProduk({ urut: "terbaru", limit: 8 }),
     getPerusahaan(),
@@ -96,6 +98,7 @@ export default async function BerandaPage() {
        FROM ulasan u JOIN "user" us ON us.id_user = u.id_user JOIN produk p ON p.id_produk = u.id_produk
        ORDER BY u.tanggal_ulasan DESC LIMIT 3`,
     ),
+    getPengaturan(),
   ]);
 
   const nama = perusahaan?.nama_perusahaan ?? "Jati Kembang";
@@ -130,10 +133,11 @@ export default async function BerandaPage() {
 
   return (
     <>
+      {perusahaan && <JsonLd data={jsonLdToko(perusahaan, pengaturan)} />}
       {/* 1. Tagline + fakta toko */}
       <section className="hero-cahaya relative overflow-hidden bg-kayu-900 text-kayu-50">
         <div className="container-page grid grid-cols-1 items-center gap-12 py-14 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:py-24">
-          <div className="pudar-naik">
+          <div>
             <p className="muncul inline-flex items-center gap-2 rounded-full bg-white/[0.07] px-3.5 py-1.5 text-sm font-medium text-madu-300 ring-1 ring-white/10">
               {nama}, Kota Madiun
             </p>
@@ -164,13 +168,13 @@ export default async function BerandaPage() {
           </div>
 
           {adaFoto ? (
-            <div className="paralaks">
+            <div>
             <div className="muncul-geser grid grid-cols-2 gap-3 sm:gap-4" aria-label="Foto produk">
               {berfoto.map((p, i) => (
                 <Link
                   key={p.id_produk}
                   href={`/produk/${p.slug}`}
-                  className={`group relative overflow-hidden rounded-2xl shadow-[0_24px_50px_-20px_rgb(0_0_0/0.7)] ring-1 ring-white/10 transition-[translate] duration-500 hover:-translate-y-1 ${i === 0 ? "col-span-2" : ""}`}
+                  className={`group relative overflow-hidden rounded-2xl shadow-[0_24px_50px_-20px_rgb(0_0_0/0.7)] ring-1 ring-white/10 transition-[translate] duration-200 ease-out hover:-translate-y-1 ${i === 0 ? "col-span-2" : ""}`}
                 >
                   <ProductImage produk={p} className="foto-halus w-full group-hover:scale-[1.04]" eager={i === 0} />
                   <span className="absolute bottom-2.5 left-2.5 right-2.5 flex flex-wrap items-baseline justify-between gap-x-3 rounded-xl bg-kayu-950/80 px-3 py-2 text-sm font-semibold text-white ring-1 ring-white/10">
@@ -222,7 +226,7 @@ export default async function BerandaPage() {
           <ol className="tampil-grid mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {langkah.map((l, i) => (
               <li key={l.judul} className="tampil angkat group card-pad">
-                <p className="font-display text-5xl font-semibold leading-none tabular-nums text-madu-500 transition duration-500 ease-lentur group-hover:-translate-y-0.5 group-hover:scale-110 origin-bottom-left">{i + 1}</p>
+                <p className="font-display text-5xl font-semibold leading-none tabular-nums text-madu-500 transition-transform duration-200 ease-out group-hover:-translate-y-0.5">{i + 1}</p>
                 <h3 className="mt-2 text-lg font-bold text-kayu-950">{l.judul}</h3>
                 <p className="mt-1 text-stone-600">{l.isi}</p>
               </li>

@@ -129,7 +129,7 @@ export function PanelFrame({
         </div>
       </div>
 
-      <nav aria-label="Menu pengelolaan" className="flex-1 overflow-y-auto px-3 pb-4" data-lenis-prevent>
+      <nav aria-label="Menu pengelolaan" className="flex-1 overflow-y-auto overscroll-contain px-3 pb-4">
         <ul className="space-y-0.5">{tanpaGrup.map(itemMenu)}</ul>
         {grup.map((g) => (
           <div key={g} className="mt-5">
@@ -167,7 +167,7 @@ export function PanelFrame({
       <div
         aria-hidden
         onClick={() => setLaci(false)}
-        className={`no-print fixed inset-0 z-40 bg-kayu-950/45 backdrop-blur-[2px] transition-opacity duration-300 lg:hidden ${laci ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`no-print fixed inset-0 z-40 bg-kayu-950/55 transition-opacity duration-200 lg:hidden ${laci ? "opacity-100" : "pointer-events-none opacity-0"}`}
       />
       {/*
         Satu sidebar untuk semua ukuran layar: menempel di kiri pada laptop/PC,
@@ -191,7 +191,7 @@ export function PanelFrame({
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="no-print sticky top-0 z-30 border-b border-kayu-100 bg-white/85 backdrop-blur-md">
+        <header className="no-print sticky top-0 z-30 border-b border-kayu-100 bg-white">
           <div className="flex h-16 items-center gap-3 px-4 md:px-8">
             <button
               ref={tombolMenu}

@@ -64,7 +64,7 @@ export function StaffLogin({ peranAwal = "admin", pesan }: { peranAwal?: PeranSt
     <div className="wood-grain relative flex min-h-dvh flex-col overflow-hidden bg-kayu-950 text-kayu-50">
       <header className="container-page relative z-10 flex h-16 items-center justify-between gap-3">
         <Link href="/" className="group flex min-w-0 items-center gap-2">
-          <Image src="/brand/logo-terang.png" alt="" width={34} height={34} className="h-8 w-8 shrink-0 transition duration-500 ease-lentur group-hover:-rotate-12" />
+          <Image src="/brand/logo-terang.png" alt="" width={34} height={34} className="h-8 w-8 shrink-0 transition-transform duration-300 ease-lentur group-hover:-rotate-12" />
           <span className="truncate font-display text-lg font-semibold">Jati Kembang</span>
           <span className="ml-1 hidden items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-kayu-200 ring-1 ring-white/10 sm:inline-flex">
             <Icon name="kunci" className="h-3.5 w-3.5" /> Area internal
@@ -111,16 +111,16 @@ function IsiLogin({ peranAwal, pesan }: { peranAwal: PeranStaf; pesan?: ReactNod
     <div className="relative mx-auto w-full max-w-5xl">
       {/* Cahaya di belakang kartu: cokelat untuk admin, keemasan untuk owner. */}
       <div aria-hidden className="pointer-events-none absolute -inset-10 -z-10">
-        <div className={`absolute inset-0 rounded-full bg-kayu-500/25 blur-3xl transition-opacity duration-700 ${owner ? "opacity-0" : "opacity-100"}`} />
-        <div className={`absolute inset-0 rounded-full bg-madu-500/25 blur-3xl transition-opacity duration-700 ${owner ? "opacity-100" : "opacity-0"}`} />
+        <div className={`absolute inset-0 rounded-full bg-kayu-500/25 blur-3xl transition-opacity duration-300 ${owner ? "opacity-0" : "opacity-100"}`} />
+        <div className={`absolute inset-0 rounded-full bg-madu-500/25 blur-3xl transition-opacity duration-300 ${owner ? "opacity-100" : "opacity-0"}`} />
       </div>
 
       <div className="grid overflow-hidden rounded-[1.75rem] bg-white text-stone-800 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.75)] ring-1 ring-white/10 md:grid-cols-[1fr_1.05fr]">
         {/* Panel peran */}
         <section aria-live="polite" className="relative order-2 overflow-hidden p-6 text-kayu-50 sm:p-10 md:order-1">
           <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-kayu-800 via-kayu-900 to-kayu-950" />
-          <div aria-hidden className={`absolute inset-0 bg-gradient-to-br from-[#3b2612] via-kayu-950 to-[#120b05] transition-opacity duration-700 ${owner ? "opacity-100" : "opacity-0"}`} />
-          <div aria-hidden className={`absolute -right-24 -top-24 h-72 w-72 rounded-full blur-3xl transition-colors duration-700 ${owner ? "bg-madu-400/30" : "bg-kayu-400/20"}`} />
+          <div aria-hidden className={`absolute inset-0 bg-gradient-to-br from-[#3b2612] via-kayu-950 to-[#120b05] transition-opacity duration-300 ${owner ? "opacity-100" : "opacity-0"}`} />
+          <div aria-hidden className={`absolute -right-24 -top-24 h-72 w-72 rounded-full blur-3xl transition-colors duration-300 ${owner ? "bg-madu-400/30" : "bg-kayu-400/20"}`} />
           <div aria-hidden className="wood-grain absolute inset-0 opacity-40" />
 
           <div key={peran} className="relative">
@@ -171,7 +171,7 @@ function IsiLogin({ peranAwal, pesan }: { peranAwal: PeranStaf; pesan?: ReactNod
             <div className="relative grid grid-cols-2 rounded-2xl bg-kayu-50 p-1 ring-1 ring-kayu-100 shadow-[inset_0_1px_2px_rgb(43_29_18/0.08)]">
               <span
                 aria-hidden
-                className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-xl transition duration-500 ease-lentur ${
+                className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-xl transition-transform duration-300 ease-lentur ${
                   owner
                     ? "translate-x-full bg-gradient-to-b from-kayu-800 to-kayu-950 shadow-[0_8px_18px_-8px_rgb(43_29_18/0.7)]"
                     : "translate-x-0 bg-white shadow-serat-sm ring-1 ring-kayu-100"

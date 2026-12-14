@@ -50,7 +50,7 @@ export function GrafikPendapatan({ data, judul, keterangan }: { data: TitikPenda
           ))}
         </div>
 
-        <div className="min-w-0 flex-1 overflow-x-auto pb-1 pt-5" data-lenis-prevent-horizontal>
+        <div className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain pb-1 pt-5">
           <div className="relative h-48" style={{ minWidth: `${data.length * 8}px` }}>
             {garis.map((g, i) => (
               <span
@@ -110,7 +110,7 @@ export function GrafikPendapatan({ data, judul, keterangan }: { data: TitikPenda
 
       <details className="mt-4 text-sm">
         <summary className="cursor-pointer select-none text-xs font-semibold text-kayu-800 hover:underline">Lihat sebagai tabel</summary>
-        <div className="table-wrap mt-2 max-h-64 overflow-y-auto" data-lenis-prevent>
+        <div className="table-wrap mt-2 max-h-64 overflow-y-auto overscroll-contain">
           <table className="table">
             <thead>
               <tr><th>Periode</th><th className="text-right">Pesanan lunas</th><th className="text-right">Pendapatan</th></tr>

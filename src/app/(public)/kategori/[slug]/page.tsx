@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { bacaFilter, CatalogView } from "@/components/CatalogView";
+import { JsonLd } from "@/components/JsonLd";
 import { SeoInternalLink } from "@/components/SeoInternalLink";
 import { Breadcrumb } from "@/components/ui/Ui";
 import { getKategoriList } from "@/lib/data";
+import { jsonLdBreadcrumb } from "@/lib/json-ld";
 import { buildMetadata, getSeoByUrl } from "@/lib/seo";
 
 // Halaman kategori — salah satu halaman sasaran SEO On-Page (Subbab 1.1).
@@ -39,11 +41,11 @@ export default async function KategoriPage({ params, searchParams }: Props) {
   if (!kategori) notFound();
   const seo = await getSeoByUrl(`/kategori/${slug}`);
 
+  const jejak = [{ label: "Beranda", href: "/" }, { label: "Katalog", href: "/katalog" }, { label: kategori.nama_kategori }];
   return (
     <div className="container-page py-8">
-      <Breadcrumb
-        items={[{ label: "Beranda", href: "/" }, { label: "Katalog", href: "/katalog" }, { label: kategori.nama_kategori }]}
-      />
+      <Breadcrumb items={jejak} />
+      <JsonLd data={jsonLdBreadcrumb(jejak)} />
       <h1 className="h-page">{seo?.heading ?? kategori.nama_kategori}</h1>
       <p className="mt-2 max-w-3xl text-stone-600">{kategori.deskripsi}</p>
       <SeoInternalLink href={seo?.internal_link} />

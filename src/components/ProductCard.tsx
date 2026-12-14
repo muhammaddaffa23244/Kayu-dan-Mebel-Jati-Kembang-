@@ -55,7 +55,7 @@ export function ProductCard({ produk, headingLevel = "h3" }: { produk: Produk; h
         <ProductImage produk={produk} className="foto-halus w-full group-hover:scale-[1.05]" />
         <span
           aria-hidden
-          className="pointer-events-none absolute bottom-2.5 right-2.5 flex translate-y-2 items-center gap-1 rounded-full bg-kayu-950/85 px-3 py-1.5 text-xs font-semibold text-white opacity-0 ring-1 ring-white/10 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100"
+          className="pointer-events-none absolute bottom-2.5 right-2.5 flex translate-y-2 items-center gap-1 rounded-full bg-kayu-950/85 px-3 py-1.5 text-xs font-semibold text-white opacity-0 ring-1 ring-white/10 transition-[translate,opacity] duration-200 ease-out group-hover:translate-y-0 group-hover:opacity-100"
         >
           Lihat detail <Icon name="panah" className="h-3.5 w-3.5" />
         </span>

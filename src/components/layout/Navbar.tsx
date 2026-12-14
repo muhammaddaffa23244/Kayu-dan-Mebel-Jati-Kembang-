@@ -34,7 +34,7 @@ export default async function Navbar() {
   const kategori = kategoriPenuh.map(({ nama_kategori, slug, jumlah }) => ({ nama_kategori, slug, jumlah }));
 
   return (
-    <header className="no-print nav-gulir sticky top-0 z-40 border-b border-white/[0.06] bg-kayu-950/92 text-kayu-50 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.55)] md:bg-kayu-950/85 md:backdrop-blur-lg">
+    <header className="no-print nav-gulir sticky top-0 z-40 border-b border-white/[0.06] bg-kayu-950 text-kayu-50 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.55)]">
       {/* Garis madu tipis yang memanjang mengikuti posisi gulir halaman */}
       <div aria-hidden className="progres-gulir pointer-events-none absolute inset-x-0 -bottom-px h-[2px] bg-gradient-to-r from-madu-300 via-madu-500 to-madu-300" />
       <div className="container-page flex h-16 items-center gap-1.5 sm:gap-2 lg:gap-6">
@@ -59,7 +59,7 @@ export default async function Navbar() {
               className="h-9 w-9 shrink-0 rounded-lg bg-white object-contain"
             />
           ) : (
-            <Image src="/brand/logo-terang.png" alt="" width={36} height={36} priority className="h-9 w-9 shrink-0 transition duration-500 ease-lentur group-hover:-rotate-12 group-hover:scale-110" />
+            <Image src="/brand/logo-terang.png" alt="" width={36} height={36} priority className="h-9 w-9 shrink-0 transition-transform duration-300 ease-lentur group-hover:-rotate-12 group-hover:scale-110" />
           )}
           <span className="min-w-0 truncate font-display text-base font-semibold min-[360px]:text-lg transition-colors group-hover:text-madu-300 sm:text-xl">{pengaturan.nama_website}</span>
         </Link>

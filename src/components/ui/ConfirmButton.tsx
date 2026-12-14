@@ -77,8 +77,7 @@ export function TombolKonfirmasi({
         ref={dialog}
         aria-labelledby={`${id}-judul`}
         aria-describedby={pesan ? `${id}-pesan` : undefined}
-        className="dialog-konfirmasi"
-        data-lenis-prevent
+        className="dialog-konfirmasi overscroll-contain"
         onClick={(e) => e.target === dialog.current && dialog.current.close()}
       >
         <div className="p-6">

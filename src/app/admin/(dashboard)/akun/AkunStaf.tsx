@@ -77,7 +77,7 @@ export function AkunStaf({
           <p className="truncate text-sm text-stone-500">{email}</p>
           {berubah && (
             <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-madu-100 px-2.5 py-0.5 text-xs font-medium text-kayu-800">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-madu-500" aria-hidden />
+              <span className="h-1.5 w-1.5 rounded-full bg-madu-500" aria-hidden />
               Pratinjau, belum disimpan
             </p>
           )}
@@ -96,10 +96,7 @@ export function AkunStaf({
 
           <div className="mt-5 flex items-center justify-between gap-3 border-t border-kayu-100 pt-4">
             <p className="flex items-center gap-2 text-xs text-stone-500">
-              <span className="relative flex h-2 w-2" aria-hidden>
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-60 motion-reduce:hidden" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
-              </span>
+              <span className="inline-flex h-2 w-2 rounded-full bg-green-500" aria-hidden />
               Masuk di perangkat ini
             </p>
             <form action={keluar}>
@@ -239,7 +236,7 @@ function GantiPassword({ ubahPassword, owner }: { ubahPassword: Aksi; owner: boo
           </div>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-kayu-100" aria-hidden>
             <div
-              className={`h-full rounded-full transition-[width,background-color] duration-500 ease-[var(--ease-lentur)] ${siap ? "bg-green-600" : "bg-madu-500"}`}
+              className={`h-full rounded-full transition-[width,background-color] duration-300 ease-out ${siap ? "bg-green-600" : "bg-madu-500"}`}
               style={{ width: `${(wajibOk / wajib.length) * 100}%` }}
             />
           </div>
@@ -248,7 +245,7 @@ function GantiPassword({ ubahPassword, owner }: { ubahPassword: Aksi; owner: boo
               <li key={s.teks} className="flex items-center gap-2.5 text-sm">
                 <span
                   aria-hidden
-                  className={`grid h-5 w-5 shrink-0 place-items-center rounded-full transition-all duration-300 ease-[var(--ease-lentur)] ${
+                  className={`grid h-5 w-5 shrink-0 place-items-center rounded-full transition-[transform,background-color,color,box-shadow] duration-200 ease-out ${
                     s.ok ? "scale-100 bg-green-600 text-white" : "scale-90 bg-white text-transparent ring-1 ring-kayu-200"
                   }`}
                 >

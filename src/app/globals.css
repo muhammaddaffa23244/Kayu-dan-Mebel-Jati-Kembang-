@@ -53,9 +53,12 @@
     /* Tautan #anchor berhenti di bawah navbar yang menempel. */
     scroll-padding-top: 5.5rem;
   }
-  /* Bila Lenis tidak aktif (mis. JavaScript mati), tautan #anchor tetap meluncur halus. */
+  /*
+   * Guliran memakai bawaan browser (paling ringan: dikerjakan di thread terpisah, langsung mengikuti
+   * roda mouse/touchpad/jari tanpa tertunda). Hanya lompatan ke #anchor yang meluncur halus.
+   */
   @media (prefers-reduced-motion: no-preference) {
-    html:not(.lenis) {
+    html {
       scroll-behavior: smooth;
     }
   }
@@ -176,8 +179,7 @@
     pointer-events: none;
     background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.38) 48%, rgb(255 255 255 / 0.12) 54%, transparent 68%);
     transform: translateX(-130%);
-    transition: transform 0.9s var(--ease-lentur);
-    will-change: transform;
+    transition: transform 0.6s var(--ease-lentur);
   }
   @media (hover: hover) {
     .btn-primary:hover::after,
@@ -233,8 +235,8 @@
     position: relative;
     isolation: isolate;
     transition:
-      translate 0.5s var(--ease-lentur),
-      border-color 0.4s var(--ease-lentur);
+      translate 0.25s var(--ease-lentur),
+      border-color 0.2s ease-out;
   }
   .angkat::before {
     content: "";
@@ -245,11 +247,11 @@
     box-shadow: var(--shadow-serat-lg);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.5s var(--ease-lentur);
+    transition: opacity 0.25s var(--ease-lentur);
   }
   @media (hover: hover) {
     .angkat:hover {
-      translate: 0 -5px;
+      translate: 0 -4px;
     }
     .angkat:hover::before {
       opacity: 1;
@@ -263,9 +265,7 @@
   .foto-halus {
     backface-visibility: hidden;
     transform: translateZ(0);
-    transition:
-      scale 0.9s var(--ease-lentur),
-      filter 0.6s var(--ease-lentur);
+    transition: scale 0.4s var(--ease-lentur);
   }
   .h-page {
     @apply font-display text-3xl leading-tight font-semibold text-kayu-950 md:text-4xl;
@@ -430,23 +430,12 @@ details[data-lipat][open] > :not(summary) {
  */
 @keyframes tampil {
   from {
-    opacity: 0;
-    transform: translateY(28px);
+    opacity: 0.35;
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
     transform: none;
-  }
-}
-@keyframes paralaks {
-  to {
-    transform: translateY(70px);
-  }
-}
-@keyframes pudar-naik {
-  to {
-    opacity: 0.25;
-    transform: translateY(-40px);
   }
 }
 @keyframes progres {
@@ -482,27 +471,17 @@ details[data-lipat][open] > :not(summary) {
     .tampil {
       animation: tampil linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 75%;
+      animation-range: entry 0% entry 45%;
     }
     /* Kartu dalam satu baris muncul sedikit bergantian. */
     .tampil-grid > :nth-child(4n + 2) {
-      animation-range: entry 6% entry 81%;
+      animation-range: entry 4% entry 49%;
     }
     .tampil-grid > :nth-child(4n + 3) {
-      animation-range: entry 12% entry 87%;
+      animation-range: entry 8% entry 53%;
     }
     .tampil-grid > :nth-child(4n + 4) {
-      animation-range: entry 18% entry 93%;
-    }
-    .paralaks {
-      animation: paralaks linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
-    }
-    .pudar-naik {
-      animation: pudar-naik linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 90vh;
+      animation-range: entry 12% entry 57%;
     }
     .progres-gulir {
       animation: progres linear both;
@@ -518,8 +497,8 @@ details[data-lipat][open] > :not(summary) {
 
 /*
  * "Kurangi gerakan" (prefers-reduced-motion) juga aktif otomatis bila "Animation effects" Windows
- * dimatikan. Yang dimatikan hanya gerakan besar yang berjalan sendiri (paralaks & animasi gulir di
- * atas, animasi masuk halaman/hero, kilau kerangka). Transisi kecil saat hover/klik tetap dipertahankan
+ * dimatikan. Yang dimatikan hanya gerakan yang berjalan sendiri (animasi gulir di atas, animasi masuk
+ * halaman/hero, kilau kerangka, peluncuran #anchor). Transisi kecil saat hover/klik tetap dipertahankan
  * karena hanya terjadi atas tindakan pengguna; tanpanya tombol & kartu terasa melompat (kaku).
  */
 @media (prefers-reduced-motion: reduce) {
@@ -571,21 +550,6 @@ html::-webkit-scrollbar-track {
     scrollbar-color: var(--color-kayu-400) transparent;
     scrollbar-width: thin;
   }
-}
-
-/* Aturan bawaan Lenis (guliran halus). */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis:not(.lenis-autoToggle).lenis-stopped {
-  overflow: clip;
-}
-.lenis [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
 }
 
 @media print {

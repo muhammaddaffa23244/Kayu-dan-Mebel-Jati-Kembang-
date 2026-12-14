@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { tambahKeKeranjang } from "@/actions/keranjang";
 import { TrackEvent } from "@/components/Analytics";
+import { JsonLd } from "@/components/JsonLd";
 import { ProductCard, ProductImage } from "@/components/ProductCard";
 import { SeoInternalLink } from "@/components/SeoInternalLink";
 import { Icon, ikonKategori } from "@/components/ui/Icon";
@@ -10,6 +11,7 @@ import { Breadcrumb, Stars } from "@/components/ui/Ui";
 import { gambarUrl, getProdukBySlug, getProdukTerkait, getRingkasanUlasan } from "@/lib/data";
 import { query } from "@/lib/db";
 import { formatRupiah, formatTanggal, truncate } from "@/lib/format";
+import { jsonLdBreadcrumb, jsonLdProduk } from "@/lib/json-ld";
 import { buildMetadata, getSeoByProduk } from "@/lib/seo";
 import { FormBeli } from "./FormBeli";
 
@@ -54,16 +56,19 @@ export default async function ProdukPage({ params, searchParams }: Props) {
     ),
   ]);
   const jumlahDitambahkan = Number(ditambahkan) || 0;
+  const jejak = [
+    { label: "Beranda", href: "/" },
+    { label: "Katalog", href: "/katalog" },
+    { label: produk.nama_kategori, href: `/kategori/${produk.slug_kategori}` },
+    { label: produk.nama_produk },
+  ];
 
   return (
     <div className="container-page py-8">
-      <Breadcrumb
-        items={[
-          { label: "Beranda", href: "/" },
-          { label: "Katalog", href: "/katalog" },
-          { label: produk.nama_kategori, href: `/kategori/${produk.slug_kategori}` },
-          { label: produk.nama_produk },
-        ]}
+      <Breadcrumb items={jejak} />
+      <JsonLd data={jsonLdBreadcrumb(jejak)} />
+      <JsonLd
+        data={jsonLdProduk(produk, { deskripsi: seo?.meta_description ?? truncate(produk.deskripsi, 300), ringkasan })}
       />
 
       {jumlahDitambahkan > 0 && (

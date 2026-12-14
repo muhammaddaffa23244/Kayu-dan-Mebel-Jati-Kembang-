@@ -1,7 +1,6 @@
 ﻿import type { Metadata, Viewport } from "next";
 import { Charis_SIL } from "next/font/google";
 import "./globals.css";
-import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import { getPengaturan } from "@/lib/data";
 import { siteUrl } from "@/lib/seo";
 
@@ -43,7 +42,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="id" className={cadangan.variable}>
       <body>
-        <SmoothScroll />
         {children}
       </body>
     </html>
