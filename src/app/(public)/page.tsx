@@ -94,7 +94,7 @@ export default async function BerandaPage() {
        GROUP BY k.id_kategori ORDER BY k.id_kategori`,
     ),
     // Foto hero: pilihan FOTO_HERO dulu, sisanya satu foto per kategori lain agar tetap beragam.
-    // Sekaligus mencari produk termurah agar angka "harga mulai" bisa ditunjuk produknya.
+    // Sekaligus mencari produk termurah untuk angka "harga mulai".
     cariProduk({ urut: "terbaru", limit: 200 }).then((r) => {
       const pilihan = FOTO_HERO.map((slug) => r.items.find((p) => p.slug === slug && p.gambar)).filter((p) => p !== undefined);
       const kategoriTerpakai = new Set(pilihan.map((p) => p.id_kategori));
@@ -126,12 +126,10 @@ export default async function BerandaPage() {
   const rataUlasan = ringkasUlasan?.rata ? Number(ringkasUlasan.rata) : 0;
   const adaFoto = berfoto.length > 0;
 
-  const fakta: { nilai: string; label: string; href?: string; ket?: string }[] = [
+  const fakta = [
     { nilai: String(total), label: "model produk" },
     { nilai: String(barisHarga.length), label: "kategori" },
-    ...(termurah
-      ? [{ nilai: formatRupiah(termurah.harga), label: "harga mulai", href: `/produk/${termurah.slug}`, ket: termurah.nama_produk }]
-      : []),
+    ...(termurah ? [{ nilai: formatRupiah(termurah.harga), label: "harga mulai" }] : []),
     ...(jumlahUlasan > 0 ? [{ nilai: `${rataUlasan.toFixed(1)}/5`, label: `dari ${jumlahUlasan} ulasan` }] : []),
   ];
 
@@ -176,17 +174,7 @@ export default async function BerandaPage() {
                   <div key={f.label}>
                     <dt className="sr-only">{f.label}</dt>
                     <dd className="font-display text-3xl font-semibold tabular-nums text-white">{f.nilai}</dd>
-                    <dd className="text-sm text-kayu-300">
-                      {f.label}
-                      {f.href && f.ket && (
-                        <>
-                          {" "}
-                          <Link href={f.href} className="block text-kayu-200 underline decoration-kayu-500 underline-offset-2 hover:text-white">
-                            {f.ket}
-                          </Link>
-                        </>
-                      )}
-                    </dd>
+                    <dd className="text-sm text-kayu-300">{f.label}</dd>
                   </div>
                 ))}
               </dl>
