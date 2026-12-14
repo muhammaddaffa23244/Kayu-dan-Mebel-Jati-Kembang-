@@ -335,15 +335,6 @@ export async function hapusSeo(fd: FormData) {
 }
 
 // ---------------------------------------------------------------------------
-// Pertanyaan pesanan khusus (Wireframe P12)
-// ---------------------------------------------------------------------------
-export async function tandaiPertanyaan(fd: FormData) {
-  await requireStaff();
-  await execute("UPDATE pertanyaan SET sudah_ditanggapi = 1 - sudah_ditanggapi WHERE id_pertanyaan = ?", [int(fd, "id_pertanyaan")]);
-  return selesai("/admin/pertanyaan", "Status pertanyaan diperbarui.");
-}
-
-// ---------------------------------------------------------------------------
 // [TAMBAHAN] Akun saya: staf (admin / superadmin) mengubah nama dan password sendiri.
 // Akun staf tidak bisa mendaftar sendiri, jadi ganti password tidak memerlukan email.
 // ---------------------------------------------------------------------------

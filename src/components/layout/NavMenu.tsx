@@ -73,6 +73,7 @@ export function NavMenuHp({ kategori, masuk }: { kategori: KategoriMenu[]; masuk
       <Link href="/tentang-kontak" className={kelas("/tentang-kontak")}>Tentang kami</Link>
       <hr className="my-2 border-kayu-100" />
       <Link href="/pesanan-saya" className={kelas("/pesanan-saya")}>Pesanan saya</Link>
+      <Link href="/pesanan-khusus" className={kelas("/pesanan-khusus")}>Pesanan khusus saya</Link>
       {masuk ? (
         <Link href="/akun" className={kelas("/akun")}>Akun saya</Link>
       ) : (

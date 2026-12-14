@@ -19,6 +19,7 @@ export default function robots(): MetadataRoute.Robots {
         "/pembayaran",
         "/invoice",
         "/pesanan-saya",
+        "/pesanan-khusus",
         "/masuk",
         "/daftar",
         "/keluar",

@@ -7,7 +7,7 @@ const JENIS: Record<Aktivitas["jenis"], { ikon: IconName; warna: string; teks: (
   pesanan: { ikon: "keranjang", warna: "bg-kayu-100 text-kayu-800", teks: (a) => `${a.nama} membuat pesanan ${a.ref}`, href: (a) => `/admin/pesanan/${a.id}` },
   lunas: { ikon: "centang", warna: "bg-green-100 text-green-800", teks: (a) => `Pembayaran ${a.ref} dari ${a.nama} lunas`, href: (a) => `/admin/pesanan/${a.id}` },
   ulasan: { ikon: "bintang", warna: "bg-madu-100 text-kayu-900", teks: (a) => `${a.nama} memberi ulasan ${a.rating}★ untuk ${a.ref}`, href: () => "/admin/ulasan" },
-  pertanyaan: { ikon: "chat", warna: "bg-sky-50 text-sky-800", teks: (a) => `${a.nama} bertanya: ${a.ref}`, href: () => "/admin/pertanyaan" },
+  pertanyaan: { ikon: "chat", warna: "bg-sky-50 text-sky-800", teks: (a) => `${a.nama} mengirim pesanan khusus: ${a.ref}`, href: (a) => `/admin/pertanyaan/${a.id}` },
 };
 
 /** Linimasa aktivitas pelanggan (dipakai dashboard Admin & Superadmin). */

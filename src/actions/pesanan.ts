@@ -325,31 +325,6 @@ export async function kirimUlasan(_prev: FormState, fd: FormData): Promise<FormS
 }
 
 // ---------------------------------------------------------------------------
-// Pertanyaan produk / pesanan khusus (job order) — Wireframe P12
-// ---------------------------------------------------------------------------
-export async function kirimPertanyaan(_prev: FormState, fd: FormData): Promise<FormState> {
-  const nama = str(fd, "nama");
-  const email = str(fd, "email");
-  const hp = str(fd, "no_hp");
-  const kebutuhan = str(fd, "kebutuhan");
-  const detail = str(fd, "detail");
-  if (!nama || !hp || !kebutuhan || !detail) {
-    const field = !nama ? "nama" : !hp ? "no_hp" : !kebutuhan ? "kebutuhan" : "detail";
-    return { error: "Nama, nomor HP, produk/kebutuhan, dan detail wajib diisi.", field, judul: "Pertanyaan belum lengkap" };
-  }
-  if (email && !isEmail(email)) return { error: "Format email tidak valid (contoh: nama@email.com).", field: "email" };
-  if (!isPhone(hp)) return { error: "Nomor HP tidak valid. Contoh: 081234567890.", field: "no_hp" };
-  await execute("INSERT INTO pertanyaan (nama, email, no_hp, kebutuhan, detail) VALUES (?,?,?,?,?)", [
-    nama.slice(0, 100),
-    email || null,
-    hp,
-    kebutuhan.slice(0, 150),
-    detail.slice(0, 2000),
-  ]);
-  return { ok: "Tim Jati Kembang akan menghubungi Anda melalui nomor yang dicantumkan.", judul: "Pertanyaan terkirim" };
-}
-
-// ---------------------------------------------------------------------------
 // Pelanggan membatalkan pesanan sendiri — hanya selama belum dibayar dan belum ada bukti transfer
 // yang menunggu diperiksa admin (aturan sama dengan pembatalan oleh admin).
 // ---------------------------------------------------------------------------

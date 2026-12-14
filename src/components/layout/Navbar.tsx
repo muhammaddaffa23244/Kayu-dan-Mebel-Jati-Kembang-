@@ -5,6 +5,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
 import { getSession, getStaff } from "@/lib/auth";
 import { getFotoUser, getJumlahKeranjang, getKategoriDenganJumlah, getPengaturan, getPesananPerluTindakan } from "@/lib/data";
+import { getJumlahBalasanBaru } from "@/lib/pesanan-khusus";
 import { fotoProfil } from "@/lib/profil";
 import { Disclosure } from "./Disclosure";
 import { NavMenu, NavMenuHp } from "./NavMenu";
@@ -19,9 +20,10 @@ export default async function Navbar() {
     getStaff(),
     getKategoriDenganJumlah(),
   ]);
-  const [jumlah, tindakan, fotoUser] = user
-    ? await Promise.all([getJumlahKeranjang(user.id), getPesananPerluTindakan(user.id), getFotoUser(user.id)])
-    : [0, { bayar: 0, konfirmasi: 0, ulasan: 0, total: 0 }, null];
+  const [jumlah, tindakan, fotoUser, balasanBaru] = user
+    ? await Promise.all([getJumlahKeranjang(user.id), getPesananPerluTindakan(user.id), getFotoUser(user.id), getJumlahBalasanBaru(user.id)])
+    : [0, { bayar: 0, konfirmasi: 0, ulasan: 0, total: 0 }, null, 0];
+  const totalPerhatian = tindakan.total + balasanBaru;
   const foto = fotoProfil(fotoUser).src;
   const rincianTindakan = [
     tindakan.bayar && { teks: `${tindakan.bayar} menunggu pembayaran`, href: "/pesanan-saya?filter=menunggu" },
@@ -94,15 +96,15 @@ export default async function Navbar() {
 
           {user ? (
             <Disclosure
-              label={tindakan.total ? `Menu akun, ${tindakan.total} pesanan perlu tindakan` : "Menu akun"}
+              label={totalPerhatian ? `Menu akun, ${totalPerhatian} perlu perhatian` : "Menu akun"}
               summaryClassName="flex h-10 items-center gap-2 rounded-full px-1.5 text-sm transition hover:bg-white/10 md:pr-3"
               summary={
                 <>
                   <span aria-hidden className="relative flex h-8 w-8 rounded-full ring-2 ring-white/15">
                     <Avatar nama={user.nama} src={foto} className="h-8 w-8 text-xs" />
-                    {tindakan.total > 0 && (
-                      <span data-perlu-tindakan={tindakan.total} className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-madu-500 px-1 text-[10px] font-bold text-kayu-950 ring-2 ring-kayu-950">
-                        {tindakan.total}
+                    {totalPerhatian > 0 && (
+                      <span data-perlu-tindakan={totalPerhatian} className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-madu-500 px-1 text-[10px] font-bold text-kayu-950 ring-2 ring-kayu-950">
+                        {totalPerhatian}
                       </span>
                     )}
                   </span>
@@ -130,6 +132,12 @@ export default async function Navbar() {
                     ))}
                   </ul>
                 )}
+                <Link href="/pesanan-khusus" className="flex items-center gap-2 rounded-xl px-3 py-2.5 transition hover:translate-x-0.5 hover:bg-kayu-50">
+                  <Icon name="penggaris" className="h-4 w-4" /> Pesanan khusus saya
+                  {balasanBaru > 0 && (
+                    <span data-balasan-baru={balasanBaru} className="ml-auto rounded-full bg-red-600 px-2 text-xs font-bold text-white">{balasanBaru}</span>
+                  )}
+                </Link>
                 <form action={logout}>
                   <button type="submit" className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-red-700 transition hover:translate-x-0.5 hover:bg-red-50">
                     <Icon name="keluar" className="h-4 w-4" /> Keluar

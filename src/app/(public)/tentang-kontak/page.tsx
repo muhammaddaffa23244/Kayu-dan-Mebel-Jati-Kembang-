@@ -1,9 +1,11 @@
 ﻿import Link from "next/link";
 import type { Metadata } from "next";
-import { kirimPertanyaan } from "@/actions/pesanan";
+import { kirimPertanyaan } from "@/actions/pesanan-khusus";
 import { SeoInternalLink } from "@/components/SeoInternalLink";
 import { ActionForm, SubmitButton } from "@/components/ui/ActionForm";
 import { Breadcrumb } from "@/components/ui/Ui";
+import { getSession } from "@/lib/auth";
+import { queryOne } from "@/lib/db";
 import { getKategoriList, getPerusahaan } from "@/lib/data";
 import { truncate } from "@/lib/format";
 import { buildMetadata, getSeoByUrl } from "@/lib/seo";
@@ -22,7 +24,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function TentangKontakPage({ searchParams }: { searchParams: Promise<{ kebutuhan?: string }> }) {
   const { kebutuhan } = await searchParams;
-  const [seo, perusahaan, kategori] = await Promise.all([getSeoByUrl("/tentang-kontak"), getPerusahaan(), getKategoriList()]);
+  const [seo, perusahaan, kategori, sesi] = await Promise.all([
+    getSeoByUrl("/tentang-kontak"),
+    getPerusahaan(),
+    getKategoriList(),
+    getSession("user"),
+  ]);
+  // Pelanggan yang login: data diri terisi otomatis dan pesanan khusus tersimpan di akunnya.
+  const pelanggan = sesi
+    ? await queryOne<{ nama: string; email: string; no_hp: string }>(`SELECT nama, email, no_hp FROM "user" WHERE id_user = ?`, [sesi.id])
+    : null;
   const nama = perusahaan?.nama_perusahaan ?? "Jati Kembang";
   const mapsUrl = perusahaan?.alamat
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(perusahaan.alamat)}`
@@ -78,22 +89,22 @@ export default async function TentangKontakPage({ searchParams }: { searchParams
         <section id="tanya" className="card-pad scroll-mt-32" aria-labelledby="judul-tanya">
           <h2 id="judul-tanya" className="h-section">Tanyakan produk / pesanan khusus</h2>
           <p className="mt-1 text-sm text-stone-600">
-            Untuk pesanan dengan ukuran atau model khusus (job order), jelaskan kebutuhan Anda. Harga dan ketentuan pesanan
-            khusus dikonfirmasi langsung oleh perusahaan.
+            Untuk pesanan dengan ukuran atau model khusus (job order), jelaskan kebutuhan Anda. Admin membalas dan mengirim
+            penawaran harga di halaman status pesanan khusus Anda; DP dan jadwal pengerjaan dikonfirmasi langsung oleh perusahaan.
           </p>
           <ActionForm action={kirimPertanyaan} className="mt-4 space-y-3" resetOnSuccess>
             <div>
               <label htmlFor="t-nama" className="label">Nama *</label>
-              <input id="t-nama" name="nama" required maxLength={100} className="input" />
+              <input id="t-nama" name="nama" required maxLength={100} defaultValue={pelanggan?.nama ?? ""} autoComplete="name" className="input" />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="t-email" className="label">Email</label>
-                <input id="t-email" name="email" type="email" className="input" />
+                <input id="t-email" name="email" type="email" defaultValue={pelanggan?.email ?? ""} autoComplete="email" className="input" />
               </div>
               <div>
                 <label htmlFor="t-hp" className="label">Nomor HP *</label>
-                <input id="t-hp" name="no_hp" type="tel" required className="input" />
+                <input id="t-hp" name="no_hp" type="tel" required defaultValue={pelanggan?.no_hp ?? ""} autoComplete="tel" className="input" />
               </div>
             </div>
             <div>
@@ -117,7 +128,13 @@ export default async function TentangKontakPage({ searchParams }: { searchParams
               <label htmlFor="t-detail" className="label">Ukuran &amp; spesifikasi kebutuhan *</label>
               <textarea id="t-detail" name="detail" rows={4} required placeholder="Jelaskan ukuran, jumlah, dan kebutuhan pesanan…" className="input" />
             </div>
-            <SubmitButton>Kirim pertanyaan</SubmitButton>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
+              <SubmitButton pendingText="Mengirim…">Kirim pertanyaan</SubmitButton>
+              <p className="text-xs text-stone-500">
+                Balasan dan penawaran harga dari admin tampil di halaman status pesanan khusus Anda.{" "}
+                <Link href="/pesanan-khusus" className="link">{pelanggan ? "Pesanan khusus saya" : "Lacak pesanan khusus"}</Link>
+              </p>
+            </div>
           </ActionForm>
         </section>
       </div>

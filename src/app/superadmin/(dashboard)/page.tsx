@@ -69,7 +69,7 @@ export default async function DashboardSuperadminPage() {
   const semuaPerhatian: Perhatian[] = [
     { ikon: "kartu", jumlah: status.verifikasi, teks: "bukti transfer menunggu diperiksa", href: "/admin/pesanan?bayar=menunggu_verifikasi" },
     { ikon: "paket", jumlah: diproses, teks: "pesanan lunas perlu disiapkan", href: "/admin/pesanan?status=diproses" },
-    { ikon: "chat", jumlah: pertanyaan?.n ?? 0, teks: "pertanyaan pesanan khusus belum dijawab", href: "/admin/pertanyaan" },
+    { ikon: "chat", jumlah: pertanyaan?.n ?? 0, teks: "pesanan khusus perlu ditanggapi", href: "/admin/pertanyaan" },
     { ikon: "gerigi", jumlah: belumSiap.length, teks: "pengaturan website belum lengkap", href: "#kesiapan" },
   ];
   const perhatian = semuaPerhatian.filter((p) => p.jumlah > 0);

@@ -185,7 +185,7 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
           {(
             [
               ["/admin/produk", "paket", "Produk", `${ringkas?.produk ?? 0} produk di katalog`],
-              ["/admin/pertanyaan", "chat", "Pertanyaan pesanan", `${ringkas?.pertanyaan ?? 0} belum ditanggapi`],
+              ["/admin/pertanyaan", "chat", "Pesanan khusus", `${ringkas?.pertanyaan ?? 0} perlu ditanggapi`],
               ["/admin/kategori", "tag", "Kelola kategori", "Kelompok produk di katalog"],
               ["/admin/seo", "cari", "Kelola konten SEO", "Judul, deskripsi, dan kata kunci"],
             ] as [string, IconName, string, string][]

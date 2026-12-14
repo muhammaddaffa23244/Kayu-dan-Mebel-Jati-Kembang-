@@ -70,7 +70,10 @@ export default async function AkunPage({ searchParams }: Props) {
               </span>
             </div>
           </div>
-          <Link href="/pesanan-saya" className="btn-outline sm:mt-[5.25rem]"><Icon name="paket" className="h-4 w-4" /> Pesanan saya</Link>
+          <div className="flex flex-wrap gap-2 sm:mt-[5.25rem] sm:flex-col">
+            <Link href="/pesanan-saya" className="btn-outline"><Icon name="paket" className="h-4 w-4" /> Pesanan saya</Link>
+            <Link href="/pesanan-khusus" className="btn-outline"><Icon name="penggaris" className="h-4 w-4" /> Pesanan khusus</Link>
+          </div>
         </div>
       </section>
 

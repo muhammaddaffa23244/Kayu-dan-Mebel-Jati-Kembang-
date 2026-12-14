@@ -264,8 +264,8 @@ export default async function BerandaPage() {
             <div>
               <h2 className="font-display text-3xl leading-tight font-semibold sm:text-4xl">Ukuran rumah Anda tidak ada di katalog?</h2>
               <p className="mt-2 max-w-2xl text-lg text-kayu-900">
-                {nama} menerima pesanan sesuai ukuran (job order). Kirim ukuran dan kebutuhan Anda, lalu kami hubungi untuk
-                membahas detail dan harga.
+                {nama} menerima pesanan sesuai ukuran (job order). Kirim ukuran dan kebutuhan Anda, lalu admin membalas
+                dengan penawaran harga yang bisa Anda setujui langsung di website.
               </p>
             </div>
             <Link href="/tentang-kontak#tanya" className="btn-dark btn-lg">Kirim ukuran</Link>

@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Admin", robots: { index: false, foll
 const MENU: MenuPanel[] = [
   { href: "/admin", label: "Dashboard", exact: true, ikon: "dasbor" },
   { href: "/admin/pesanan", label: "Pesanan", ikon: "struk", grup: "Penjualan" },
-  { href: "/admin/pertanyaan", label: "Pertanyaan pesanan", ikon: "chat", grup: "Penjualan" },
+  { href: "/admin/pertanyaan", label: "Pesanan khusus", ikon: "chat", grup: "Penjualan" },
   { href: "/admin/ulasan", label: "Ulasan pelanggan", ikon: "bintang", grup: "Penjualan" },
   { href: "/admin/produk", label: "Produk", ikon: "paket", grup: "Katalog" },
   { href: "/admin/kategori", label: "Kategori", ikon: "tag", grup: "Katalog" },
@@ -32,7 +32,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     m.href === "/admin/pesanan"
       ? { ...m, jumlah: Number(n?.pesanan ?? 0), ketJumlah: "pesanan perlu diproses" }
       : m.href === "/admin/pertanyaan"
-        ? { ...m, jumlah: Number(n?.pertanyaan ?? 0), ketJumlah: "pertanyaan belum ditanggapi" }
+        ? { ...m, jumlah: Number(n?.pertanyaan ?? 0), ketJumlah: "pesanan khusus perlu ditanggapi" }
         : m,
   );
   const owner = staff.role === "superadmin";
