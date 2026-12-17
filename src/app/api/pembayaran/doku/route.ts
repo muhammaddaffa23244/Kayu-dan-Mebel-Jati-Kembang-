@@ -12,7 +12,17 @@ export const dynamic = "force-dynamic";
 
 type BarisPembayaran = { id_pesanan: number; jumlah_pembayaran: number };
 
+/** Pengecekan alamat (mis. saat menyimpan Notify URL di dashboard DOKU). */
+export function GET() {
+  return Response.json({ ok: true, message: "endpoint notifikasi DOKU aktif" });
+}
+
 export async function POST(req: Request) {
+  // Permintaan tanpa header Signature bukan notifikasi pembayaran (mis. tes alamat dari dashboard):
+  // jawab aktif tanpa mengubah data apa pun.
+  if (!req.headers.get("signature")) {
+    return Response.json({ ok: true, message: "endpoint notifikasi DOKU aktif" });
+  }
   // Body mentah dipakai apa adanya: Digest pada Signature dihitung dari byte yang dikirim DOKU.
   const raw = await req.text();
   const hasil = verifyDokuNotification(req.headers, raw);
