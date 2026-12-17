@@ -7,8 +7,8 @@ type Pesanan = { kode_pesanan: string; status_pesanan: string; status_pembayaran
 /** Pesanan boleh dibatalkan pelanggan selama belum dibayar (aturan sama dengan actions/pesanan.ts). */
 export function bisaDibatalkan(p: Pesanan): boolean {
   const belumBayar = p.status_pesanan === "menunggu_pembayaran" && (p.status_pembayaran === "menunggu" || p.status_pembayaran === "gagal");
-  const midtransTerbuka = paymentMode() === "midtrans" && Boolean(p.referensi_trx) && p.status_pembayaran === "menunggu";
-  return belumBayar && !midtransTerbuka;
+  const gatewayTerbuka = paymentMode() !== "simulasi" && Boolean(p.referensi_trx) && p.status_pembayaran === "menunggu";
+  return belumBayar && !gatewayTerbuka;
 }
 
 /** Tombol "Batalkan pesanan" dengan dialog konfirmasi merah. */

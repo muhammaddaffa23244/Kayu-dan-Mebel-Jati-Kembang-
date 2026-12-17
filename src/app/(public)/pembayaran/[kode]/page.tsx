@@ -12,7 +12,7 @@ import { Badge, Breadcrumb, LangkahBelanja, Notice } from "@/components/ui/Ui";
 import { requireUser } from "@/lib/auth";
 import { getPengaturan } from "@/lib/data";
 import { formatRupiah, formatTanggal } from "@/lib/format";
-import { getMidtransStatus, paymentMode, terapkanHasilPembayaran } from "@/lib/payment";
+import { getGatewayStatus, paymentMode, terapkanHasilPembayaran } from "@/lib/payment";
 import { LABEL_METODE_PEMBAYARAN, LABEL_STATUS_PEMBAYARAN } from "@/lib/pesanan";
 import { getPesananPelanggan } from "@/lib/pesanan-data";
 
@@ -32,9 +32,9 @@ export default async function PembayaranPage({ params, searchParams }: Props) {
   if (!p) notFound();
 
   const mode = paymentMode();
-  // Kembali dari halaman Midtrans: sinkronkan status transaksi.
-  if (mode === "midtrans" && p.status_pembayaran === "menunggu" && p.referensi_trx && p.metode_pembayaran !== "transfer_manual") {
-    const st = await getMidtransStatus(p.referensi_trx);
+  // Kembali dari halaman bayar DOKU/Midtrans: sinkronkan status transaksi.
+  if (mode !== "simulasi" && p.status_pembayaran === "menunggu" && p.referensi_trx && p.metode_pembayaran !== "transfer_manual") {
+    const st = await getGatewayStatus(p.referensi_trx);
     if (st && st.status !== "menunggu" && (st.grossAmount === null || Math.round(st.grossAmount) === Math.round(p.jumlah_pembayaran))) {
       await terapkanHasilPembayaran(p.id_pesanan, st.status);
       p = (await getPesananPelanggan(kode, user.id))!;
@@ -143,7 +143,7 @@ export default async function PembayaranPage({ params, searchParams }: Props) {
             </section>
           )}
 
-          {bisaBayar && mode === "midtrans" && gateway && p.status_pembayaran === "menunggu" && p.referensi_trx && (
+          {bisaBayar && mode !== "simulasi" && gateway && p.status_pembayaran === "menunggu" && p.referensi_trx && (
             <section className="card p-6">
               <h2 className="h-section">Menunggu konfirmasi payment gateway</h2>
               <p className="mt-1 text-sm text-stone-600">Selesaikan pembayaran sesuai instruksi, lalu periksa status.</p>

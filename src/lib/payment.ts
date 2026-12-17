@@ -2,22 +2,30 @@ import "server-only";
 import crypto from "node:crypto";
 import { execute, queryOne } from "./db";
 import type { MetodePembayaran } from "./pesanan";
+import { siteUrl } from "./seo";
 
 /*
  * Payment gateway (Batasan Masalah no. 2, Wireframe P09).
- * Penyedia pembayaran belum ditentukan di proposal, sehingga disediakan dua mode:
+ * Mode dipilih lewat PAYMENT_MODE:
  *  - "simulasi" (default): untuk uji coba/Black Box Testing tanpa transaksi nyata.
  *    Halaman pembayaran menampilkan tombol simulasi berhasil/gagal.
- *  - "midtrans": integrasi Midtrans Snap (QRIS, Virtual Account, E-Wallet) dengan
- *    notifikasi status ke /api/pembayaran/notifikasi.
+ *  - "doku": DOKU Checkout (QRIS, Virtual Account, E-Wallet). Pembeli diarahkan ke
+ *    halaman bayar DOKU; status lunas dikirim DOKU ke /api/pembayaran/doku.
+ *  - "midtrans": Midtrans Snap, notifikasi ke /api/pembayaran/notifikasi (cadangan).
  * Transfer manual ditangani terpisah: pelanggan mengunggah bukti, Admin memverifikasi.
  */
 
-export type PaymentMode = "simulasi" | "midtrans";
+export type PaymentMode = "simulasi" | "midtrans" | "doku";
 
 export function paymentMode(): PaymentMode {
-  return process.env.PAYMENT_MODE === "midtrans" && process.env.MIDTRANS_SERVER_KEY ? "midtrans" : "simulasi";
+  const m = process.env.PAYMENT_MODE;
+  if (m === "doku" && process.env.DOKU_CLIENT_ID && process.env.DOKU_SECRET_KEY) return "doku";
+  if (m === "midtrans" && process.env.MIDTRANS_SERVER_KEY) return "midtrans";
+  return "simulasi";
 }
+
+/** true bila pembayaran QRIS/VA/E-Wallet diproses payment gateway sungguhan (DOKU atau Midtrans). */
+export const gatewayAktif = () => paymentMode() !== "simulasi";
 
 const isProd = () => process.env.MIDTRANS_IS_PRODUCTION === "true";
 const snapUrl = () =>
@@ -31,14 +39,27 @@ const ENABLED: Record<Exclude<MetodePembayaran, "transfer_manual">, string[]> = 
   e_wallet: ["gopay", "shopeepay"],
 };
 
-export async function createMidtransTransaction(input: {
+export type InputTransaksi = {
   orderId: string;
   grossAmount: number;
   metode: Exclude<MetodePembayaran, "transfer_manual">;
   items: { id: string; name: string; price: number; quantity: number }[];
   customer: { nama: string; email: string; no_hp: string };
   finishUrl: string;
-}): Promise<{ redirectUrl: string } | { error: string }> {
+};
+type HasilTransaksi = { redirectUrl: string } | { error: string };
+
+/** Membuat transaksi di payment gateway yang aktif dan mengembalikan alamat halaman bayarnya. */
+export function createGatewayTransaction(input: InputTransaksi): Promise<HasilTransaksi> {
+  return paymentMode() === "doku" ? createDokuPayment(input) : createMidtransTransaction(input);
+}
+
+/** Menanyakan status transaksi ke payment gateway yang aktif. */
+export function getGatewayStatus(orderId: string): Promise<GatewayStatus | null> {
+  return paymentMode() === "doku" ? getDokuStatus(orderId) : getMidtransStatus(orderId);
+}
+
+export async function createMidtransTransaction(input: InputTransaksi): Promise<HasilTransaksi> {
   try {
     const res = await fetch(snapUrl(), {
       method: "POST",
@@ -96,6 +117,167 @@ export function verifyMidtransNotification(body: Record<string, string | undefin
   if (expected.length !== body.signature_key.length) return null;
   if (!crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(body.signature_key))) return null;
   return { status: mapStatus(body.transaction_status, body.fraud_status), grossAmount: Number(body.gross_amount) };
+}
+
+// ---------------------------------------------------------------------------
+// DOKU Checkout (non-SNAP). Dokumentasi: developers.doku.com/accept-payments/doku-checkout
+// Setiap permintaan ditandatangani HMAC-SHA256 dengan Secret Key:
+//   Client-Id, Request-Id, Request-Timestamp, Request-Target, Digest (SHA-256 body, khusus POST)
+// ---------------------------------------------------------------------------
+export const DOKU_NOTIFIKASI_PATH = "/api/pembayaran/doku";
+
+const dokuBase = () => (process.env.DOKU_IS_PRODUCTION === "true" ? "https://api.doku.com" : "https://api-sandbox.doku.com");
+
+const METODE_DOKU: Record<Exclude<MetodePembayaran, "transfer_manual">, string[]> = {
+  qris: ["QRIS"],
+  virtual_account: [
+    "VIRTUAL_ACCOUNT_BCA",
+    "VIRTUAL_ACCOUNT_BANK_MANDIRI",
+    "VIRTUAL_ACCOUNT_BRI",
+    "VIRTUAL_ACCOUNT_BNI",
+    "VIRTUAL_ACCOUNT_BANK_PERMATA",
+    "VIRTUAL_ACCOUNT_BANK_CIMB",
+    "VIRTUAL_ACCOUNT_DOKU",
+  ],
+  e_wallet: ["EMONEY_SHOPEE_PAY", "EMONEY_OVO", "EMONEY_DANA", "EMONEY_LINKAJA", "EMONEY_DOKU"],
+};
+
+/** Format waktu yang diminta DOKU: ISO 8601 UTC tanpa milidetik, mis. 2026-12-17T08:45:42Z. */
+const waktuDoku = () => new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+
+export function tandaTanganDoku(p: { clientId: string; requestId: string; timestamp: string; target: string; body?: string }): string {
+  let komponen = `Client-Id:${p.clientId}\nRequest-Id:${p.requestId}\nRequest-Timestamp:${p.timestamp}\nRequest-Target:${p.target}`;
+  if (p.body !== undefined) komponen += `\nDigest:${crypto.createHash("sha256").update(p.body, "utf8").digest("base64")}`;
+  return "HMACSHA256=" + crypto.createHmac("sha256", process.env.DOKU_SECRET_KEY ?? "").update(komponen).digest("base64");
+}
+
+function headerDoku(target: string, body?: string): Record<string, string> {
+  const clientId = process.env.DOKU_CLIENT_ID ?? "";
+  const requestId = crypto.randomUUID();
+  const timestamp = waktuDoku();
+  return {
+    "Client-Id": clientId,
+    "Request-Id": requestId,
+    "Request-Timestamp": timestamp,
+    Signature: tandaTanganDoku({ clientId, requestId, timestamp, target, body }),
+  };
+}
+
+/** Nomor HP ke format DOKU: 62xxxxxxxxxx (tanpa +, maks. 16 digit). */
+function hpDoku(noHp: string): string | undefined {
+  let d = (noHp || "").replace(/\D/g, "");
+  if (d.startsWith("0")) d = "62" + d.slice(1);
+  return d.length >= 8 ? d.slice(0, 16) : undefined;
+}
+
+function statusDoku(status?: string): GatewayStatus["status"] {
+  if (status === "SUCCESS") return "lunas";
+  // FAILED/TIMEOUT belum final (pembeli masih bisa mencoba lagi di halaman DOKU); EXPIRED final.
+  if (status === "EXPIRED") return "gagal";
+  return "menunggu";
+}
+
+export async function createDokuPayment(input: InputTransaksi): Promise<HasilTransaksi> {
+  const amount = Math.round(input.grossAmount);
+  const lineItems = input.items.map((i) => ({
+    id: i.id.slice(0, 50),
+    name: i.name.slice(0, 255),
+    quantity: i.quantity,
+    price: Math.round(i.price),
+  }));
+  const totalItem = lineItems.reduce((n, i) => n + i.price * i.quantity, 0);
+  const situs = siteUrl();
+  const body = JSON.stringify({
+    order: {
+      amount,
+      invoice_number: input.orderId,
+      currency: "IDR",
+      auto_redirect: true,
+      callback_url: input.finishUrl,
+      callback_url_result: input.finishUrl,
+      // DOKU mensyaratkan jumlah harga x kuantitas sama dengan order.amount.
+      ...(totalItem === amount ? { line_items: lineItems } : {}),
+    },
+    payment: { payment_due_date: 60, payment_method_types: METODE_DOKU[input.metode] },
+    customer: {
+      name: input.customer.nama.slice(0, 255),
+      email: input.customer.email.slice(0, 128),
+      ...(hpDoku(input.customer.no_hp) ? { phone: hpDoku(input.customer.no_hp) } : {}),
+    },
+    // Alamat notifikasi dikirim per transaksi, jadi tidak perlu diatur per metode di dashboard DOKU.
+    ...(situs.startsWith("https://") ? { additional_info: { override_notification_url: situs + DOKU_NOTIFIKASI_PATH } } : {}),
+  });
+  try {
+    const res = await fetch(dokuBase() + "/checkout/v1/payment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headerDoku("/checkout/v1/payment", body) },
+      body,
+      cache: "no-store",
+    });
+    const data = (await res.json().catch(() => null)) as {
+      response?: { payment?: { url?: string } };
+      message?: string[];
+      error_messages?: string[];
+      error?: { message?: string };
+    } | null;
+    const url = data?.response?.payment?.url;
+    if (!res.ok || !url) {
+      const pesan = [...(data?.message ?? []), ...(data?.error_messages ?? [])].join(", ") || data?.error?.message || "";
+      if (/CHANNEL IS INACTIVE/i.test(pesan)) {
+        return { error: "Metode pembayaran ini sedang tidak tersedia. Silakan pilih metode lain." };
+      }
+      return { error: pesan ? `Payment gateway menolak permintaan: ${pesan}` : `Payment gateway menolak permintaan (${res.status}).` };
+    }
+    return { redirectUrl: url };
+  } catch {
+    return { error: "Tidak dapat terhubung ke payment gateway. Coba lagi." };
+  }
+}
+
+export async function getDokuStatus(invoice: string): Promise<GatewayStatus | null> {
+  const target = `/orders/v1/status/${encodeURIComponent(invoice)}`;
+  try {
+    const res = await fetch(dokuBase() + target, { headers: headerDoku(target), cache: "no-store" });
+    if (!res.ok) return null;
+    const d = (await res.json()) as { order?: { amount?: number | string }; transaction?: { status?: string } };
+    return {
+      status: statusDoku(d.transaction?.status),
+      grossAmount: d.order?.amount !== undefined ? Number(d.order.amount) : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Memverifikasi HTTP Notification DOKU. Signature dihitung ulang dari header DOKU,
+ * path URL notifikasi, dan Digest body mentah; harus sama persis dengan header Signature.
+ */
+export function verifyDokuNotification(
+  headers: Headers,
+  rawBody: string,
+): (GatewayStatus & { invoice: string }) | null {
+  const clientId = headers.get("client-id");
+  const requestId = headers.get("request-id");
+  const timestamp = headers.get("request-timestamp");
+  const signature = headers.get("signature");
+  if (!process.env.DOKU_SECRET_KEY || !clientId || !requestId || !timestamp || !signature) return null;
+  if (clientId !== process.env.DOKU_CLIENT_ID) return null;
+  const expected = tandaTanganDoku({ clientId, requestId, timestamp, target: DOKU_NOTIFIKASI_PATH, body: rawBody });
+  if (expected.length !== signature.length) return null;
+  if (!crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signature))) return null;
+  let body: { order?: { invoice_number?: string; amount?: number | string }; transaction?: { status?: string } };
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    return null;
+  }
+  if (!body.order?.invoice_number) return null;
+  return {
+    invoice: body.order.invoice_number,
+    status: statusDoku(body.transaction?.status),
+    grossAmount: body.order.amount !== undefined ? Number(body.order.amount) : null,
+  };
 }
 
 /**

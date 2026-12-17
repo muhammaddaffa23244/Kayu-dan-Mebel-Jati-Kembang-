@@ -8,7 +8,7 @@ import { getPengaturan } from "@/lib/data";
 import { type FormState, int, isEmail, isKodePos, isPhone, str } from "@/lib/form";
 import { kirimNotif } from "@/lib/notif-server";
 import { kodePesanan, LABEL_METODE_PEMBAYARAN, type MetodePembayaran } from "@/lib/pesanan";
-import { createMidtransTransaction, getMidtransStatus, paymentMode, terapkanHasilPembayaran } from "@/lib/payment";
+import { createGatewayTransaction, gatewayAktif, getGatewayStatus, paymentMode, terapkanHasilPembayaran } from "@/lib/payment";
 import { siteUrl } from "@/lib/seo";
 import { isUploadedFile, saveUpload } from "@/lib/upload";
 
@@ -165,7 +165,7 @@ export async function pilihMetodePembayaran(_prev: FormState, fd: FormData): Pro
     redirect(`/pembayaran/${kode}?simulasi=1`);
   }
 
-  // Midtrans Snap: order_id dibuat unik per percobaan agar dapat membayar ulang setelah gagal.
+  // DOKU Checkout / Midtrans Snap: nomor transaksi dibuat unik per percobaan agar dapat membayar ulang setelah gagal.
   const orderId = `${kode}-${Date.now()}`;
   const akun = await queryOne<{ nama: string; email: string; no_hp: string }>(
     `SELECT nama, email, no_hp FROM "user" WHERE id_user = ?`,
@@ -183,7 +183,7 @@ export async function pilihMetodePembayaran(_prev: FormState, fd: FormData): Pro
   if (ongkir && ongkir.biaya_pengiriman > 0) {
     itemDetails.push({ id: "ONGKIR", name: "Biaya pengantaran", price: ongkir.biaya_pengiriman, quantity: 1 });
   }
-  const hasil = await createMidtransTransaction({
+  const hasil = await createGatewayTransaction({
     orderId,
     grossAmount: p.jumlah_pembayaran,
     metode,
@@ -236,13 +236,13 @@ export async function unggahBuktiTransfer(_prev: FormState, fd: FormData): Promi
   redirect(`/pembayaran/${kode}`);
 }
 
-/** Tombol "Periksa status": menanyakan status transaksi ke Midtrans. */
+/** Tombol "Periksa status": menanyakan status transaksi ke payment gateway (DOKU/Midtrans). */
 export async function periksaStatusPembayaran(fd: FormData) {
   const kode = str(fd, "kode");
   const user = await requireUser(`/pembayaran/${kode}`);
   const p = await pesananMilik(kode, user.id);
-  if (p && paymentMode() === "midtrans" && p.referensi_trx && p.status_pembayaran === "menunggu") {
-    const st = await getMidtransStatus(p.referensi_trx);
+  if (p && gatewayAktif() && p.referensi_trx && p.status_pembayaran === "menunggu") {
+    const st = await getGatewayStatus(p.referensi_trx);
     if (st && st.status !== "menunggu" && (st.grossAmount === null || Math.round(st.grossAmount) === Math.round(p.jumlah_pembayaran))) {
       await terapkanHasilPembayaran(p.id_pesanan, st.status === "lunas" ? "lunas" : "gagal");
       revalidatePath("/", "layout");
@@ -333,9 +333,9 @@ export async function batalkanPesananSaya(fd: FormData) {
   const user = await requireUser(`/pesanan-saya?kode=${encodeURIComponent(kode)}`);
   const p = await pesananMilik(kode, user.id);
   const kembali = `/pesanan-saya?kode=${encodeURIComponent(kode)}#detail`;
-  // Transaksi Midtrans yang masih terbuka bisa saja sedang dibayar; jangan dibatalkan dari sini.
-  const midtransTerbuka = paymentMode() === "midtrans" && p?.referensi_trx && p.status_pembayaran === "menunggu";
-  if (!p || !dapatDibayar(p) || midtransTerbuka) {
+  // Transaksi gateway yang masih terbuka bisa saja sedang dibayar; jangan dibatalkan dari sini.
+  const gatewayTerbuka = gatewayAktif() && p?.referensi_trx && p.status_pembayaran === "menunggu";
+  if (!p || !dapatDibayar(p) || gatewayTerbuka) {
     await kirimNotif({
       nada: "peringatan",
       judul: "Pesanan tidak dapat dibatalkan",
