@@ -8,7 +8,15 @@ import { getPengaturan } from "@/lib/data";
 import { type FormState, int, isEmail, isKodePos, isPhone, str } from "@/lib/form";
 import { kirimNotif } from "@/lib/notif-server";
 import { kodePesanan, LABEL_METODE_PEMBAYARAN, type MetodePembayaran } from "@/lib/pesanan";
-import { createGatewayTransaction, gatewayAktif, getGatewayStatus, paymentMode, terapkanHasilPembayaran } from "@/lib/payment";
+import {
+  BATAS_BAYAR_MENIT,
+  createGatewayTransaction,
+  gatewayAktif,
+  getGatewayStatus,
+  paymentMode,
+  tagihanTerbuka,
+  terapkanHasilPembayaran,
+} from "@/lib/payment";
 import { siteUrl } from "@/lib/seo";
 import { isUploadedFile, saveUpload } from "@/lib/upload";
 
@@ -117,12 +125,15 @@ type PesananMilik = {
   metode_pembayaran: MetodePembayaran | null;
   referensi_trx: string | null;
   jumlah_pembayaran: number;
+  url_pembayaran: string | null;
+  batas_bayar: Date | null;
 };
 
 async function pesananMilik(kode: string, idUser: number): Promise<PesananMilik | null> {
   return queryOne<PesananMilik>(
     `SELECT p.id_pesanan, p.kode_pesanan, p.status_pesanan, p.total_harga,
-            pb.status_pembayaran, pb.metode_pembayaran, pb.referensi_trx, pb.jumlah_pembayaran
+            pb.status_pembayaran, pb.metode_pembayaran, pb.referensi_trx, pb.jumlah_pembayaran,
+            pb.url_pembayaran, pb.batas_bayar
      FROM pesanan p JOIN pembayaran pb ON pb.id_pesanan = p.id_pesanan
      WHERE p.kode_pesanan = ? AND p.id_user = ?`,
     [kode, idUser],
@@ -149,7 +160,7 @@ export async function pilihMetodePembayaran(_prev: FormState, fd: FormData): Pro
     const pengaturan = await getPengaturan();
     if (!pengaturan.info_transfer_manual) return { error: "Transfer manual belum tersedia." };
     await execute(
-      "UPDATE pembayaran SET metode_pembayaran = 'transfer_manual', status_pembayaran = 'menunggu', bukti_transfer = NULL, referensi_trx = NULL WHERE id_pesanan = ?",
+      "UPDATE pembayaran SET metode_pembayaran = 'transfer_manual', status_pembayaran = 'menunggu', bukti_transfer = NULL, referensi_trx = NULL, url_pembayaran = NULL, batas_bayar = NULL WHERE id_pesanan = ?",
       [p.id_pesanan],
     );
     await kirimNotif({ nada: "sukses", judul: "Transfer manual dipilih", pesan: "Transfer sesuai total tagihan, lalu unggah foto bukti transfer di halaman ini." });
@@ -158,12 +169,15 @@ export async function pilihMetodePembayaran(_prev: FormState, fd: FormData): Pro
 
   if (paymentMode() === "simulasi") {
     await execute(
-      "UPDATE pembayaran SET metode_pembayaran = ?, status_pembayaran = 'menunggu', bukti_transfer = NULL, referensi_trx = NULL WHERE id_pesanan = ?",
+      "UPDATE pembayaran SET metode_pembayaran = ?, status_pembayaran = 'menunggu', bukti_transfer = NULL, referensi_trx = NULL, url_pembayaran = NULL, batas_bayar = NULL WHERE id_pesanan = ?",
       [metode, p.id_pesanan],
     );
     await kirimNotif({ nada: "sukses", judul: `${LABEL_METODE_PEMBAYARAN[metode]} dipilih`, pesan: "Selesaikan pembayaran untuk melanjutkan pesanan." });
     redirect(`/pembayaran/${kode}?simulasi=1`);
   }
+
+  // Tagihan dengan metode yang sama masih terbuka: lanjutkan tagihan itu, jangan buat tagihan baru.
+  if (p.metode_pembayaran === metode && p.url_pembayaran && tagihanTerbuka(p)) redirect(p.url_pembayaran);
 
   // DOKU Checkout / Midtrans Snap: nomor transaksi dibuat unik per percobaan agar dapat membayar ulang setelah gagal.
   const orderId = `${kode}-${Date.now()}`;
@@ -193,8 +207,9 @@ export async function pilihMetodePembayaran(_prev: FormState, fd: FormData): Pro
   });
   if ("error" in hasil) return { error: hasil.error, judul: "Pembayaran belum dapat dibuat", nada: "bahaya" };
   await execute(
-    "UPDATE pembayaran SET metode_pembayaran = ?, status_pembayaran = 'menunggu', bukti_transfer = NULL, referensi_trx = ? WHERE id_pesanan = ?",
-    [metode, orderId, p.id_pesanan],
+    `UPDATE pembayaran SET metode_pembayaran = ?, status_pembayaran = 'menunggu', bukti_transfer = NULL, referensi_trx = ?,
+       url_pembayaran = ?, batas_bayar = NOW() + (? * INTERVAL '1 minute') WHERE id_pesanan = ?`,
+    [metode, orderId, hasil.redirectUrl, BATAS_BAYAR_MENIT, p.id_pesanan],
   );
   redirect(hasil.redirectUrl);
 }
@@ -334,8 +349,7 @@ export async function batalkanPesananSaya(fd: FormData) {
   const p = await pesananMilik(kode, user.id);
   const kembali = `/pesanan-saya?kode=${encodeURIComponent(kode)}#detail`;
   // Transaksi gateway yang masih terbuka bisa saja sedang dibayar; jangan dibatalkan dari sini.
-  const gatewayTerbuka = gatewayAktif() && p?.referensi_trx && p.status_pembayaran === "menunggu";
-  if (!p || !dapatDibayar(p) || gatewayTerbuka) {
+  if (!p || !dapatDibayar(p) || tagihanTerbuka(p)) {
     await kirimNotif({
       nada: "peringatan",
       judul: "Pesanan tidak dapat dibatalkan",

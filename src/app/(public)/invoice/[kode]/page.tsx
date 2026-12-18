@@ -59,6 +59,9 @@ export default async function InvoicePage({ params }: { params: Promise<{ kode: 
             <p>{p.nama_user}</p>
             <p className="text-stone-600">{p.email_user} • {p.no_hp_user}</p>
             {p.alamat_pengiriman && <p className="text-stone-600">{p.alamat_pengiriman}, {p.kode_pos}</p>}
+            {p.metode_pengiriman === "pengantaran" && perusahaan?.alamat && (
+              <p className="mt-2 text-xs text-stone-500">Dikirim dari kantor Jati Kembang: {perusahaan.alamat}</p>
+            )}
           </div>
           <dl className="text-sm">
             <p className="font-semibold">Rincian pembayaran</p>

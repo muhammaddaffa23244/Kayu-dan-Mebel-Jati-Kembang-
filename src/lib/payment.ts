@@ -24,8 +24,36 @@ export function paymentMode(): PaymentMode {
   return "simulasi";
 }
 
+/** Lama tagihan QRIS/VA/E-Wallet boleh dibayar sejak dibuat: 1 hari. */
+export const BATAS_BAYAR_MENIT = 24 * 60;
+
 /** true bila pembayaran QRIS/VA/E-Wallet diproses payment gateway sungguhan (DOKU atau Midtrans). */
 export const gatewayAktif = () => paymentMode() !== "simulasi";
+
+/**
+ * Tagihan QRIS/VA/E-Wallet yang masih bisa dibayar: sudah dibuat di payment gateway,
+ * belum lunas/gagal, dan batas bayarnya belum lewat. Selama terbuka, halaman pembayaran
+ * menampilkan tagihan itu (bukan pilihan metode) dan pesanan belum boleh dibatalkan.
+ */
+export function tagihanTerbuka(p: {
+  status_pembayaran: string;
+  metode_pembayaran: string | null;
+  referensi_trx: string | null;
+  batas_bayar?: Date | string | null;
+}): boolean {
+  if (!gatewayAktif() || p.status_pembayaran !== "menunggu" || !p.referensi_trx || p.metode_pembayaran === "transfer_manual") {
+    return false;
+  }
+  const batas = batasBayar(p);
+  return batas === null || batas.getTime() > Date.now();
+}
+
+/** Batas bayar tersimpan; untuk tagihan lama (sebelum kolom ada) dihitung dari waktu di nomor transaksinya + 60 menit. */
+export function batasBayar(p: { referensi_trx: string | null; batas_bayar?: Date | string | null }): Date | null {
+  if (p.batas_bayar) return new Date(p.batas_bayar);
+  const ts = p.referensi_trx?.match(/-(\d{13})$/)?.[1];
+  return ts ? new Date(Number(ts) + 60 * 60_000) : null;
+}
 
 const isProd = () => process.env.MIDTRANS_IS_PRODUCTION === "true";
 const snapUrl = () =>
@@ -70,6 +98,7 @@ export async function createMidtransTransaction(input: InputTransaksi): Promise<
         customer_details: { first_name: input.customer.nama, email: input.customer.email, phone: input.customer.no_hp },
         enabled_payments: ENABLED[input.metode],
         callbacks: { finish: input.finishUrl },
+        expiry: { unit: "minute", duration: BATAS_BAYAR_MENIT },
       }),
       cache: "no-store",
     });
@@ -198,7 +227,7 @@ export async function createDokuPayment(input: InputTransaksi): Promise<HasilTra
       // DOKU mensyaratkan jumlah harga x kuantitas sama dengan order.amount.
       ...(totalItem === amount ? { line_items: lineItems } : {}),
     },
-    payment: { payment_due_date: 60, payment_method_types: METODE_DOKU[input.metode] },
+    payment: { payment_due_date: BATAS_BAYAR_MENIT, payment_method_types: METODE_DOKU[input.metode] },
     customer: {
       name: input.customer.nama.slice(0, 255),
       email: input.customer.email.slice(0, 128),

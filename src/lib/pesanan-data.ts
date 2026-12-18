@@ -21,6 +21,8 @@ export type DetailPesanan = {
   status_pembayaran: StatusPembayaran;
   referensi_trx: string | null;
   bukti_transfer: string | null;
+  url_pembayaran: string | null;
+  batas_bayar: Date | null;
   // pengiriman
   layanan_pengiriman: string | null;
   nama_penerima: string | null;
@@ -50,6 +52,7 @@ const SELECT = `
   SELECT p.id_pesanan, p.kode_pesanan, p.id_user, p.tanggal_pesanan, p.total_harga, p.metode_pengiriman, p.status_pesanan,
          u.nama AS nama_user, u.email AS email_user, u.no_hp AS no_hp_user,
          pb.metode_pembayaran, pb.jumlah_pembayaran, pb.tanggal_bayar, pb.status_pembayaran, pb.referensi_trx, pb.bukti_transfer,
+         pb.url_pembayaran, pb.batas_bayar,
          pg.layanan_pengiriman, pg.nama_penerima, pg.no_hp_penerima, pg.alamat_pengiriman, pg.kode_pos, pg.biaya_pengiriman,
          pg.estimasi_pengiriman, pg.status_pengiriman, pg.no_resi, pg.tanggal_kirim, pg.tanggal_diambil
   FROM pesanan p

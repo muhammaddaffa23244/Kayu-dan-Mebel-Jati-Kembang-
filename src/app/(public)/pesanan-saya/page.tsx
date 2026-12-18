@@ -11,6 +11,7 @@ import { requireUser } from "@/lib/auth";
 import { getPerusahaan } from "@/lib/data";
 import { query } from "@/lib/db";
 import { formatRupiah, formatTanggal } from "@/lib/format";
+import { tagihanTerbuka } from "@/lib/payment";
 import {
   keteranganStatusPelanggan,
   LABEL_METODE_PEMBAYARAN,
@@ -50,8 +51,12 @@ export default async function PesananSayaPage({ searchParams }: Props) {
     status_pesanan: StatusPesanan;
     jumlah_produk: number;
     jumlah_diulas: number;
+    status_pembayaran: string;
+    referensi_trx: string | null;
+    batas_bayar: Date | null;
   }>(
     `SELECT p.kode_pesanan, p.tanggal_pesanan, p.metode_pengiriman, pb.metode_pembayaran, p.total_harga, p.status_pesanan,
+            pb.status_pembayaran, pb.referensi_trx, pb.batas_bayar,
             (SELECT COUNT(DISTINCT dp.id_produk) FROM detail_pesanan dp WHERE dp.id_pesanan = p.id_pesanan) AS jumlah_produk,
             (SELECT COUNT(*) FROM ulasan u WHERE u.id_pesanan = p.id_pesanan) AS jumlah_diulas
      FROM pesanan p JOIN pembayaran pb ON pb.id_pesanan = p.id_pesanan
@@ -68,7 +73,8 @@ export default async function PesananSayaPage({ searchParams }: Props) {
       )
     : [];
   const ulasanPer = new Map(ulasanDetail.map((u) => [u.id_produk, u]));
-  const perusahaan = detail?.status_pesanan === "siap_diambil" ? await getPerusahaan() : null;
+  const kantor = detail ? await getPerusahaan() : null;
+  const perusahaan = detail?.status_pesanan === "siap_diambil" ? kantor : null;
   const sisaUlasan = detail ? detail.items.filter((i) => !ulasanPer.has(i.id_produk)).length : 0;
 
   const linkDetail = (kode: string, hash = "detail") =>
@@ -129,7 +135,9 @@ export default async function PesananSayaPage({ searchParams }: Props) {
                 </div>
                 <div className="ml-auto flex flex-wrap gap-2">
                   {d.status_pesanan === "menunggu_pembayaran" ? (
-                    <Link href={`/pembayaran/${d.kode_pesanan}`} className="btn-accent btn-sm">Bayar sekarang</Link>
+                    <Link href={`/pembayaran/${d.kode_pesanan}`} className="btn-accent btn-sm">
+                      {tagihanTerbuka(d) ? "Lanjutkan pembayaran" : "Bayar sekarang"}
+                    </Link>
                   ) : d.status_pesanan === "dikirim" ? (
                     <Link href={linkDetail(d.kode_pesanan, "konfirmasi")} className="btn-accent btn-sm">Konfirmasi diterima</Link>
                   ) : belumDiulas > 0 ? (
@@ -156,7 +164,9 @@ export default async function PesananSayaPage({ searchParams }: Props) {
             </div>
             <div className="flex flex-wrap gap-2">
               {detail.status_pesanan === "menunggu_pembayaran" && (
-                <Link href={`/pembayaran/${detail.kode_pesanan}`} className="btn-accent btn-sm">Bayar sekarang</Link>
+                <Link href={`/pembayaran/${detail.kode_pesanan}`} className="btn-accent btn-sm">
+                  {tagihanTerbuka(detail) ? "Lanjutkan pembayaran" : "Bayar sekarang"}
+                </Link>
               )}
               <BatalkanPesanan p={detail} />
               {detail.status_pembayaran === "lunas" && (
@@ -221,7 +231,11 @@ export default async function PesananSayaPage({ searchParams }: Props) {
                 <p className="mt-1 text-stone-600">
                   {detail.nama_penerima ? `${detail.nama_penerima} • ` : ""}{detail.alamat_pengiriman}, {detail.kode_pos}
                 </p>
-              ) : (
+              ) : null}
+              {detail.metode_pengiriman === "pengantaran" && kantor?.alamat ? (
+                <p className="mt-1 text-xs text-stone-500">Dikirim dari kantor Jati Kembang: {kantor.alamat}</p>
+              ) : null}
+              {detail.alamat_pengiriman ? null : (
                 <p className="mt-1 text-stone-600">Ambil di lokasi perusahaan setelah status “Siap diambil”.</p>
               )}
               {detail.estimasi_pengiriman && <p className="text-stone-600">Estimasi: {detail.estimasi_pengiriman}</p>}

@@ -7,6 +7,7 @@ import { ConfirmButton, PendingButton } from "@/components/ui/ConfirmButton";
 import { KontakCepat } from "@/components/ui/KontakCepat";
 import { Icon } from "@/components/ui/Icon";
 import { Badge, FlashMessage, Notice, Stars } from "@/components/ui/Ui";
+import { getPerusahaan } from "@/lib/data";
 import { queryOne } from "@/lib/db";
 import { formatRupiah, formatTanggal, toDateInput } from "@/lib/format";
 import {
@@ -30,12 +31,13 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
   if (!p) notFound();
   const subtotal = p.items.reduce((s, i) => s + i.subtotal, 0);
   const hariIni = toDateInput(new Date());
-  const [ulasan, riwayatPelanggan] = await Promise.all([
+  const [ulasan, riwayatPelanggan, perusahaan] = await Promise.all([
     getUlasanPesanan(p.id_pesanan),
     queryOne<{ total: number; selesai: number }>(
       `SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE status_pesanan = 'selesai') AS selesai FROM pesanan WHERE id_user = ?`,
       [p.id_user],
     ),
+    getPerusahaan(),
   ]);
   const langkah = langkahBerikutnya(p);
   const antar = p.metode_pengiriman === "pengantaran";
@@ -186,7 +188,8 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
             <>
               <div><dt className="inline text-stone-500">Layanan: </dt><dd className="inline">{p.layanan_pengiriman} • {formatRupiah(p.biaya_pengiriman)}</dd></div>
               <div><dt className="inline text-stone-500">Penerima: </dt><dd className="inline">{p.nama_penerima} • {p.no_hp_penerima}</dd></div>
-              <div className="md:col-span-2"><dt className="inline text-stone-500">Alamat: </dt><dd className="inline">{p.alamat_pengiriman}, {p.kode_pos}</dd></div>
+              <div className="md:col-span-2"><dt className="inline text-stone-500">Dikirim dari: </dt><dd className="inline">Kantor Jati Kembang{perusahaan?.alamat ? ` — ${perusahaan.alamat}` : ""}</dd></div>
+              <div className="md:col-span-2"><dt className="inline text-stone-500">Alamat tujuan: </dt><dd className="inline">{p.alamat_pengiriman}, {p.kode_pos}</dd></div>
               {p.estimasi_pengiriman && <div><dt className="inline text-stone-500">Estimasi: </dt><dd className="inline">{p.estimasi_pengiriman}</dd></div>}
               <div><dt className="inline text-stone-500">Tanggal kirim: </dt><dd className="inline">{formatTanggal(p.tanggal_kirim)}</dd></div>
               <div><dt className="inline text-stone-500">No. resi: </dt><dd className="inline">{p.no_resi ?? "-"}</dd></div>

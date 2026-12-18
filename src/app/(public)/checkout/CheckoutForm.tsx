@@ -75,6 +75,15 @@ export function CheckoutForm({
 
         {metode === "pengantaran" ? (
           <>
+            {alamatPerusahaan && (
+              <div className="flex items-start gap-3 rounded-xl border border-kayu-200 bg-kayu-50 p-4 text-sm">
+                <Icon name="toko" className="mt-0.5 h-5 w-5 shrink-0 text-madu-600" />
+                <p>
+                  <strong className="block text-kayu-950">Dikirim dari kantor Jati Kembang</strong>
+                  <span className="text-stone-600">{alamatPerusahaan}</span>
+                </p>
+              </div>
+            )}
             <fieldset className="space-y-3">
               <legend className="h-section">2. Alamat pengantaran</legend>
               <label className={pilihan(alamatMode === "tersimpan")}>

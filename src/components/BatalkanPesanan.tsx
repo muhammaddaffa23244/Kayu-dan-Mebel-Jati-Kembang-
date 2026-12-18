@@ -1,14 +1,21 @@
 import { batalkanPesananSaya } from "@/actions/pesanan";
 import { TombolKonfirmasi } from "@/components/ui/ConfirmButton";
-import { paymentMode } from "@/lib/payment";
+import { tagihanTerbuka } from "@/lib/payment";
 
-type Pesanan = { kode_pesanan: string; status_pesanan: string; status_pembayaran: string; referensi_trx: string | null };
+type Pesanan = {
+  kode_pesanan: string;
+  status_pesanan: string;
+  status_pembayaran: string;
+  metode_pembayaran: string | null;
+  referensi_trx: string | null;
+  batas_bayar: Date | null;
+};
 
 /** Pesanan boleh dibatalkan pelanggan selama belum dibayar (aturan sama dengan actions/pesanan.ts). */
 export function bisaDibatalkan(p: Pesanan): boolean {
   const belumBayar = p.status_pesanan === "menunggu_pembayaran" && (p.status_pembayaran === "menunggu" || p.status_pembayaran === "gagal");
-  const gatewayTerbuka = paymentMode() !== "simulasi" && Boolean(p.referensi_trx) && p.status_pembayaran === "menunggu";
-  return belumBayar && !gatewayTerbuka;
+  // Selama tagihan QRIS/VA/E-Wallet masih bisa dibayar, pesanan belum boleh dibatalkan.
+  return belumBayar && !tagihanTerbuka(p);
 }
 
 /** Tombol "Batalkan pesanan" dengan dialog konfirmasi merah. */

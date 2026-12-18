@@ -2,7 +2,7 @@ import { formatRupiah } from "@/lib/format";
 import { LABEL_PENGIRIMAN } from "@/lib/pesanan";
 import type { DetailPesanan } from "@/lib/pesanan-data";
 
-export function RingkasanPesanan({ p }: { p: DetailPesanan }) {
+export function RingkasanPesanan({ p, alamatAsal }: { p: DetailPesanan; alamatAsal?: string | null }) {
   const subtotal = p.items.reduce((s, i) => s + i.subtotal, 0);
   return (
     <div className="card p-5">
@@ -31,6 +31,9 @@ export function RingkasanPesanan({ p }: { p: DetailPesanan }) {
         {p.layanan_pengiriman ? ` (${p.layanan_pengiriman})` : ""}
         {p.alamat_pengiriman ? `. Alamat: ${p.alamat_pengiriman}, ${p.kode_pos}` : ""}
       </p>
+      {p.metode_pengiriman === "pengantaran" && alamatAsal && (
+        <p className="hint mt-1">Dikirim dari kantor Jati Kembang: {alamatAsal}</p>
+      )}
     </div>
   );
 }
