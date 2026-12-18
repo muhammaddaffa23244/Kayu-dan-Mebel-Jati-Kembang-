@@ -1,0 +1,8 @@
+# File lokal yang tidak boleh ikut diunggah saat `vercel deploy`.
+# Kunci untuk situs live diatur di Vercel → Settings → Environment Variables.
+.env
+.env.*
+*.local.md
+uploads/
+cadangan/
+.claude/

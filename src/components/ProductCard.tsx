@@ -3,6 +3,7 @@ import { gambarUrl, type Produk } from "@/lib/data";
 import { formatRupiah } from "@/lib/format";
 import { Icon, ikonKategori } from "@/components/ui/Icon";
 import { Stars } from "@/components/ui/Ui";
+import { LihatCepat } from "@/components/LihatCepat";
 
 /**
  * Image SEO (Gambar 2.6): nama file deskriptif, atribut alt, ukuran
@@ -47,8 +48,18 @@ export function ProductImage({
   );
 }
 
-export function ProductCard({ produk, headingLevel = "h3" }: { produk: Produk; headingLevel?: "h2" | "h3" }) {
+export function ProductCard({
+  produk,
+  headingLevel = "h3",
+  lihatCepat = false,
+}: {
+  produk: Produk;
+  headingLevel?: "h2" | "h3";
+  /** Klik kartu membuka pop-up spesifikasi (dipakai di beranda); halaman produk tetap tertaut. */
+  lihatCepat?: boolean;
+}) {
   const Heading = headingLevel;
+  const kelasTautan = "after:absolute after:inset-0 hover:text-kayu-700";
   return (
     <article className="card angkat group flex w-full flex-col p-1.5 hover:border-kayu-200 sm:p-2">
       <div className="relative isolate overflow-hidden rounded-xl">
@@ -57,7 +68,7 @@ export function ProductCard({ produk, headingLevel = "h3" }: { produk: Produk; h
           aria-hidden
           className="pointer-events-none absolute bottom-2.5 right-2.5 flex translate-y-2 items-center gap-1 rounded-full bg-kayu-950/85 px-3 py-1.5 text-xs font-semibold text-white opacity-0 ring-1 ring-white/10 transition-[translate,opacity] duration-200 ease-out group-hover:translate-y-0 group-hover:opacity-100"
         >
-          Lihat detail <Icon name="panah" className="h-3.5 w-3.5" />
+          {lihatCepat ? "Lihat spesifikasi" : "Lihat detail"} <Icon name="panah" className="h-3.5 w-3.5" />
         </span>
         <Link
           href={`/kategori/${produk.slug_kategori}`}
@@ -68,9 +79,31 @@ export function ProductCard({ produk, headingLevel = "h3" }: { produk: Produk; h
       </div>
       <div className="flex flex-1 flex-col px-1.5 pb-2 pt-3 sm:px-2.5 sm:pb-2.5 sm:pt-3.5">
         <Heading className="font-display text-xl leading-[1.15] text-kayu-950 sm:text-2xl">
-          <Link href={`/produk/${produk.slug}`} className="after:absolute after:inset-0 hover:text-kayu-700">
-            {produk.nama_produk}
-          </Link>
+          {lihatCepat ? (
+            <LihatCepat
+              className={kelasTautan}
+              produk={{
+                id_produk: produk.id_produk,
+                nama_produk: produk.nama_produk,
+                slug: produk.slug,
+                harga: Number(produk.harga),
+                ukuran: produk.ukuran,
+                spesifikasi: produk.spesifikasi,
+                deskripsi: produk.deskripsi,
+                gambar: gambarUrl(produk.gambar),
+                alt: produk.alt_gambar || produk.nama_produk,
+                nama_kategori: produk.nama_kategori,
+                rating_rata: produk.rating_rata === null ? null : Number(produk.rating_rata),
+                jumlah_ulasan: Number(produk.jumlah_ulasan),
+              }}
+            >
+              {produk.nama_produk}
+            </LihatCepat>
+          ) : (
+            <Link href={`/produk/${produk.slug}`} className={kelasTautan}>
+              {produk.nama_produk}
+            </Link>
+          )}
         </Heading>
         <p className="mt-1 text-xs text-stone-500">Ukuran {produk.ukuran}</p>
         {produk.jumlah_ulasan > 0 && produk.rating_rata !== null && (

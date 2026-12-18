@@ -892,3 +892,40 @@ html::-webkit-scrollbar-track {
     animation-delay: calc(var(--i, 0) * 22ms);
   }
 }
+
+/* Pop-up spesifikasi produk di beranda: jendela dialog bawaan browser (Esc, fokus, latar gelap). */
+.dialog-produk {
+  margin: auto;
+  width: min(56rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  border: 0;
+  border-radius: 1.25rem;
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+  color: inherit;
+  box-shadow: 0 30px 70px -20px rgb(43 29 18 / 0.55);
+}
+.dialog-produk[open] {
+  animation: dialog-masuk 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dialog-produk::backdrop {
+  background: rgb(28 18 10 / 0.55);
+}
+.dialog-produk[open]::backdrop {
+  animation: notif-pudar 0.25s ease;
+}
+@media (max-width: 767px) {
+  .dialog-produk > div > div:last-child {
+    max-height: none;
+  }
+  .dialog-produk {
+    overflow-y: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog-produk[open],
+  .dialog-produk[open]::backdrop {
+    animation: none;
+  }
+}
