@@ -23,9 +23,9 @@ export type DataLihatCepat = {
 };
 
 /**
- * Judul kartu produk di beranda: klik biasa membuka pop-up spesifikasi (tanpa pindah halaman),
+ * Judul kartu produk (beranda, katalog, kategori, produk serupa): klik biasa membuka pop-up spesifikasi (tanpa pindah halaman),
  * sedangkan Ctrl/⌘-klik, klik tengah, dan mesin pencari tetap memakai tautan /produk/slug.
- * Isi pop-up baru dibuat saat dibuka, jadi beranda tidak bertambah berat.
+ * Isi pop-up baru dibuat saat dibuka, jadi halaman tidak bertambah berat.
  */
 export function LihatCepat({ produk, className, children }: { produk: DataLihatCepat; className?: string; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);

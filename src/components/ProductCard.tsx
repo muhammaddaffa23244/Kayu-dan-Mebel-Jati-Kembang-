@@ -51,11 +51,11 @@ export function ProductImage({
 export function ProductCard({
   produk,
   headingLevel = "h3",
-  lihatCepat = false,
+  lihatCepat = true,
 }: {
   produk: Produk;
   headingLevel?: "h2" | "h3";
-  /** Klik kartu membuka pop-up spesifikasi (dipakai di beranda); halaman produk tetap tertaut. */
+  /** Klik kartu membuka pop-up detail produk; halaman produk tetap tertaut untuk mesin pencari dan Ctrl+klik. */
   lihatCepat?: boolean;
 }) {
   const Heading = headingLevel;

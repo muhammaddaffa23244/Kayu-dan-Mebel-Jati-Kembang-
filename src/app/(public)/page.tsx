@@ -230,7 +230,7 @@ export default async function BerandaPage() {
             <div className="tampil-grid mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
               {produk.map((p) => (
                 <div key={p.id_produk} className="tampil flex">
-                  <ProductCard produk={p} lihatCepat />
+                  <ProductCard produk={p} />
                 </div>
               ))}
             </div>

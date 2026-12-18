@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Icon } from "@/components/ui/Icon";
 import { formatRupiah } from "@/lib/format";
@@ -26,6 +26,7 @@ function Tombol() {
 /** Formulir beli di halaman produk: jumlah (−/+), subtotal, tambah ke keranjang atau beli langsung. */
 export function FormBeli({ action, idProduk, harga }: { action: (fd: FormData) => Promise<void>; idProduk: number; harga: number }) {
   const [jumlah, setJumlah] = useState(1);
+  const idJumlah = useId();
   const atur = (n: number) => setJumlah(Math.min(MAX, Math.max(1, Number.isFinite(n) ? Math.floor(n) : 1)));
 
   return (
@@ -33,13 +34,13 @@ export function FormBeli({ action, idProduk, harga }: { action: (fd: FormData) =
       <input type="hidden" name="id_produk" value={idProduk} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <label htmlFor="jumlah" className="label">Jumlah</label>
+          <label htmlFor={idJumlah} className="label">Jumlah</label>
           <div className="flex items-center rounded-lg border border-kayu-200 bg-white">
             <button type="button" onClick={() => atur(jumlah - 1)} disabled={jumlah <= 1} aria-label="Kurangi jumlah" className="h-11 w-11 text-lg text-kayu-800 hover:bg-kayu-50 disabled:text-stone-300">
               −
             </button>
             <input
-              id="jumlah"
+              id={idJumlah}
               name="jumlah"
               type="number"
               inputMode="numeric"
