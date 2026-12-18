@@ -53,6 +53,11 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
      ORDER BY (pb.status_pembayaran = 'menunggu_verifikasi') DESC, (p.status_pesanan IN ('dibayar','disiapkan')) DESC, p.id_pesanan LIMIT 8`,
   );
 
+  const danaBermasalah = await query<{ id_pesanan: number; kode_pesanan: string; jumlah: number }>(
+    `SELECT pm.id_pesanan, p.kode_pesanan, pm.jumlah FROM pembayaran_bermasalah pm
+     JOIN pesanan p ON p.id_pesanan = pm.id_pesanan WHERE pm.ditangani_pada IS NULL ORDER BY pm.id`,
+  );
+
   const aktivitas = await aktivitasTerbaru(10);
 
   const terbaru = await query<{
@@ -82,6 +87,18 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
     <div className="space-y-8">
       {akses === "owner" && (
         <Notice tone="peringatan">Menu tersebut khusus superadmin (owner). Akun admin hanya dapat membuka menu operasional di panel ini.</Notice>
+      )}
+      {danaBermasalah.length > 0 && (
+        <Notice tone="bahaya">
+          <strong>Ada {danaBermasalah.length} pembayaran yang perlu dikembalikan ke pelanggan</strong> (dibayar dua kali atau setelah
+          pesanan dibatalkan):{" "}
+          {danaBermasalah.map((d, i) => (
+            <span key={`${d.id_pesanan}-${i}`}>
+              {i > 0 && ", "}
+              <Link href={`/admin/pesanan/${d.id_pesanan}`} className="font-semibold underline">{d.kode_pesanan}</Link> ({formatRupiah(d.jumlah)})
+            </span>
+          ))}
+        </Notice>
       )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>

@@ -161,6 +161,20 @@ export async function verifikasiPembayaran(fd: FormData) {
   return selesai(back, "Bukti transfer ditolak", { nada: "bahaya", ikon: "batal", pesan: "Pelanggan melihat pembayaran gagal dan diminta mengulang pembayaran." });
 }
 
+/** Admin menandai uang yang masuk dua kali / setelah pesanan dibatalkan sudah dikembalikan ke pelanggan. */
+export async function tandaiDanaDikembalikan(fd: FormData) {
+  await requireStaff();
+  const id = int(fd, "id");
+  const idPesanan = int(fd, "id_pesanan");
+  const back = `/admin/pesanan/${idPesanan}`;
+  const res = await execute(
+    "UPDATE pembayaran_bermasalah SET ditangani_pada = NOW() WHERE id = ? AND id_pesanan = ? AND ditangani_pada IS NULL",
+    [id, idPesanan],
+  );
+  if (res.affectedRows !== 1) return gagal(back, "Catatan ini sudah ditandai selesai sebelumnya.");
+  return selesai(back, "Pengembalian dana ditandai selesai", { pesan: "Pelanggan melihat bahwa dananya sudah dikembalikan." });
+}
+
 export async function ubahStatusPesanan(fd: FormData) {
   await requireStaff();
   const id = int(fd, "id_pesanan");

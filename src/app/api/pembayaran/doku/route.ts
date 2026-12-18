@@ -1,5 +1,5 @@
 import { queryOne } from "@/lib/db";
-import { terapkanHasilPembayaran, verifyDokuNotification } from "@/lib/payment";
+import { getDokuStatus, terapkanHasilPembayaran, verifyDokuNotification } from "@/lib/payment";
 
 /*
  * HTTP Notification dari DOKU Checkout.
@@ -46,10 +46,17 @@ export async function POST(req: Request) {
   if (!pembayaran) return Response.json({ ok: true, message: "transaksi tidak dikenal" });
 
   if (hasil.status !== "menunggu") {
-    if (hasil.status === "lunas" && Math.round(hasil.grossAmount ?? 0) !== Math.round(pembayaran.jumlah_pembayaran)) {
+    let nominal = hasil.grossAmount;
+    if (hasil.status === "lunas" && nominal === null) {
+      // Notifikasi tanpa nominal: tanyakan langsung ke DOKU, jangan ditolak (DOKU akan terus mengulang).
+      const cek = await getDokuStatus(hasil.invoice);
+      if (!cek || cek.status !== "lunas") return Response.json({ ok: true, message: "menunggu konfirmasi status" });
+      nominal = cek.grossAmount;
+    }
+    if (hasil.status === "lunas" && Math.round(nominal ?? 0) !== Math.round(pembayaran.jumlah_pembayaran)) {
       return Response.json({ ok: false, message: "nominal tidak sesuai" }, { status: 400 });
     }
-    await terapkanHasilPembayaran(pembayaran.id_pesanan, hasil.status, hasil.invoice);
+    await terapkanHasilPembayaran(pembayaran.id_pesanan, hasil.status, hasil.invoice, nominal);
   }
   return Response.json({ ok: true });
 }

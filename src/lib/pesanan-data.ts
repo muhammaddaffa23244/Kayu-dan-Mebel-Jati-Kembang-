@@ -60,6 +60,24 @@ const SELECT = `
   JOIN pembayaran pb ON pb.id_pesanan = p.id_pesanan
   JOIN pengiriman pg ON pg.id_pesanan = p.id_pesanan`;
 
+export type PembayaranBermasalah = {
+  id: number;
+  referensi_trx: string;
+  jumlah: number;
+  alasan: "ganda" | "pesanan_dibatalkan";
+  diterima_pada: Date;
+  ditangani_pada: Date | null;
+};
+
+/** Uang yang masuk lewat payment gateway tetapi tidak dipakai (dibayar dua kali / pesanan dibatalkan). */
+export function getPembayaranBermasalah(idPesanan: number): Promise<PembayaranBermasalah[]> {
+  return query<PembayaranBermasalah>(
+    `SELECT id, referensi_trx, jumlah, alasan, diterima_pada, ditangani_pada
+     FROM pembayaran_bermasalah WHERE id_pesanan = ? ORDER BY id`,
+    [idPesanan],
+  );
+}
+
 async function withItems(row: Omit<DetailPesanan, "items"> | null): Promise<DetailPesanan | null> {
   if (!row) return null;
   const items = await query<DetailPesanan["items"][number]>(

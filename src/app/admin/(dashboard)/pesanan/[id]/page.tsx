@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ubahStatusPesanan, verifikasiPembayaran } from "@/actions/admin";
+import { tandaiDanaDikembalikan, ubahStatusPesanan, verifikasiPembayaran } from "@/actions/admin";
 import { ProductImage } from "@/components/ProductCard";
 import { TahapanPesanan } from "@/components/TahapanPesanan";
 import { ConfirmButton, PendingButton } from "@/components/ui/ConfirmButton";
@@ -19,7 +19,7 @@ import {
   LABEL_STATUS_PENGIRIMAN,
   LABEL_STATUS_PESANAN,
 } from "@/lib/pesanan";
-import { getPesananById, getUlasanPesanan } from "@/lib/pesanan-data";
+import { getPembayaranBermasalah, getPesananById, getUlasanPesanan } from "@/lib/pesanan-data";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ pesan?: string; galat?: string }> };
 
@@ -31,13 +31,14 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
   if (!p) notFound();
   const subtotal = p.items.reduce((s, i) => s + i.subtotal, 0);
   const hariIni = toDateInput(new Date());
-  const [ulasan, riwayatPelanggan, perusahaan] = await Promise.all([
+  const [ulasan, riwayatPelanggan, perusahaan, danaBermasalah] = await Promise.all([
     getUlasanPesanan(p.id_pesanan),
     queryOne<{ total: number; selesai: number }>(
       `SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE status_pesanan = 'selesai') AS selesai FROM pesanan WHERE id_user = ?`,
       [p.id_user],
     ),
     getPerusahaan(),
+    getPembayaranBermasalah(p.id_pesanan),
   ]);
   const langkah = langkahBerikutnya(p);
   const antar = p.metode_pengiriman === "pengantaran";
@@ -66,6 +67,28 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
         <h1 className="h-page mt-1">Detail pesanan &amp; pemenuhan</h1>
       </div>
       <FlashMessage pesan={sp.pesan} galat={sp.galat} />
+
+      {danaBermasalah.map((d) => (
+        <section key={d.id} className={`card-pad border-l-4 ${d.ditangani_pada ? "border-l-stone-300" : "border-l-red-500"}`}>
+          <h2 className="h-section">{d.ditangani_pada ? "Dana sudah dikembalikan" : "Dana perlu dikembalikan ke pelanggan"}</h2>
+          <p className="mt-1 text-sm text-stone-700">
+            Payment gateway menerima <strong>{formatRupiah(d.jumlah)}</strong> lewat tagihan <code>{d.referensi_trx}</code> pada{" "}
+            {formatTanggal(d.diterima_pada, true)}, padahal {d.alasan === "ganda" ? "pesanan sudah lunas lewat tagihan lain (dibayar dua kali)" : "pesanan sudah dibatalkan"}.
+            {d.ditangani_pada
+              ? ` Ditandai selesai pada ${formatTanggal(d.ditangani_pada, true)}.`
+              : " Kembalikan dana lewat menu refund di dashboard DOKU (atau transfer ke pelanggan), lalu tandai selesai."}
+          </p>
+          {!d.ditangani_pada && (
+            <form action={tandaiDanaDikembalikan} className="mt-3">
+              <input type="hidden" name="id" value={d.id} />
+              <input type="hidden" name="id_pesanan" value={p.id_pesanan} />
+              <ConfirmButton className="btn-outline btn-sm" nada="sukses" labelYa="Ya, sudah dikembalikan" message={`Dana ${formatRupiah(d.jumlah)} sudah dikembalikan ke pelanggan?`}>
+                Tandai dana sudah dikembalikan
+              </ConfirmButton>
+            </form>
+          )}
+        </section>
+      ))}
 
       <section
         aria-labelledby="judul-langkah"

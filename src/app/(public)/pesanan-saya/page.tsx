@@ -21,7 +21,7 @@ import {
   type MetodePengiriman,
   type StatusPesanan,
 } from "@/lib/pesanan";
-import { getPesananPelanggan } from "@/lib/pesanan-data";
+import { getPembayaranBermasalah, getPesananPelanggan } from "@/lib/pesanan-data";
 import { RatingInput } from "./RatingInput";
 
 export const metadata: Metadata = { title: "Pesanan saya & ulasan", robots: { index: false } };
@@ -74,6 +74,7 @@ export default async function PesananSayaPage({ searchParams }: Props) {
     : [];
   const ulasanPer = new Map(ulasanDetail.map((u) => [u.id_produk, u]));
   const kantor = detail ? await getPerusahaan() : null;
+  const danaBermasalah = detail ? await getPembayaranBermasalah(detail.id_pesanan) : [];
   const perusahaan = detail?.status_pesanan === "siap_diambil" ? kantor : null;
   const sisaUlasan = detail ? detail.items.filter((i) => !ulasanPer.has(i.id_produk)).length : 0;
 
@@ -178,6 +179,18 @@ export default async function PesananSayaPage({ searchParams }: Props) {
             Dipesan {formatTanggal(detail.tanggal_pesanan)} • Status pembayaran: {LABEL_STATUS_PEMBAYARAN[detail.status_pembayaran]}
             {detail.metode_pembayaran ? ` (${LABEL_METODE_PEMBAYARAN[detail.metode_pembayaran]})` : ""}
           </p>
+
+          {danaBermasalah.map((d) => (
+            <div key={d.id} className="mt-4">
+              <Notice tone={d.ditangani_pada ? "info" : "peringatan"}>
+                Kami menerima pembayaran {formatRupiah(d.jumlah)} pada {formatTanggal(d.diterima_pada, true)}
+                {d.alasan === "ganda" ? ", padahal pesanan ini sudah lunas (dibayar dua kali)." : " setelah pesanan ini dibatalkan."}{" "}
+                {d.ditangani_pada
+                  ? `Dana tersebut sudah dikembalikan pada ${formatTanggal(d.ditangani_pada, true)}.`
+                  : "Dana tersebut akan dikembalikan oleh admin. Hubungi kami bila ada pertanyaan."}
+              </Notice>
+            </div>
+          ))}
 
           {sp.diterima === "1" && (
             <div className="mt-4"><Notice tone="sukses">Terima kasih, pesanan sudah dikonfirmasi diterima dan berstatus selesai.</Notice></div>

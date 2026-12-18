@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { execute, isDuplicateError, query, queryOne, transaction } from "@/lib/db";
 import { getPengaturan } from "@/lib/data";
-import { type FormState, int, isEmail, isKodePos, isPhone, str } from "@/lib/form";
+import { type FormState, int, isKodePos, isPhone, str } from "@/lib/form";
 import { kirimNotif } from "@/lib/notif-server";
 import { kodePesanan, LABEL_METODE_PEMBAYARAN, type MetodePembayaran } from "@/lib/pesanan";
 import {

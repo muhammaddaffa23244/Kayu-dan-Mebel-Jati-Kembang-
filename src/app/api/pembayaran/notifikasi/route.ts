@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     if (hasil.status === "lunas" && Math.round(hasil.grossAmount ?? 0) !== Math.round(pembayaran.jumlah_pembayaran)) {
       return Response.json({ ok: false, message: "nominal tidak sesuai" }, { status: 400 });
     }
-    await terapkanHasilPembayaran(pembayaran.id_pesanan, hasil.status);
+    await terapkanHasilPembayaran(pembayaran.id_pesanan, hasil.status, body.order_id, hasil.grossAmount);
   }
   return Response.json({ ok: true });
 }

@@ -18,11 +18,22 @@ import { siteUrl } from "./seo";
 export type PaymentMode = "simulasi" | "midtrans" | "doku";
 
 export function paymentMode(): PaymentMode {
+  // Gateway yang dipilih tetap dipakai walau kuncinya hilang: pembuatan tagihan lalu gagal dengan
+  // pesan jelas. Jatuh diam-diam ke "simulasi" berbahaya karena pembeli bisa menandai lunas sendiri.
   const m = process.env.PAYMENT_MODE;
-  if (m === "doku" && process.env.DOKU_CLIENT_ID && process.env.DOKU_SECRET_KEY) return "doku";
-  if (m === "midtrans" && process.env.MIDTRANS_SERVER_KEY) return "midtrans";
+  if (m === "doku" || m === "midtrans") return m;
   return "simulasi";
 }
+
+/** Kunci payment gateway yang dipilih sudah lengkap di environment. */
+export function kunciGatewayLengkap(): boolean {
+  const m = paymentMode();
+  if (m === "doku") return Boolean(process.env.DOKU_CLIENT_ID && process.env.DOKU_SECRET_KEY);
+  if (m === "midtrans") return Boolean(process.env.MIDTRANS_SERVER_KEY);
+  return true;
+}
+
+const GATEWAY_BELUM_SIAP = "Pembayaran online sedang tidak tersedia. Silakan coba lagi nanti atau hubungi kami.";
 
 /** Lama tagihan QRIS/VA/E-Wallet boleh dibayar sejak dibuat: 1 hari. */
 export const BATAS_BAYAR_MENIT = 24 * 60;
@@ -88,6 +99,7 @@ export function getGatewayStatus(orderId: string): Promise<GatewayStatus | null>
 }
 
 export async function createMidtransTransaction(input: InputTransaksi): Promise<HasilTransaksi> {
+  if (!process.env.MIDTRANS_SERVER_KEY) return { error: GATEWAY_BELUM_SIAP };
   try {
     const res = await fetch(snapUrl(), {
       method: "POST",
@@ -122,6 +134,7 @@ function mapStatus(transactionStatus?: string, fraudStatus?: string): GatewaySta
 }
 
 export async function getMidtransStatus(orderId: string): Promise<GatewayStatus | null> {
+  if (!process.env.MIDTRANS_SERVER_KEY) return null;
   try {
     const res = await fetch(`${apiBase()}/${encodeURIComponent(orderId)}/status`, {
       headers: { Accept: "application/json", Authorization: authHeader() },
@@ -207,6 +220,7 @@ function statusDoku(status?: string): GatewayStatus["status"] {
 }
 
 export async function createDokuPayment(input: InputTransaksi): Promise<HasilTransaksi> {
+  if (!process.env.DOKU_CLIENT_ID || !process.env.DOKU_SECRET_KEY) return { error: GATEWAY_BELUM_SIAP };
   const amount = Math.round(input.grossAmount);
   const lineItems = input.items.map((i) => ({
     id: i.id.slice(0, 50),
@@ -264,6 +278,7 @@ export async function createDokuPayment(input: InputTransaksi): Promise<HasilTra
 }
 
 export async function getDokuStatus(invoice: string): Promise<GatewayStatus | null> {
+  if (!process.env.DOKU_CLIENT_ID || !process.env.DOKU_SECRET_KEY) return null;
   const target = `/orders/v1/status/${encodeURIComponent(invoice)}`;
   try {
     const res = await fetch(dokuBase() + target, { headers: headerDoku(target), cache: "no-store" });
@@ -310,33 +325,79 @@ export function verifyDokuNotification(
 }
 
 /**
- * Menerapkan hasil pembayaran ke basis data (idempoten).
- * Lunas → pembayaran.status = lunas, pesanan.status = dibayar.
- * Gagal → pembayaran.status = gagal (pelanggan dapat memilih metode lain).
+ * Menerapkan hasil pembayaran ke basis data (idempoten, aman untuk notifikasi yang datang bersamaan).
+ * Lunas → pembayaran.status = lunas, pesanan.status = dibayar. Status lunas tidak pernah ditimpa.
+ * Gagal → pembayaran.status = gagal (pelanggan dapat memilih metode lain), hanya untuk tagihan yang
+ * sedang berlaku dan belum lunas.
+ * Uang yang masuk tetapi tidak dapat dipakai (pesanan sudah lunas lewat tagihan lain, atau pesanan
+ * sudah dibatalkan) dicatat di pembayaran_bermasalah agar Admin dapat mengembalikan dananya.
  */
 export async function terapkanHasilPembayaran(
   idPesanan: number,
   hasil: "lunas" | "gagal",
   referensi?: string,
+  jumlah?: number | null,
 ): Promise<void> {
-  const row = await queryOne<{ status_pembayaran: string; status_pesanan: string }>(
-    `SELECT pb.status_pembayaran, p.status_pesanan FROM pembayaran pb JOIN pesanan p ON p.id_pesanan = pb.id_pesanan
-     WHERE pb.id_pesanan = ?`,
+  const row = await queryOne<{
+    status_pembayaran: string;
+    status_pesanan: string;
+    referensi_trx: string | null;
+    jumlah_pembayaran: number;
+  }>(
+    `SELECT pb.status_pembayaran, p.status_pesanan, pb.referensi_trx, pb.jumlah_pembayaran
+     FROM pembayaran pb JOIN pesanan p ON p.id_pesanan = pb.id_pesanan WHERE pb.id_pesanan = ?`,
     [idPesanan],
   );
-  if (!row || row.status_pembayaran === "lunas" || row.status_pesanan === "dibatalkan") return;
+  if (!row) return;
+  const ref = referensi ?? row.referensi_trx;
+  const nominal = jumlah ?? row.jumlah_pembayaran;
 
-  if (hasil === "lunas") {
+  if (hasil === "gagal") {
+    if (row.status_pesanan === "dibatalkan") return;
+    // Tagihan lama yang kedaluwarsa tidak boleh menggagalkan tagihan baru yang masih berlaku.
     await execute(
-      `UPDATE pembayaran SET status_pembayaran = 'lunas', tanggal_bayar = NOW(),
-       referensi_trx = COALESCE(?, referensi_trx) WHERE id_pesanan = ?`,
-      [referensi ?? null, idPesanan],
+      `UPDATE pembayaran SET status_pembayaran = 'gagal'
+       WHERE id_pesanan = ? AND status_pembayaran <> 'lunas'${referensi ? " AND referensi_trx = ?" : ""}`,
+      referensi ? [idPesanan, referensi] : [idPesanan],
     );
-    await execute(
-      "UPDATE pesanan SET status_pesanan = 'dibayar' WHERE id_pesanan = ? AND status_pesanan = 'menunggu_pembayaran'",
-      [idPesanan],
-    );
-  } else {
-    await execute("UPDATE pembayaran SET status_pembayaran = 'gagal' WHERE id_pesanan = ?", [idPesanan]);
+    return;
   }
+
+  if (row.status_pesanan === "dibatalkan") {
+    await catatPembayaranBermasalah(idPesanan, ref, nominal, "pesanan_dibatalkan");
+    return;
+  }
+  const res = await execute(
+    `UPDATE pembayaran SET status_pembayaran = 'lunas', tanggal_bayar = NOW(),
+     referensi_trx = COALESCE(?, referensi_trx) WHERE id_pesanan = ? AND status_pembayaran <> 'lunas'`,
+    [referensi ?? null, idPesanan],
+  );
+  if (res.affectedRows === 0) {
+    // Sudah lunas. Notifikasi ulang untuk tagihan yang sama diabaikan; tagihan lain berarti dibayar dua kali.
+    const kini = await queryOne<{ referensi_trx: string | null }>("SELECT referensi_trx FROM pembayaran WHERE id_pesanan = ?", [
+      idPesanan,
+    ]);
+    if (ref && kini?.referensi_trx && ref !== kini.referensi_trx) {
+      await catatPembayaranBermasalah(idPesanan, ref, nominal, "ganda");
+    }
+    return;
+  }
+  await execute(
+    "UPDATE pesanan SET status_pesanan = 'dibayar' WHERE id_pesanan = ? AND status_pesanan = 'menunggu_pembayaran'",
+    [idPesanan],
+  );
+}
+
+async function catatPembayaranBermasalah(
+  idPesanan: number,
+  referensi: string | null,
+  jumlah: number,
+  alasan: "ganda" | "pesanan_dibatalkan",
+): Promise<void> {
+  if (!referensi) return;
+  await execute(
+    `INSERT INTO pembayaran_bermasalah (id_pesanan, referensi_trx, jumlah, alasan) VALUES (?, ?, ?, ?)
+     ON CONFLICT (referensi_trx) DO NOTHING`,
+    [idPesanan, referensi, Math.round(jumlah), alasan],
+  );
 }
