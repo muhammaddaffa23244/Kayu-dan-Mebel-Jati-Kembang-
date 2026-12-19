@@ -7,7 +7,7 @@ import { cookies } from "next/headers";
 import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Notice } from "@/components/ui/Ui";
-import { getSession, getStaff } from "@/lib/auth";
+import { getSession } from "@/lib/auth";
 import { safeNext } from "@/lib/form";
 import { googleAktif } from "@/lib/google";
 
@@ -20,7 +20,6 @@ export default async function MasukPage({ searchParams }: Props) {
   const sp = await searchParams;
   const next = safeNext(sp.next, "/");
   if (await getSession("user")) redirect(next);
-  const staff = await getStaff();
   const alasan = next.startsWith("/produk/")
     ? "Silakan masuk terlebih dahulu untuk menambahkan produk ke keranjang."
     : next === "/checkout" || next === "/keranjang"
@@ -63,14 +62,6 @@ export default async function MasukPage({ searchParams }: Props) {
         <Link href={`/daftar${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`} className="link">Daftar →</Link>
       </p>
 
-      {staff && (
-        <div className="mt-8 rounded-lg border border-kayu-100 bg-kayu-50 p-4 text-sm text-stone-600">
-          <p>
-            Anda sedang masuk sebagai {staff.role === "superadmin" ? "owner" : "karyawan"} ({staff.nama}).{" "}
-            <Link href={staff.role === "superadmin" ? "/superadmin" : "/admin"} className="link">Buka panel →</Link>
-          </p>
-        </div>
-      )}
     </AuthShell>
   );
 }

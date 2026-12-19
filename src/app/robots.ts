@@ -13,6 +13,7 @@ export default function robots(): MetadataRoute.Robots {
       disallow: [
         "/admin",
         "/superadmin",
+        "/staf",
         "/api",
         "/keranjang",
         "/checkout",

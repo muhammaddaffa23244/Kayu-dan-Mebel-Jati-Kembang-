@@ -306,3 +306,13 @@ ALTER TABLE catatan_seo         ENABLE ROW LEVEL SECURITY;
 ALTER TABLE berkas              ENABLE ROW LEVEL SECURITY;
 ALTER TABLE balasan_pertanyaan  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE pembayaran_bermasalah ENABLE ROW LEVEL SECURITY;
+
+-- Pembatas percobaan login: mencatat login yang gagal per peran + email agar password
+-- tidak bisa ditebak berulang-ulang (brute force). Baris lama dibersihkan otomatis oleh aplikasi.
+CREATE TABLE IF NOT EXISTS percobaan_login (
+  id_percobaan BIGSERIAL PRIMARY KEY,
+  kunci        VARCHAR(200) NOT NULL,
+  waktu        TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_percobaan_login_kunci ON percobaan_login (kunci, waktu);
+ALTER TABLE percobaan_login ENABLE ROW LEVEL SECURITY;

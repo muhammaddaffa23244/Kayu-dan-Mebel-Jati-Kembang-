@@ -54,14 +54,67 @@ export async function register(_prev: FormState, fd: FormData): Promise<FormStat
   redirect(`/masuk?terdaftar=1${next ? `&next=${encodeURIComponent(next)}` : ""}`);
 }
 
+/** Batas login gagal: 5 kali per peran + email dalam 15 menit, lalu dikunci sampai jendela 15 menit lewat. */
+const MAKS_GAGAL = 5;
+const JENDELA_MENIT = 15;
+const PESAN_TERKUNCI = `Terlalu banyak percobaan masuk yang gagal. Demi keamanan akun, coba lagi dalam ${JENDELA_MENIT} menit.`;
+
+/**
+ * Cadangan di memori server bila tabel percobaan_login belum dibuat di database.
+ * Tetap melindungi (per instance server), dan login tidak pernah gagal hanya karena tabel ini.
+ */
+const gagalMemori = new Map<string, number[]>();
+const jendelaMs = JENDELA_MENIT * 60_000;
+
+function catatanMemori(kunci: string): number[] {
+  const batas = Date.now() - jendelaMs;
+  const daftar = (gagalMemori.get(kunci) ?? []).filter((t) => t > batas);
+  gagalMemori.set(kunci, daftar);
+  return daftar;
+}
+
+async function jumlahGagal(kunci: string): Promise<number> {
+  try {
+    const r = await queryOne<{ n: number }>(
+      `SELECT COUNT(*) AS n FROM percobaan_login WHERE kunci = ? AND waktu > now() - interval '${JENDELA_MENIT} minutes'`,
+      [kunci],
+    );
+    return Number(r?.n ?? 0);
+  } catch {
+    return catatanMemori(kunci).length;
+  }
+}
+
+async function catatGagal(kunci: string) {
+  try {
+    await execute(`INSERT INTO percobaan_login (kunci) VALUES (?)`, [kunci]);
+    // Bersihkan catatan lama agar tabel tetap kecil.
+    await execute(`DELETE FROM percobaan_login WHERE waktu < now() - interval '1 day'`);
+  } catch {
+    catatanMemori(kunci).push(Date.now());
+    if (gagalMemori.size > 5000) gagalMemori.clear();
+  }
+}
+
+async function hapusGagal(kunci: string) {
+  gagalMemori.delete(kunci);
+  try {
+    await execute(`DELETE FROM percobaan_login WHERE kunci = ?`, [kunci]);
+  } catch {
+    // tabel belum ada: cukup catatan memori yang dihapus
+  }
+}
+
 async function loginAs(
   role: "user" | "admin" | "superadmin",
   fd: FormData,
-): Promise<{ ok: true; nama: string } | { error: string; field?: string }> {
-  const email = str(fd, "email").toLowerCase();
+): Promise<{ ok: true; nama: string } | { error: string; field?: string; terkunci?: boolean }> {
+  const email = str(fd, "email").toLowerCase().slice(0, 150);
   const password = str(fd, "password");
   if (!email) return { error: "Email wajib diisi.", field: "email" };
   if (!password) return { error: "Password wajib diisi.", field: "password" };
+  const kunci = `${role}:${email}`;
+  if ((await jumlahGagal(kunci)) >= MAKS_GAGAL) return { error: PESAN_TERKUNCI, field: "password", terkunci: true };
   const table = role === "user" ? `"user"` : role;
   const idCol = role === "user" ? "id_user" : role === "admin" ? "id_admin" : "id_superadmin";
   const akun = await queryOne<{ id: number; password: string; nama: string }>(
@@ -73,8 +126,10 @@ async function loginAs(
     return { error: "Akun ini dibuat dengan Google dan belum memiliki password. Gunakan tombol \"Masuk dengan Google\" di atas." };
   }
   if (!akun || !(await verifyPassword(password, akun.password))) {
+    await catatGagal(kunci);
     return { error: role === "user" ? "Email atau password salah. Periksa kembali data Anda." : "Email atau password salah / akses tidak sesuai peran.", field: "password" };
   }
+  await hapusGagal(kunci);
   await createSession(role, akun.id);
   return { ok: true, nama: akun.nama };
 }
@@ -82,7 +137,7 @@ async function loginAs(
 export async function login(_prev: FormState, fd: FormData): Promise<FormState> {
   // Halaman ini khusus aktor User (pelanggan). Admin dan Superadmin memakai Login staf (/staf/login).
   const res = await loginAs("user", fd);
-  if ("error" in res) return { ...res, judul: "Gagal masuk" };
+  if ("error" in res) return { error: res.error, field: res.field, judul: res.terkunci ? "Akun dikunci sementara" : "Gagal masuk" };
   (await cookies()).delete({ name: "jk_email_baru", path: "/masuk" });
   await kirimNotif({ nada: "sukses", judul: "Berhasil masuk", pesan: `Selamat datang kembali, ${res.nama.split(" ")[0]}! Selamat berbelanja.` });
   redirect(safeNext(str(fd, "next"), "/"));
@@ -105,6 +160,7 @@ export async function loginStaf(_prev: FormState, fd: FormData): Promise<FormSta
     await destroySession(lain); // satu peran staf aktif dalam satu browser
     redirect(peran === "superadmin" ? "/superadmin" : "/admin");
   }
+  if (hasil.terkunci) return { error: hasil.error, field: "password" };
   // Email & password benar tetapi untuk peran lain: jangan masuk, arahkan untuk memilih peran yang benar.
   const akunLain = await queryOne<{ password: string }>(`SELECT password FROM ${lain} WHERE email = ?`, [str(fd, "email").toLowerCase()]);
   if (akunLain && (await verifyPassword(str(fd, "password"), akunLain.password))) {
@@ -117,8 +173,8 @@ export async function loginStaf(_prev: FormState, fd: FormData): Promise<FormSta
   }
   return {
     error: peran === "superadmin"
-      ? "Email atau password owner salah. Periksa huruf besar/kecil, lalu coba lagi. Lupa password? Atur ulang lewat npm run db:akun-staf."
-      : "Email atau password karyawan salah. Periksa huruf besar/kecil, lalu coba lagi. Lupa password? Minta owner mengaturnya ulang.",
+      ? "Email atau password salah. Periksa huruf besar/kecil, lalu coba lagi."
+      : "Email atau password salah. Periksa huruf besar/kecil, lalu coba lagi. Lupa password? Minta owner mengaturnya ulang.",
     field: "password",
   };
 }

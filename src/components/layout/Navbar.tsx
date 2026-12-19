@@ -3,7 +3,7 @@ import Link from "next/link";
 import { logout } from "@/actions/auth";
 import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
-import { getSession, getStaff } from "@/lib/auth";
+import { getSession } from "@/lib/auth";
 import { getFotoUser, getJumlahKeranjang, getKategoriDenganJumlah, getPengaturan, getPesananPerluTindakan } from "@/lib/data";
 import { getJumlahBalasanBaru } from "@/lib/pesanan-khusus";
 import { fotoProfil } from "@/lib/profil";
@@ -14,10 +14,9 @@ import { SearchForm } from "./SearchForm";
 const tombolIkon = "flex h-10 w-10 items-center justify-center rounded-full text-kayu-100 transition duration-300 hover:bg-white/10 hover:text-white active:scale-95";
 
 export default async function Navbar() {
-  const [pengaturan, user, staff, kategoriPenuh] = await Promise.all([
+  const [pengaturan, user, kategoriPenuh] = await Promise.all([
     getPengaturan(),
     getSession("user"),
-    getStaff(),
     getKategoriDenganJumlah(),
   ]);
   const [jumlah, tindakan, fotoUser, balasanBaru] = user
@@ -84,15 +83,6 @@ export default async function Navbar() {
               </div>
             </div>
           </Disclosure>
-
-          {staff && (
-            <Link
-              href={staff.role === "superadmin" ? "/superadmin" : "/admin"}
-              className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-madu-300 hover:bg-white/10 xl:block"
-            >
-              Panel {staff.role === "superadmin" ? "owner" : "admin"}
-            </Link>
-          )}
 
           {user ? (
             <Disclosure

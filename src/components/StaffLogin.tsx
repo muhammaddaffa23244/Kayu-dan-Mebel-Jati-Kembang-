@@ -16,40 +16,20 @@ import type { FormState } from "@/lib/form";
  */
 export type PeranStaf = "admin" | "superadmin";
 
-type Menu = { ikon: IconName; teks: string; khusus?: boolean };
-
-const TEMA: Record<PeranStaf, { label: string; sebutan: string; ikon: IconName; ringkas: string; panel: string; menu: Menu[] }> = {
-  admin: {
-    label: "Admin",
-    sebutan: "Karyawan",
-    ikon: "paket",
-    ringkas: "Untuk karyawan yang mengurus operasional toko setiap hari.",
-    panel: "Panel admin",
-    menu: [
-      { ikon: "paket", teks: "Produk dan foto produk" },
-      { ikon: "tag", teks: "Kategori produk" },
-      { ikon: "struk", teks: "Pesanan dan pembayaran" },
-      { ikon: "toko", teks: "Profil perusahaan" },
-      { ikon: "cari", teks: "Konten SEO" },
-      { ikon: "chat", teks: "Pertanyaan pesanan" },
-    ],
-  },
-  superadmin: {
-    label: "Superadmin",
-    sebutan: "Owner",
-    ikon: "mahkota",
-    ringkas: "Untuk pemilik usaha: mengawasi seluruh website dan mengatur akun karyawan.",
-    panel: "Panel superadmin",
-    menu: [
-      { ikon: "grup", teks: "Kelola akun karyawan", khusus: true },
-      { ikon: "user", teks: "Data pelanggan", khusus: true },
-      { ikon: "grafik", teks: "Laporan penjualan", khusus: true },
-      { ikon: "cari", teks: "Monitoring SEO", khusus: true },
-      { ikon: "gerigi", teks: "Pengaturan website", khusus: true },
-      { ikon: "paket", teks: "Semua menu admin" },
-    ],
-  },
+const TEMA: Record<PeranStaf, { label: string; sebutan: string; ikon: IconName }> = {
+  admin: { label: "Admin", sebutan: "Karyawan", ikon: "paket" },
+  superadmin: { label: "Superadmin", sebutan: "Owner", ikon: "mahkota" },
 };
+
+/**
+ * Catatan keamanan di sisi kiri. Sengaja tidak menyebutkan menu atau isi panel:
+ * halaman login dapat dibuka siapa saja, jadi tidak boleh membocorkan apa yang ada di dalamnya.
+ */
+const CATATAN: { ikon: IconName; teks: string }[] = [
+  { ikon: "kunci", teks: "Gunakan akun yang diberikan Jati Kembang. Jangan bagikan password kepada siapa pun." },
+  { ikon: "jam", teks: "Sesi berakhir otomatis bila tidak dipakai, dan saat browser ditutup." },
+  { ikon: "perisai", teks: "Salah password berkali-kali membuat akun dikunci sementara." },
+];
 
 /** Peran yang benar bila server menjawab "akun ini terdaftar sebagai …". */
 function peranDariHasil(hasil: FormState): PeranStaf | null {
@@ -135,28 +115,22 @@ function IsiLogin({ peranAwal, pesan }: { peranAwal: PeranStaf; pesan?: ReactNod
             <h2 className="ganti-peran font-display text-4xl font-semibold leading-tight" style={{ "--urut": 1 } as CSSProperties}>
               {t.label} <span className={`text-2xl font-normal ${owner ? "text-madu-300" : "text-kayu-300"}`}>({t.sebutan})</span>
             </h2>
-            <p className="ganti-peran mt-2 max-w-sm text-sm text-kayu-200" style={{ "--urut": 2 } as CSSProperties}>{t.ringkas}</p>
-
-            <p className="ganti-peran mt-7 text-sm font-semibold text-white" style={{ "--urut": 3 } as CSSProperties}>
-              Menu yang dapat dibuka
+            <p className="ganti-peran mt-2 max-w-sm text-sm text-kayu-200" style={{ "--urut": 2 } as CSSProperties}>
+              Area khusus pengelola website Jati Kembang.
             </p>
-            <ul className="mt-3 grid gap-2 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
-              {t.menu.map((m, i) => (
+
+            <ul className="mt-8 space-y-3">
+              {CATATAN.map((c, i) => (
                 <li
-                  key={m.teks}
-                  style={{ "--urut": i + 4 } as CSSProperties}
-                  className="ganti-peran flex items-center gap-2.5 rounded-xl bg-white/[0.06] px-3 py-2.5 text-sm ring-1 ring-white/10"
+                  key={c.teks}
+                  style={{ "--urut": i + 3 } as CSSProperties}
+                  className="ganti-peran flex items-start gap-3 rounded-xl bg-white/[0.06] px-3.5 py-3 text-sm text-kayu-100 ring-1 ring-white/10"
                 >
-                  <Icon name={m.ikon} className={`h-4.5 w-4.5 shrink-0 ${m.khusus ? "text-madu-300" : "text-kayu-200"}`} />
-                  <span className="min-w-0">{m.teks}</span>
+                  <Icon name={c.ikon} className={`mt-0.5 h-4.5 w-4.5 shrink-0 ${owner ? "text-madu-300" : "text-kayu-200"}`} />
+                  <span className="min-w-0">{c.teks}</span>
                 </li>
               ))}
             </ul>
-            {owner && (
-              <p className="ganti-peran mt-3 flex items-center gap-1.5 text-xs text-kayu-200" style={{ "--urut": 10 } as CSSProperties}>
-                <Icon name="mahkota" className="h-3.5 w-3.5 text-madu-300" /> Ikon emas: menu khusus owner, tidak tersedia untuk admin.
-              </p>
-            )}
           </div>
         </section>
 
@@ -200,7 +174,7 @@ function IsiLogin({ peranAwal, pesan }: { peranAwal: PeranStaf; pesan?: ReactNod
           <div className="mt-5 space-y-4">
             <div>
               <label htmlFor="email" className="label">{owner ? "Email owner" : "Email karyawan"}</label>
-              <input id="email" name="email" type="email" autoComplete="username" required placeholder="nama@jatikembang.local" className="input" />
+              <input id="email" name="email" type="email" autoComplete="username" required placeholder="nama@email.com" className="input" />
               <FieldError name="email" />
             </div>
             <div>
@@ -214,9 +188,7 @@ function IsiLogin({ peranAwal, pesan }: { peranAwal: PeranStaf; pesan?: ReactNod
             </SubmitButton>
           </div>
 
-          <p className="mt-5 text-xs text-stone-500">
-            Setelah masuk, Anda dibawa ke {t.panel.toLowerCase()}. Akun staf tidak bisa didaftarkan sendiri; akun karyawan dibuat oleh owner.
-          </p>
+          <p className="mt-5 text-xs text-stone-500">Akun staf tidak bisa didaftarkan sendiri.</p>
           <p className="mt-4 border-t border-kayu-100 pt-4 text-sm text-stone-600">
             Belanja sebagai pelanggan? <Link href="/masuk" className="link">Masuk di halaman pelanggan</Link>
           </p>
