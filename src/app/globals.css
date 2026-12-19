@@ -1152,7 +1152,8 @@ html::-webkit-scrollbar-track {
   .tombol-wa {
     right: 1.5rem;
     bottom: 1.5rem;
-    padding: 0.75rem 1.25rem 0.75rem 1rem;
+    min-width: 3.5rem;
+    min-height: 3.5rem;
   }
 }
 @media print {

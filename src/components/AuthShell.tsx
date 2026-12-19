@@ -13,7 +13,7 @@ export function AuthShell({ judul, subjudul, children }: { judul: string; subjud
   return (
     <div className="container-page py-8 md:py-12">
       <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[1.75rem] border border-kayu-100 bg-white shadow-serat-lg md:grid-cols-[0.9fr_1.1fr]">
-        <aside className="hero-cahaya hidden bg-kayu-900 p-10 text-kayu-50 md:block">
+        <aside className="hero-cahaya hidden bg-kayu-900 p-10 text-kayu-50 md:flex md:flex-col">
           <p className="font-display text-3xl leading-tight font-semibold">Belanja kayu jati jadi lebih mudah</p>
           <ul className="mt-8 space-y-5">
             {MANFAAT.map((m) => (
@@ -25,6 +25,7 @@ export function AuthShell({ judul, subjudul, children }: { judul: string; subjud
               </li>
             ))}
           </ul>
+          <p className="mt-auto border-t border-white/10 pt-6 text-sm text-kayu-300">Jati Kembang, Kota Madiun. Mengurus kayu jati sejak 2004.</p>
         </aside>
         <div className="p-6 sm:p-10">
           <h1 className="h-page">{judul}</h1>

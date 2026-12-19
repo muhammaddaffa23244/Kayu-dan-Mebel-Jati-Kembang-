@@ -20,7 +20,7 @@ const CONTOH_KOSONG: { jenis: Aktivitas["jenis"]; judul: string; ket: string }[]
 /** Linimasa aktivitas pelanggan (dipakai dashboard Admin & Superadmin). */
 export function AktivitasTerbaru({ data }: { data: Aktivitas[] }) {
   return (
-    <section aria-labelledby="judul-aktivitas" className="card min-w-0 self-start overflow-hidden">
+    <section aria-labelledby="judul-aktivitas" className="card min-w-0 overflow-hidden">
       <div className="border-b border-kayu-100 px-5 py-4">
         <h2 id="judul-aktivitas" className="h-section">Aktivitas pelanggan terbaru</h2>
         <p className="text-xs text-stone-500">Pesanan, pembayaran lunas, ulasan, dan pertanyaan dari pelanggan.</p>

@@ -188,35 +188,33 @@ export default async function DashboardSuperadminPage() {
           )}
         </section>
 
-        {/* Produk terlaris dari pesanan lunas */}
-        <section aria-labelledby="judul-terlaris" className="card-pad">
-          <h2 id="judul-terlaris" className="h-section">Produk terlaris</h2>
-          <p className="text-xs text-stone-500">Berdasarkan unit pada pesanan yang sudah lunas</p>
-          {terlaris.length === 0 ? (
-            <p className="mt-4 text-sm text-stone-600">Belum ada penjualan lunas. Produk terlaris muncul setelah pembayaran pertama dinyatakan lunas.</p>
-          ) : (
-            <ol className="mt-4 space-y-3">
-              {terlaris.map((t) => (
-                <li key={t.id_produk}>
-                  <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <Link href={`/produk/${t.slug}`} target="_blank" className="min-w-0 truncate font-medium text-kayu-950 hover:underline">{t.nama_produk}</Link>
-                    <span className="shrink-0 tabular-nums text-stone-600">{t.unit} unit</span>
-                  </div>
-                  <div className="mt-1 flex items-center gap-2">
-                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-kayu-100">
-                      <span className="batang-datar block h-full rounded-full bg-[#a86f1d]" style={{ width: `${(t.unit / maksTerlaris) * 100}%` }} />
-                    </span>
-                    <span className="w-24 shrink-0 text-right text-xs tabular-nums text-stone-500">{formatRupiah(t.pendapatan)}</span>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <div className="space-y-6">
+        {/* Produk terlaris dan ringkasan akun ditumpuk agar tingginya seimbang dengan alur pesanan. */}
+        <div className="flex flex-col gap-6">
+          {/* Produk terlaris dari pesanan lunas */}
+          <section aria-labelledby="judul-terlaris" className="card-pad flex-1">
+            <h2 id="judul-terlaris" className="h-section">Produk terlaris</h2>
+            <p className="text-xs text-stone-500">Berdasarkan unit pada pesanan yang sudah lunas</p>
+            {terlaris.length === 0 ? (
+              <p className="mt-4 text-sm text-stone-600">Belum ada penjualan lunas. Produk terlaris muncul setelah pembayaran pertama dinyatakan lunas.</p>
+            ) : (
+              <ol className="mt-4 space-y-3">
+                {terlaris.map((t) => (
+                  <li key={t.id_produk}>
+                    <div className="flex items-baseline justify-between gap-3 text-sm">
+                      <Link href={`/produk/${t.slug}`} target="_blank" className="min-w-0 truncate font-medium text-kayu-950 hover:underline">{t.nama_produk}</Link>
+                      <span className="shrink-0 tabular-nums text-stone-600">{t.unit} unit</span>
+                    </div>
+                    <div className="mt-1 flex items-center gap-2">
+                      <span className="h-2 flex-1 overflow-hidden rounded-full bg-kayu-100">
+                        <span className="batang-datar block h-full rounded-full bg-[#a86f1d]" style={{ width: `${(t.unit / maksTerlaris) * 100}%` }} />
+                      </span>
+                      <span className="w-24 shrink-0 text-right text-xs tabular-nums text-stone-500">{formatRupiah(t.pendapatan)}</span>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
           {/* Akun */}
           <section aria-labelledby="judul-akun" className="card-pad">
             <h2 id="judul-akun" className="h-section">Akun</h2>
@@ -242,39 +240,41 @@ export default async function DashboardSuperadminPage() {
               </li>
             </ul>
           </section>
-
-          {/* Kesiapan website */}
-          <section id="kesiapan" aria-labelledby="judul-kesiapan" className="card-pad scroll-mt-24">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 id="judul-kesiapan" className="h-section">Kesiapan website</h2>
-              <span className="text-xs text-stone-500">{kelengkapan.length - belumSiap.length} dari {kelengkapan.length} siap</span>
-            </div>
-            <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-kayu-100" aria-hidden>
-              <span className="batang-datar block h-full rounded-full bg-green-600" style={{ width: `${((kelengkapan.length - belumSiap.length) / kelengkapan.length) * 100}%` }} />
-            </span>
-            <ul className="mt-3 space-y-2 text-sm">
-              {kelengkapan.map((k) => (
-                <li key={k.label} className="flex items-start gap-2">
-                  <span
-                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${k.siap ? "bg-green-100 text-green-800" : "bg-stone-100 text-stone-500"}`}
-                  >
-                    <Icon name={k.siap ? "centang" : "jam"} className="h-3 w-3" />
-                  </span>
-                  <span>
-                    <span className={k.siap ? "text-kayu-950" : "font-medium text-kayu-950"}>{k.label}</span>
-                    <span className="sr-only">{k.siap ? ": sudah diatur." : ": belum diatur."}</span>
-                    {!k.siap && <span className="block text-xs text-stone-500">{k.keterangan}</span>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {belumSiap.length > 0 && (
-              <Link href="/superadmin/pengaturan" className="btn-outline btn-sm mt-4">Lengkapi pengaturan</Link>
-            )}
-          </section>
         </div>
+      </div>
 
+      {/* Aktivitas (paling sering dibaca) lebih lebar; kesiapan website di sampingnya. */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <AktivitasTerbaru data={aktivitas} />
+        {/* Kesiapan website */}
+        <section id="kesiapan" aria-labelledby="judul-kesiapan" className="card-pad scroll-mt-24">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 id="judul-kesiapan" className="h-section">Kesiapan website</h2>
+            <span className="text-xs text-stone-500">{kelengkapan.length - belumSiap.length} dari {kelengkapan.length} siap</span>
+          </div>
+          <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-kayu-100" aria-hidden>
+            <span className="batang-datar block h-full rounded-full bg-green-600" style={{ width: `${((kelengkapan.length - belumSiap.length) / kelengkapan.length) * 100}%` }} />
+          </span>
+          <ul className="mt-3 space-y-2 text-sm">
+            {kelengkapan.map((k) => (
+              <li key={k.label} className="flex items-start gap-2">
+                <span
+                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${k.siap ? "bg-green-100 text-green-800" : "bg-stone-100 text-stone-500"}`}
+                >
+                  <Icon name={k.siap ? "centang" : "jam"} className="h-3 w-3" />
+                </span>
+                <span>
+                  <span className={k.siap ? "text-kayu-950" : "font-medium text-kayu-950"}>{k.label}</span>
+                  <span className="sr-only">{k.siap ? ": sudah diatur." : ": belum diatur."}</span>
+                  {!k.siap && <span className="block text-xs text-stone-500">{k.keterangan}</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {belumSiap.length > 0 && (
+            <Link href="/superadmin/pengaturan" className="btn-outline btn-sm mt-4">Lengkapi pengaturan</Link>
+          )}
+        </section>
       </div>
     </div>
   );

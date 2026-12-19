@@ -71,7 +71,8 @@ export async function CatalogView({ filter, kategori, basePath }: { filter: Filt
 
   return (
     <div className="grid gap-8 md:grid-cols-[250px_1fr]">
-      <aside>
+      {/* Filter ikut menempel saat daftar produk digulir, jadi tidak menyisakan kolom kosong di bawahnya. */}
+      <aside className="md:sticky md:top-24 md:self-start">
         <input type="checkbox" id="buka-filter" className="peer sr-only" />
         <label htmlFor="buka-filter" className="btn-outline w-full cursor-pointer md:hidden">
           <Icon name="filter" className="h-4 w-4" /> Filter &amp; kategori

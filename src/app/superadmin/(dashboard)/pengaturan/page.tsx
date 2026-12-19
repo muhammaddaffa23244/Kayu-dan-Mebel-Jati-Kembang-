@@ -130,9 +130,10 @@ export default async function PengaturanWebsitePage({ searchParams }: Props) {
         <p className="mt-1 text-sm text-stone-600">
           Pilihan pengantaran saat checkout. Bila tidak ada layanan aktif, pelanggan hanya dapat memilih pickup di lokasi.
         </p>
-        <div className="mt-4 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {/* Daftar layanan di atas, formulir tambah/ubah mendatar di bawahnya: tidak menyisakan kolom kosong berapa pun jumlah layanannya. */}
+        <div className="mt-4 space-y-4">
           {layanan.length === 0 ? (
-            <p className="rounded-xl bg-kayu-50 p-4 text-sm text-stone-600">Belum ada layanan pengantaran. Tambahkan lewat formulir di samping.</p>
+            <p className="rounded-xl bg-kayu-50 p-4 text-sm text-stone-600">Belum ada layanan pengantaran. Tambahkan lewat formulir di bawah.</p>
           ) : (
             <ul className="space-y-2">
               {layanan.map((l) => (
@@ -159,9 +160,10 @@ export default async function PengaturanWebsitePage({ searchParams }: Props) {
               ))}
             </ul>
           )}
-          <ActionForm key={diubah?.id_layanan ?? "baru"} action={simpanLayanan} className="space-y-3 rounded-2xl bg-kayu-50/60 p-4 ring-1 ring-kayu-100">
+          <ActionForm key={diubah?.id_layanan ?? "baru"} action={simpanLayanan} className="rounded-2xl bg-kayu-50/60 p-4 ring-1 ring-kayu-100 sm:p-5">
             <h3 className="font-semibold text-kayu-950">{diubah ? `Ubah ${diubah.nama_layanan}` : "Tambah layanan"}</h3>
             {diubah && <input type="hidden" name="id_layanan" value={diubah.id_layanan} />}
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.3fr)]">
             <div>
               <label htmlFor="nama_layanan" className="label">Nama layanan *</label>
               <input id="nama_layanan" name="nama_layanan" defaultValue={diubah?.nama_layanan} placeholder="mis. Pengantaran lokal Kota Madiun" className="input" />
@@ -176,12 +178,15 @@ export default async function PengaturanWebsitePage({ searchParams }: Props) {
               <label htmlFor="estimasi" className="label">Estimasi</label>
               <input id="estimasi" name="estimasi" defaultValue={diubah?.estimasi ?? ""} placeholder="mis. 2–3 hari setelah siap" className="input" />
             </div>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" name="aktif" defaultChecked={diubah ? Boolean(diubah.aktif) : true} className="accent-kayu-800" /> Aktif (tampil saat checkout)
             </label>
             <div className="flex gap-2">
               <SubmitButton className="btn-dark">{diubah ? "Simpan perubahan" : "Tambah layanan"}</SubmitButton>
               {diubah && <Link href="/superadmin/pengaturan#layanan" className="btn-outline">Batal</Link>}
+            </div>
             </div>
           </ActionForm>
         </div>

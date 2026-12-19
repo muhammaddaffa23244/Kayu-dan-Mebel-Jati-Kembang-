@@ -159,10 +159,10 @@ function BlokPilihan({ produk, lebar }: { produk: Produk; lebar: boolean }) {
         lebar ? "grid sm:col-span-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]" : "flex flex-col"
       }`}
     >
-      <div className={lebar ? "sm:order-last" : ""}>
-        <ProductImage produk={produk} className="foto-halus h-full w-full group-hover:scale-[1.03]" width={800} height={lebar ? 640 : 600} quality={90} sizes={lebar ? "(min-width: 1024px) 37vw, (min-width: 640px) 55vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"} />
+      <div className={lebar ? "sm:order-last" : "relative min-h-60 flex-1 overflow-hidden [&>*]:absolute [&>*]:inset-0"}>
+        <ProductImage produk={produk} className="foto-halus h-full w-full object-cover group-hover:scale-[1.03]" width={800} height={lebar ? 640 : 600} quality={90} sizes={lebar ? "(min-width: 1024px) 37vw, (min-width: 640px) 55vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"} />
       </div>
-      <div className={`flex flex-col p-6 sm:p-7 ${lebar ? "justify-center lg:p-10" : "flex-1"}`}>
+      <div className={`flex flex-col p-6 sm:p-7 ${lebar ? "lg:p-10" : ""}`}>
         <p className="text-sm text-stone-600">{produk.nama_kategori}</p>
         <h3 className={`mt-1 font-display font-semibold leading-tight text-kayu-950 ${lebar ? "text-3xl sm:text-4xl" : "text-2xl"}`}>
           <LihatCepat className="after:absolute after:inset-0 after:z-10 group-hover:text-kayu-700" produk={keDataLihatCepat(produk)}>
@@ -170,6 +170,7 @@ function BlokPilihan({ produk, lebar }: { produk: Produk; lebar: boolean }) {
           </LihatCepat>
         </h3>
         <p className="mt-1 text-sm text-stone-500">Ukuran {produk.ukuran}</p>
+        {lebar && produk.deskripsi && <p className="mt-4 max-w-sm text-sm leading-relaxed text-stone-600">{truncate(produk.deskripsi, 150)}</p>}
         <p className={`mt-auto pt-5 font-semibold tabular-nums text-kayu-900 ${lebar ? "text-xl" : "text-lg"}`}>{formatRupiah(produk.harga)}</p>
       </div>
     </article>
@@ -280,7 +281,7 @@ export default async function BerandaPage() {
           </div>
 
           {fotoHero ? (
-            <figure className="muncul-geser relative order-first mx-auto w-full max-w-[30rem] lg:order-none" aria-label={`Foto ${fotoHero.nama_produk}`}>
+            <figure className="muncul-geser relative mx-auto w-full max-w-[30rem]" aria-label={`Foto ${fotoHero.nama_produk}`}>
               <LihatCepat className="block overflow-hidden rounded-[1.75rem] bg-kayu-800 shadow-[0_30px_60px_-28px_rgb(0_0_0/0.8)] ring-1 ring-white/10" produk={keDataLihatCepat(fotoHero)}>
                 <ProductImage produk={fotoHero} className="w-full" width={736} height={736} eager quality={90} sizes="(min-width: 1024px) 480px, (min-width: 512px) 480px, 100vw" />
               </LihatCepat>
@@ -354,15 +355,26 @@ export default async function BerandaPage() {
                     pilihan.length === 3 ? "sm:col-span-2 lg:col-span-2" : "sm:col-span-2 lg:col-span-1"
                   }`}
                 >
-                  <div className="flex h-full flex-col justify-between gap-6">
+                  <div className="flex h-full flex-col gap-6">
                     <div>
                       <h3 className="max-w-md font-display text-2xl leading-tight font-semibold sm:text-3xl">Ukuran rumah Anda tidak ada di katalog?</h3>
-                      <p className="mt-3 max-w-lg text-kayu-900">
-                        {nama} menerima pesanan sesuai ukuran. Kirim ukuran dan kebutuhan Anda, admin membalas dengan penawaran harga
-                        yang bisa Anda setujui langsung di website.
-                      </p>
+                      <p className="mt-3 max-w-lg text-kayu-900">{nama} menerima pesanan sesuai ukuran kusen, pintu, jendela, atau mebel Anda.</p>
                     </div>
-                    <Link href="/tentang-kontak#tanya" className="btn-dark self-start">Kirim ukuran</Link>
+                    {/* Urutan nyata alur pesanan khusus (sama dengan tahapan di halaman status pesanan khusus). */}
+                    <ol className="grid gap-3 sm:grid-cols-3">
+                      {[
+                        ["Kirim ukuran", "Isi ukuran dan kebutuhan lewat formulir."],
+                        ["Terima penawaran", "Admin membalas dengan harga di website."],
+                        ["Setujui", "Setujui penawaran, pesanan mulai dikerjakan."],
+                      ].map(([judul, isi], i) => (
+                        <li key={judul} className="rounded-2xl bg-white/45 p-4">
+                          <span className="grid h-7 w-7 place-items-center rounded-full bg-kayu-900 text-sm font-semibold text-madu-100">{i + 1}</span>
+                          <span className="mt-2 block font-semibold">{judul}</span>
+                          <span className="mt-0.5 block text-sm text-kayu-900">{isi}</span>
+                        </li>
+                      ))}
+                    </ol>
+                    <Link href="/tentang-kontak#tanya" className="btn-dark mt-auto self-start">Kirim ukuran</Link>
                   </div>
                   <GambarUkur />
                 </div>
@@ -481,10 +493,10 @@ export default async function BerandaPage() {
 
           {/* 9. Lokasi & kontak */}
           {perusahaan && (
-            <section className="grid grid-cols-1 gap-8 border-t border-kayu-200 pt-12 md:grid-cols-[minmax(0,1fr)_1.4fr]" aria-labelledby="judul-profil">
-              <h2 id="judul-profil" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Datang ke tempat kami</h2>
-              <div>
-                <p className="leading-relaxed text-stone-700">{perusahaan.profil}</p>
+            <section className="grid grid-cols-1 items-stretch gap-8 border-t border-kayu-200 pt-12 md:grid-cols-2 lg:gap-12" aria-labelledby="judul-profil">
+              <div className="flex flex-col">
+                <h2 id="judul-profil" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Datang ke tempat kami</h2>
+                <p className="mt-4 leading-relaxed text-stone-700">{perusahaan.profil}</p>
                 <dl className="mt-5 grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
                   <div>
                     <dt className="font-semibold text-kayu-950">Alamat</dt>
@@ -499,8 +511,26 @@ export default async function BerandaPage() {
                     </div>
                   )}
                 </dl>
-                <Link href="/tentang-kontak" className="btn-outline mt-6">Tentang kami</Link>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {perusahaan.alamat && (
+                    <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(perusahaan.alamat)}`} target="_blank" rel="noopener noreferrer" className="btn-dark">
+                      Petunjuk arah
+                    </a>
+                  )}
+                  <Link href="/tentang-kontak" className="btn-outline">Tentang kami</Link>
+                </div>
               </div>
+              {perusahaan.alamat && (
+                <div className="min-h-72 overflow-hidden rounded-[1.75rem] bg-kayu-100 ring-1 ring-kayu-200">
+                  <iframe
+                    title={`Peta lokasi ${nama}`}
+                    src={`https://www.google.com/maps?q=${encodeURIComponent(`${nama}, ${perusahaan.alamat}`)}&output=embed`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="h-full min-h-72 w-full border-0"
+                  />
+                </div>
+              )}
             </section>
           )}
         </div>

@@ -58,7 +58,7 @@ export default async function KategoriAdminPage({ searchParams }: Props) {
           <p className="hint">Kategori yang masih dipakai produk tidak dapat dihapus.</p>
         </div>
 
-        <section className="card-pad h-fit">
+        <section className="card-pad h-fit lg:sticky lg:top-24">
           <h2 className="h-section mb-3">{diubah ? "Ubah kategori" : "Tambah kategori"}</h2>
           <ActionForm key={diubah?.id_kategori ?? "baru"} action={simpanKategori} className="space-y-3">
             {diubah && <input type="hidden" name="id_kategori" value={diubah.id_kategori} />}
