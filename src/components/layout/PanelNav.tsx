@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { CariCepat } from "./CariCepat";
 
 export type MenuPanel = {
   href: string;
@@ -16,6 +17,12 @@ export type MenuPanel = {
   jumlah?: number;
   ketJumlah?: string;
 };
+
+/** Titik berputar kecil di menu yang baru diklik selama halamannya dimuat: klik terasa langsung ditanggapi. */
+function TandaMuat() {
+  const { pending } = useLinkStatus();
+  return <span aria-hidden className={`tanda-muat${pending ? " sedang" : ""}`} />;
+}
 
 const aktifUntuk = (m: MenuPanel, path: string) => (m.exact ? path === m.href : path === m.href || path.startsWith(m.href + "/"));
 
@@ -105,6 +112,7 @@ export function PanelFrame({
         >
           {m.ikon && <Icon name={m.ikon} className="h-[18px] w-[18px] shrink-0" aria-hidden />}
           <span className="min-w-0 flex-1 truncate">{m.label}</span>
+          <TandaMuat />
           {m.jumlah ? (
             <span aria-hidden className="badge-menu">
               {m.jumlah > 99 ? "99+" : m.jumlah}
@@ -219,6 +227,7 @@ export function PanelFrame({
               </ol>
             </nav>
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <CariCepat menu={menu} akunHref={akunHref} />
               <Link
                 href="/"
                 target="_blank"

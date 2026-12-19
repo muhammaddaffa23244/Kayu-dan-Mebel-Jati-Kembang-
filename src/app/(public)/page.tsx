@@ -12,6 +12,7 @@ import { formatRupiah, namaSingkat, rentangHarga, truncate } from "@/lib/format"
 import { jsonLdToko } from "@/lib/json-ld";
 import { PERJALANAN, TAHUN_MULAI, lamaUsaha } from "@/lib/sejarah";
 import { TanyaJawab } from "@/components/TanyaJawab";
+import { TabBelanja } from "@/components/TabBelanja";
 import { buildMetadata, getSeoByUrl } from "@/lib/seo";
 
 /*
@@ -25,10 +26,54 @@ import { buildMetadata, getSeoByUrl } from "@/lib/seo";
  */
 
 /*
- * Foto hero (urutan pertama) dan model pilihan dipilih dari katalog asli. Bila salah satunya dihapus/tanpa foto,
- * posisinya diisi otomatis oleh foto pertama dari kategori lain.
+ * Foto hero (urutan pertama) dan tiga model pilihan, dipilih dari katalog asli (katalog Canva UD Jati Kembang).
+ * Syaratnya: foto sumber minimal ~640 px dan tidak terlalu terkompres, agar tetap tajam (tidak pecah) pada ukuran
+ * tampilnya, serta belum dipakai di bagian kategori agar beranda tidak mengulang foto. Foto tegak sempit
+ * (mis. lemari/pintu 667 px) sengaja tidak dipakai di sini karena harus dipotong mendatar lalu diperbesar.
+ * Bila salah satunya dihapus/tanpa foto, posisinya diisi otomatis oleh foto pertama dari kategori lain.
  */
-const FOTO_HERO = ["meja-jati-model-05", "pintu-jati-model-06", "jendela-jati-model-06"];
+const FOTO_HERO = ["jendela-jati-model-06", "dipan-jati-model-02", "meja-jati-model-02", "kursi-jati-model-06"];
+
+/*
+ * Belanja per ruangan: pembeli mebel biasanya berpikir "butuh untuk kamar", bukan "butuh kategori dipan".
+ * Setiap ruangan memetakan slug kategori yang ada di database; ruangan tanpa produk otomatis tidak tampil.
+ */
+const RUANGAN = [
+  { id: "ruang-tamu", label: "Ruang tamu & makan", kategori: ["kursi", "meja", "rak"] },
+  { id: "kamar-tidur", label: "Kamar tidur", kategori: ["dipan", "lemari"] },
+  { id: "rumah", label: "Pintu & jendela rumah", kategori: ["kusen", "pintu", "jendela"] },
+];
+
+/* Rentang budget (harga per unit). Batasnya juga dipakai untuk tautan katalog bertapis harga. */
+const BUDGET = [
+  { id: "hemat", label: "Di bawah Rp500 rb", min: 0, max: 499_999 },
+  { id: "sedang", label: "Rp500 rb – Rp2 jt", min: 500_000, max: 2_000_000 },
+  { id: "atas", label: "Di atas Rp2 jt", min: 2_000_001, max: Infinity },
+];
+
+/** Ambil produk bergantian per kategori agar satu tab tidak penuh oleh satu jenis barang saja. */
+function selangSeling(daftar: Produk[], batas: number): Produk[] {
+  const perKategori = new Map<number, Produk[]>();
+  for (const p of daftar) perKategori.set(p.id_kategori, [...(perKategori.get(p.id_kategori) ?? []), p]);
+  const antrean = [...perKategori.values()];
+  const hasil: Produk[] = [];
+  for (let i = 0; hasil.length < batas && antrean.some((a) => a.length > i); i++) {
+    for (const a of antrean) if (a[i] && hasil.length < batas) hasil.push(a[i]);
+  }
+  return hasil;
+}
+
+function GridProduk({ daftar }: { daftar: Produk[] }) {
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+      {daftar.map((p) => (
+        <div key={p.id_produk} className="flex">
+          <ProductCard produk={p} />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const [seo, pengaturan, perusahaan] = await Promise.all([getSeoByUrl("/"), getPengaturan(), getPerusahaan()]);
@@ -78,6 +123,32 @@ function PapanHarga({ baris, judul }: { baris: BarisHarga[]; judul: string }) {
 }
 
 /**
+ * Gambar kerja kusen pintu dengan garis ukur (lebar × tinggi), seperti sketsa tukang sebelum memotong kayu.
+ * Hiasan dari kode (bukan foto), jadi ringan dan tidak mengklaim produk tertentu.
+ */
+function GambarUkur() {
+  return (
+    <svg viewBox="0 0 200 270" className="mx-auto hidden h-60 w-auto text-kayu-900 sm:block" aria-hidden fill="none" overflow="visible" stroke="currentColor">
+      {/* garis ukur lebar */}
+      <path d="M30 14h110M30 8v12M140 8v12" strokeWidth="1.5" opacity="0.7" />
+      <text x="85" y="4" textAnchor="middle" fontSize="14" fill="currentColor" stroke="none" opacity="0.9">90 cm</text>
+      {/* garis ukur tinggi */}
+      <path d="M162 30v222M156 30h12M156 252h12" strokeWidth="1.5" opacity="0.7" />
+      <text x="178" y="145" fontSize="14" fill="currentColor" stroke="none" opacity="0.9" transform="rotate(90 178 145)" textAnchor="middle">210 cm</text>
+      {/* kusen */}
+      <path d="M30 252V30h110v222" strokeWidth="9" strokeLinejoin="round" className="text-kayu-800" />
+      {/* daun pintu dan panel */}
+      <rect x="42" y="42" width="86" height="210" strokeWidth="2" opacity="0.8" />
+      <rect x="52" y="54" width="66" height="70" rx="2" strokeWidth="1.5" opacity="0.55" />
+      <rect x="52" y="138" width="66" height="100" rx="2" strokeWidth="1.5" opacity="0.55" />
+      <path d="M118 150v14" strokeWidth="3" strokeLinecap="round" />
+      {/* lantai */}
+      <path d="M14 252h140" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.6" />
+    </svg>
+  );
+}
+
+/**
  * Satu blok "Model pilihan". Blok lebar: teks di kiri, foto di kanan. Klik nama membuka pop-up detail produk;
  * tautan diregangkan menutupi seluruh blok.
  */
@@ -89,7 +160,7 @@ function BlokPilihan({ produk, lebar }: { produk: Produk; lebar: boolean }) {
       }`}
     >
       <div className={lebar ? "sm:order-last" : ""}>
-        <ProductImage produk={produk} className="foto-halus h-full w-full group-hover:scale-[1.03]" width={800} height={lebar ? 640 : 600} sizes={lebar ? "(min-width: 1024px) 37vw, (min-width: 640px) 55vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"} />
+        <ProductImage produk={produk} className="foto-halus h-full w-full group-hover:scale-[1.03]" width={800} height={lebar ? 640 : 600} quality={90} sizes={lebar ? "(min-width: 1024px) 37vw, (min-width: 640px) 55vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"} />
       </div>
       <div className={`flex flex-col p-6 sm:p-7 ${lebar ? "justify-center lg:p-10" : "flex-1"}`}>
         <p className="text-sm text-stone-600">{produk.nama_kategori}</p>
@@ -106,7 +177,7 @@ function BlokPilihan({ produk, lebar }: { produk: Produk; lebar: boolean }) {
 }
 
 export default async function BerandaPage() {
-  const [seo, { items: produk, total }, perusahaan, layanan, etalase, { berfoto, termurah }, ringkasUlasan, ulasan, pengaturan] = await Promise.all([
+  const [seo, { items: produk, total }, perusahaan, layanan, etalase, { berfoto, termurah, semua }, ringkasUlasan, ulasan, pengaturan] = await Promise.all([
     getSeoByUrl("/"),
     cariProduk({ urut: "terbaru", limit: 8 }),
     getPerusahaan(),
@@ -125,7 +196,7 @@ export default async function BerandaPage() {
         }
       }
       const termurah = r.items.reduce<(typeof r.items)[number] | null>((m, p) => (m === null || Number(p.harga) < Number(m.harga) ? p : m), null);
-      return { berfoto: pilihan.slice(0, 4), termurah };
+      return { berfoto: pilihan.slice(0, 4), termurah, semua: r.items };
     }),
     queryOne<{ rata: number | null; jumlah: number }>("SELECT AVG(rating) AS rata, COUNT(*) AS jumlah FROM ulasan"),
     query<{ id_ulasan: number; rating: number; komentar: string; nama: string; nama_produk: string; slug: string }>(
@@ -146,6 +217,21 @@ export default async function BerandaPage() {
   const jumlahUlasan = Number(ringkasUlasan?.jumlah ?? 0);
   const rataUlasan = ringkasUlasan?.rata ? Number(ringkasUlasan.rata) : 0;
   const adaFoto = berfoto.length > 0;
+  const tabRuangan = [
+    { id: "terbaru", label: "Terbaru", keterangan: "Model yang baru masuk", daftar: produk },
+    ...RUANGAN.map((r) => {
+      const isi = semua.filter((p) => r.kategori.includes(p.slug_kategori));
+      const nama = r.kategori.map((k) => isi.find((p) => p.slug_kategori === k)?.nama_kategori).filter(Boolean);
+      return { id: r.id, label: r.label, keterangan: nama.join(", "), daftar: selangSeling(isi, 8) };
+    }),
+  ].filter((t) => t.daftar.length > 0);
+  const tabBudget = BUDGET.map((b) => {
+    const isi = semua.filter((p) => Number(p.harga) >= b.min && Number(p.harga) <= b.max).sort((a, c) => Number(a.harga) - Number(c.harga));
+    const qs = new URLSearchParams({ urut: "harga-naik" });
+    if (b.min > 0) qs.set("min", String(b.min));
+    if (Number.isFinite(b.max)) qs.set("max", String(b.max));
+    return { ...b, jumlah: isi.length, daftar: selangSeling(isi, 4), href: `/katalog?${qs}` };
+  }).filter((b) => b.jumlah > 0);
   const [fotoHero, ...pilihan] = berfoto;
 
   const langkah = [
@@ -166,7 +252,7 @@ export default async function BerandaPage() {
       <div className="-mb-16 bg-white pb-16">
         {/* 1. Hero: latar cokelat bergradasi, satu foto besar dengan label harga gantung, teks di sisi kiri */}
         <section className="hero-gradasi text-kayu-50">
-        <div className="container-page grid grid-cols-1 items-center gap-8 pb-14 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 lg:pb-20 lg:pt-14">
+        <div className="container-page grid grid-cols-1 items-center gap-8 pb-14 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-16 lg:pb-20 lg:pt-14">
           <div>
             <p className="muncul text-sm font-semibold text-madu-300">
               {nama}, Kota Madiun, sejak {TAHUN_MULAI}
@@ -194,9 +280,9 @@ export default async function BerandaPage() {
           </div>
 
           {fotoHero ? (
-            <figure className="muncul-geser relative order-first lg:order-none" aria-label={`Foto ${fotoHero.nama_produk}`}>
+            <figure className="muncul-geser relative order-first mx-auto w-full max-w-[30rem] lg:order-none" aria-label={`Foto ${fotoHero.nama_produk}`}>
               <LihatCepat className="block overflow-hidden rounded-[1.75rem] bg-kayu-800 shadow-[0_30px_60px_-28px_rgb(0_0_0/0.8)] ring-1 ring-white/10" produk={keDataLihatCepat(fotoHero)}>
-                <ProductImage produk={fotoHero} className="w-full" width={1000} height={800} eager sizes="(min-width: 1024px) 55vw, 100vw" />
+                <ProductImage produk={fotoHero} className="w-full" width={736} height={736} eager quality={90} sizes="(min-width: 1024px) 480px, (min-width: 512px) 480px, 100vw" />
               </LihatCepat>
               <p className="label-harga pointer-events-none" aria-hidden>
                 <span className="font-display text-xl leading-none tabular-nums text-kayu-950 sm:text-2xl">{formatRupiah(fotoHero.harga)}</span>
@@ -263,41 +349,67 @@ export default async function BerandaPage() {
                 {pilihan.map((p, i) => (
                   <BlokPilihan key={p.id_produk} produk={p} lebar={i === 0} />
                 ))}
-                <div className={`flex flex-col justify-between gap-6 rounded-[1.75rem] bg-madu-300 p-7 text-kayu-950 sm:p-9 ${pilihan.length === 3 ? "sm:col-span-2 lg:col-span-2" : "sm:col-span-2 lg:col-span-1"}`}>
-                  <div>
-                    <h3 className="max-w-md font-display text-2xl leading-tight font-semibold sm:text-3xl">Ukuran rumah Anda tidak ada di katalog?</h3>
-                    <p className="mt-3 max-w-lg text-kayu-900">
-                      {nama} menerima pesanan sesuai ukuran. Kirim ukuran dan kebutuhan Anda, admin membalas dengan penawaran harga
-                      yang bisa Anda setujui langsung di website.
-                    </p>
+                <div
+                  className={`grid items-center gap-6 overflow-hidden rounded-[1.75rem] bg-madu-300 p-7 text-kayu-950 sm:grid-cols-[minmax(0,1fr)_11rem] sm:p-9 ${
+                    pilihan.length === 3 ? "sm:col-span-2 lg:col-span-2" : "sm:col-span-2 lg:col-span-1"
+                  }`}
+                >
+                  <div className="flex h-full flex-col justify-between gap-6">
+                    <div>
+                      <h3 className="max-w-md font-display text-2xl leading-tight font-semibold sm:text-3xl">Ukuran rumah Anda tidak ada di katalog?</h3>
+                      <p className="mt-3 max-w-lg text-kayu-900">
+                        {nama} menerima pesanan sesuai ukuran. Kirim ukuran dan kebutuhan Anda, admin membalas dengan penawaran harga
+                        yang bisa Anda setujui langsung di website.
+                      </p>
+                    </div>
+                    <Link href="/tentang-kontak#tanya" className="btn-dark self-start">Kirim ukuran</Link>
                   </div>
-                  <Link href="/tentang-kontak#tanya" className="btn-dark self-start">Kirim ukuran</Link>
+                  <GambarUkur />
                 </div>
               </div>
             </section>
           )}
 
-          {/* 4. Produk terbaru */}
+          {/* 4. Belanja per ruangan: tab langsung berganti tanpa memuat ulang halaman */}
           <section aria-labelledby="judul-produk">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 id="judul-produk" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Produk terbaru</h2>
-                <p className="mt-1 text-stone-600">Harga per unit. Ukuran tercantum di setiap produk.</p>
+                <h2 id="judul-produk" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Cari untuk ruangan Anda</h2>
+                <p className="mt-1 text-stone-600">Pilih ruangannya, produk yang cocok langsung tampil. Harga per unit.</p>
               </div>
               <Link href="/katalog" className="link text-sm font-semibold">Semua {total} produk</Link>
             </div>
-            {produk.length ? (
-              <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-                {produk.map((p) => (
-                  <div key={p.id_produk} className="flex">
-                    <ProductCard produk={p} />
-                  </div>
-                ))}
-              </div>
+            {tabRuangan.length ? (
+              <TabBelanja
+                label="Pilih ruangan"
+                tabs={tabRuangan.map((t) => ({ id: t.id, label: t.label, keterangan: t.keterangan, panel: <GridProduk daftar={t.daftar} /> }))}
+              />
             ) : (
               <p className="mt-6 text-stone-600">Produk belum ditambahkan.</p>
             )}
           </section>
+
+          {/* 4b. Sesuai budget: rentang harga dari data asli, dengan tautan ke katalog bertapis harga */}
+          {tabBudget.length > 1 && (
+            <section aria-labelledby="judul-budget" className="rounded-[1.75rem] bg-kayu-100 px-4 py-8 sm:px-8 sm:py-10">
+              <h2 id="judul-budget" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Sesuaikan dengan budget</h2>
+              <p className="mt-1 text-stone-700">Mulai dari yang paling terjangkau di setiap rentang harga.</p>
+              <TabBelanja
+                label="Pilih rentang budget"
+                tabs={tabBudget.map((b) => ({
+                  id: b.id,
+                  label: b.label,
+                  keterangan: `${b.jumlah} model`,
+                  panel: (
+                    <>
+                      <GridProduk daftar={b.daftar} />
+                      <Link href={b.href} className="btn-dark mt-6 inline-flex">Lihat semua {b.jumlah} model</Link>
+                    </>
+                  ),
+                }))}
+              />
+            </section>
+          )}
 
           {/* 5. Cerita singkat sejak 2004: satu-satunya panel gelap di beranda */}
           <section

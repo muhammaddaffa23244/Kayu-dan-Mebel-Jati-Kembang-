@@ -37,6 +37,7 @@ export function ProductImage({
   height = 450,
   eager = false,
   sizes,
+  quality = 75,
 }: {
   produk: Pick<Produk, "gambar" | "nama_produk" | "alt_gambar"> & { slug_kategori?: string };
   alt?: string | null;
@@ -46,6 +47,8 @@ export function ProductImage({
   eager?: boolean;
   /** Lebar tampil foto di layar (atribut sizes); bawaan cocok untuk kartu dalam grid 2–4 kolom. */
   sizes?: string;
+  /** 90 untuk foto yang tampil besar; 75 cukup untuk foto kecil. */
+  quality?: 75 | 90;
 }) {
   const src = gambarUrl(produk.gambar);
   if (!src) {
@@ -63,6 +66,7 @@ export function ProductImage({
       width={width}
       height={height}
       sizes={sizes ?? (width <= 160 ? `${width}px` : "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw")}
+      quality={quality}
       loading={eager ? "eager" : "lazy"}
       fetchPriority={eager ? "high" : undefined}
       className={`bg-stone-100 object-cover ${className}`}

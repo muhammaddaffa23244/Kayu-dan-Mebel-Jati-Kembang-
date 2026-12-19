@@ -1111,3 +1111,212 @@ html::-webkit-scrollbar-track {
   background-color: var(--color-kayu-900);
   background-image: linear-gradient(180deg, var(--color-kayu-700) 0%, var(--color-kayu-900) 55%, var(--color-kayu-950) 100%);
 }
+
+/*
+ * Tombol WhatsApp melayang (halaman pembeli). Hijau WhatsApp agar langsung dikenali; di HP hanya ikon bulat
+ * agar tidak menutupi konten, di layar lebar ditambah tulisan. Tidak berdenyut/bergerak sendiri.
+ */
+.tombol-wa {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  min-width: 3.25rem;
+  justify-content: center;
+  padding: 0.75rem;
+  border-radius: 9999px;
+  background-color: #1f8f4e;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  box-shadow: 0 6px 18px -6px rgb(31 143 78 / 0.55), 0 2px 6px rgb(0 0 0 / 0.12);
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+.tombol-wa:hover {
+  background-color: #187a41;
+}
+.tombol-wa:active {
+  transform: scale(0.96);
+}
+.tombol-wa:focus-visible {
+  outline: 3px solid var(--color-madu-400);
+  outline-offset: 3px;
+}
+@media (min-width: 640px) {
+  .tombol-wa {
+    right: 1.5rem;
+    bottom: 1.5rem;
+    padding: 0.75rem 1.25rem 0.75rem 1rem;
+  }
+}
+@media print {
+  .tombol-wa {
+    display: none;
+  }
+}
+
+/*
+ * Tab beranda (belanja per ruangan & sesuai budget). Tombol tab berupa kartu kecil: nama + isi singkat.
+ * Tab aktif berwarna kayu gelap. Baris tab bisa digeser di HP tanpa scrollbar terlihat.
+ */
+.baris-tab {
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.baris-tab::-webkit-scrollbar {
+  display: none;
+}
+.tab-ruang {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  min-width: 9.5rem;
+  border-radius: 1rem;
+  border: 1px solid var(--color-kayu-200);
+  background-color: #fff;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  color: var(--color-kayu-950);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+.tab-ruang > span + span {
+  margin-top: 0.125rem;
+  color: #78716c;
+}
+.tab-ruang:hover {
+  border-color: var(--color-kayu-400);
+}
+.tab-ruang[aria-selected="true"] {
+  border-color: var(--color-kayu-900);
+  background-color: var(--color-kayu-900);
+  color: #fff;
+}
+.tab-ruang[aria-selected="true"] > span + span {
+  color: var(--color-madu-300);
+}
+.tab-ruang:focus-visible {
+  outline: 3px solid var(--color-madu-400);
+  outline-offset: 2px;
+}
+/* Panel yang baru dipilih muncul dengan pudar singkat (respons atas klik, bukan animasi otomatis). */
+@media (prefers-reduced-motion: no-preference) {
+  .panel-ruang:not([hidden]) {
+    animation: panel-masuk 0.22s ease-out;
+  }
+}
+@keyframes panel-masuk {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/*
+ * Panel admin & superadmin: pencarian cepat (Ctrl+K) dan tanda muat di menu.
+ * Semua gerak hanya menanggapi tindakan pengguna (buka dialog, klik menu), singkat, dan memakai transform/opacity.
+ */
+.tombol-cari-cepat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  min-width: 2.5rem;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid var(--color-kayu-200);
+  background-color: var(--color-kayu-50);
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+  color: #57534e;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+.tombol-cari-cepat:hover {
+  border-color: var(--color-kayu-400);
+  background-color: #fff;
+}
+.tombol-cari-cepat:focus-visible {
+  outline: 3px solid var(--color-madu-400);
+  outline-offset: 2px;
+}
+.tombol-cari-cepat kbd,
+.kbd-esc,
+.kbd-kecil {
+  border-radius: 0.375rem;
+  border: 1px solid var(--color-kayu-200);
+  border-bottom-width: 2px;
+  background-color: #fff;
+  padding: 0 0.375rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: #78716c;
+}
+.dialog-cari {
+  margin: 12vh auto auto;
+  width: min(36rem, calc(100vw - 1.5rem));
+  border: 0;
+  border-radius: 1.25rem;
+  padding: 0;
+  background: #fff;
+  color: inherit;
+  box-shadow: 0 30px 70px -20px rgb(43 29 18 / 0.55);
+}
+.dialog-cari::backdrop {
+  background: rgb(28 18 10 / 0.45);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dialog-cari[open] {
+    animation: dialog-masuk 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .dialog-cari[open]::backdrop {
+    animation: notif-pudar 0.2s ease;
+  }
+}
+.hasil-cari {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.75rem;
+}
+.hasil-cari[aria-selected="true"] {
+  background-color: var(--color-kayu-50);
+  box-shadow: inset 3px 0 0 var(--color-madu-400);
+}
+.hasil-cari[aria-selected="true"] > svg:last-child {
+  opacity: 1;
+}
+
+/* Tanda muat di menu sidebar: kosong saat diam, berputar kecil saat halaman tujuan sedang dimuat. */
+.tanda-muat {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+}
+.tanda-muat.sedang {
+  border-color: rgb(255 255 255 / 0.25);
+  border-top-color: var(--color-madu-300);
+  animation: muat-putar 0.7s linear infinite;
+}
+.menu-panel:has(.tanda-muat.sedang) {
+  background-color: rgb(255 255 255 / 0.06);
+  color: #fff;
+}
+@keyframes muat-putar {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
     return [{ source: "/favicon.ico", destination: "/icon.png" }];
   },
   images: {
+    // 75 untuk foto kecil (kartu, keranjang); 90 untuk foto besar (hero, model pilihan, pop-up)
+    // agar foto katalog yang sumbernya sudah terkompres tidak makin buram saat dikompres ulang.
+    qualities: [75, 90],
     // Foto produk diperkecil otomatis sesuai layar dan dikirim sebagai WebP (jauh lebih ringan dari JPG asli).
     // Hanya jalur foto produk yang boleh dioptimasi, tanpa query string.
     localPatterns: [
