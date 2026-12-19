@@ -1,13 +1,33 @@
+import Image from "next/image";
 import Link from "next/link";
 import { gambarUrl, type Produk } from "@/lib/data";
 import { formatRupiah } from "@/lib/format";
 import { Icon, ikonKategori } from "@/components/ui/Icon";
 import { Stars } from "@/components/ui/Ui";
-import { LihatCepat } from "@/components/LihatCepat";
+import { LihatCepat, type DataLihatCepat } from "@/components/LihatCepat";
+
+/** Data pop-up detail produk dari baris produk database. */
+export function keDataLihatCepat(produk: Produk): DataLihatCepat {
+  return {
+    id_produk: produk.id_produk,
+    nama_produk: produk.nama_produk,
+    slug: produk.slug,
+    harga: Number(produk.harga),
+    ukuran: produk.ukuran,
+    spesifikasi: produk.spesifikasi,
+    deskripsi: produk.deskripsi,
+    gambar: gambarUrl(produk.gambar),
+    alt: produk.alt_gambar || produk.nama_produk,
+    nama_kategori: produk.nama_kategori,
+    rating_rata: produk.rating_rata === null ? null : Number(produk.rating_rata),
+    jumlah_ulasan: Number(produk.jumlah_ulasan),
+  };
+}
 
 /**
  * Image SEO (Gambar 2.6): nama file deskriptif, atribut alt, ukuran
- * (width/height) eksplisit, dan loading="lazy".
+ * (width/height) eksplisit, dan loading="lazy". Lewat next/image, browser menerima
+ * versi WebP selebar yang dibutuhkan layarnya (bukan JPG asli 736 px untuk kartu kecil).
  */
 export function ProductImage({
   produk,
@@ -16,6 +36,7 @@ export function ProductImage({
   width = 600,
   height = 450,
   eager = false,
+  sizes,
 }: {
   produk: Pick<Produk, "gambar" | "nama_produk" | "alt_gambar"> & { slug_kategori?: string };
   alt?: string | null;
@@ -23,6 +44,8 @@ export function ProductImage({
   width?: number;
   height?: number;
   eager?: boolean;
+  /** Lebar tampil foto di layar (atribut sizes); bawaan cocok untuk kartu dalam grid 2–4 kolom. */
+  sizes?: string;
 }) {
   const src = gambarUrl(produk.gambar);
   if (!src) {
@@ -34,14 +57,14 @@ export function ProductImage({
     );
   }
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- gambar disajikan dari folder unggahan lewat route handler
-    <img
+    <Image
       src={src}
       alt={alt || produk.alt_gambar || produk.nama_produk}
       width={width}
       height={height}
+      sizes={sizes ?? (width <= 160 ? `${width}px` : "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw")}
       loading={eager ? "eager" : "lazy"}
-      decoding="async"
+      fetchPriority={eager ? "high" : undefined}
       className={`bg-stone-100 object-cover ${className}`}
       style={{ aspectRatio: `${width} / ${height}` }}
     />
@@ -80,23 +103,7 @@ export function ProductCard({
       <div className="flex flex-1 flex-col px-1.5 pb-2 pt-3 sm:px-2.5 sm:pb-2.5 sm:pt-3.5">
         <Heading className="font-display text-xl leading-[1.15] text-kayu-950 sm:text-2xl">
           {lihatCepat ? (
-            <LihatCepat
-              className={kelasTautan}
-              produk={{
-                id_produk: produk.id_produk,
-                nama_produk: produk.nama_produk,
-                slug: produk.slug,
-                harga: Number(produk.harga),
-                ukuran: produk.ukuran,
-                spesifikasi: produk.spesifikasi,
-                deskripsi: produk.deskripsi,
-                gambar: gambarUrl(produk.gambar),
-                alt: produk.alt_gambar || produk.nama_produk,
-                nama_kategori: produk.nama_kategori,
-                rating_rata: produk.rating_rata === null ? null : Number(produk.rating_rata),
-                jumlah_ulasan: Number(produk.jumlah_ulasan),
-              }}
-            >
+            <LihatCepat className={kelasTautan} produk={keDataLihatCepat(produk)}>
               {produk.nama_produk}
             </LihatCepat>
           ) : (

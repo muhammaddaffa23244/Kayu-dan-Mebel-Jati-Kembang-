@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { tambahKeKeranjang } from "@/actions/keranjang";
 import { FormBeli } from "@/app/(public)/produk/[slug]/FormBeli";
 import { Icon } from "@/components/ui/Icon";
@@ -22,18 +23,32 @@ export type DataLihatCepat = {
   jumlah_ulasan: number;
 };
 
+/** Baris "Bahan utama: kayu jati." menjadi pasangan label–isi; baris lain tetap catatan biasa. */
+function pecahSpesifikasi(teks: string) {
+  const pasangan: { label: string; isi: string }[] = [];
+  const catatan: string[] = [];
+  for (const baris of teks.split(/\r?\n/).map((b) => b.trim().replace(/^[-•*]\s*/, "")).filter(Boolean)) {
+    const m = baris.match(/^([^:]{2,28}):\s*(.+)$/);
+    if (m) pasangan.push({ label: m[1].trim(), isi: m[2].trim().replace(/\.$/, "") });
+    else catatan.push(baris);
+  }
+  return { pasangan, catatan };
+}
+
 /**
- * Judul kartu produk (beranda, katalog, kategori, produk serupa): klik biasa membuka pop-up spesifikasi (tanpa pindah halaman),
+ * Judul kartu produk (beranda, katalog, kategori, produk serupa): klik biasa membuka pop-up detail (tanpa pindah halaman),
  * sedangkan Ctrl/⌘-klik, klik tengah, dan mesin pencari tetap memakai tautan /produk/slug.
  * Isi pop-up baru dibuat saat dibuka, jadi halaman tidak bertambah berat.
  */
 export function LihatCepat({ produk, className, children }: { produk: DataLihatCepat; className?: string; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [buka, setBuka] = useState(false);
+  const [deskripsiPenuh, setDeskripsiPenuh] = useState(false);
   const riwayat = useRef(false);
+  const idJudul = useId();
   const href = `/produk/${produk.slug}`;
 
-  // Tombol "kembali" di HP menutup pop-up, bukan meninggalkan beranda.
+  // Tombol "kembali" di HP menutup pop-up, bukan meninggalkan halaman.
   useEffect(() => {
     if (!buka) return;
     const kembali = () => {
@@ -48,6 +63,7 @@ export function LihatCepat({ produk, className, children }: { produk: DataLihatC
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     setBuka(true);
+    setDeskripsiPenuh(false);
     dialog.current?.showModal();
     window.history.pushState({ ...window.history.state, lihatCepat: produk.slug }, "");
     riwayat.current = true;
@@ -61,6 +77,9 @@ export function LihatCepat({ produk, className, children }: { produk: DataLihatC
     }
   }
 
+  const { pasangan, catatan } = buka ? pecahSpesifikasi(produk.spesifikasi) : { pasangan: [], catatan: [] };
+  const deskripsiPanjang = produk.deskripsi.length > 180;
+
   return (
     <>
       <Link href={href} className={className} onClick={bukaPopup} aria-haspopup="dialog">
@@ -68,62 +87,97 @@ export function LihatCepat({ produk, className, children }: { produk: DataLihatC
       </Link>
       <dialog
         ref={dialog}
-        aria-label={`Spesifikasi ${produk.nama_produk}`}
-        className="dialog-produk overscroll-contain"
+        aria-labelledby={idJudul}
+        className="dialog-produk"
         onClose={saatTutup}
         onClick={(e) => e.target === dialog.current && dialog.current.close()}
       >
         {buka && (
-          <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-            <div className="relative bg-kayu-50">
-              {produk.gambar ? (
-                // eslint-disable-next-line @next/next/no-img-element -- gambar disajikan lewat route handler
-                <img src={produk.gambar} alt={produk.alt} width={600} height={450} className="aspect-[4/3] w-full object-cover md:h-full md:aspect-auto" />
-              ) : (
-                <div className="placeholder-img aspect-[4/3] md:h-full">
-                  <span>Foto produk belum tersedia</span>
-                </div>
-              )}
-            </div>
-            <div className="flex max-h-[min(80vh,40rem)] flex-col overflow-y-auto p-5 sm:p-6">
-              <div className="flex items-start justify-between gap-3">
-                <p className="text-xs font-semibold text-kayu-700">{produk.nama_kategori}</p>
-                <button
-                  type="button"
-                  onClick={() => dialog.current?.close()}
-                  aria-label="Tutup"
-                  className="-mr-2 -mt-2 rounded-full p-2 text-stone-500 transition-colors hover:bg-kayu-50 hover:text-kayu-900"
-                >
-                  <Icon name="tutup" className="h-5 w-5" />
-                </button>
-              </div>
-              <h2 className="font-display text-2xl leading-tight text-kayu-950 sm:text-3xl">{produk.nama_produk}</h2>
-              {produk.jumlah_ulasan > 0 && produk.rating_rata !== null && (
-                <p className="mt-1 text-sm text-stone-600">
-                  ★ {Number(produk.rating_rata).toFixed(1)} dari {produk.jumlah_ulasan} ulasan
+          <>
+            <button type="button" onClick={() => dialog.current?.close()} aria-label="Tutup" className="dialog-produk-tutup">
+              <Icon name="tutup" className="h-5 w-5" />
+            </button>
+            <div className="dialog-produk-isi">
+              {/* Foto dengan label harga gantung, seperti label di bengkel mebel */}
+              <figure className="dialog-produk-foto">
+                {produk.gambar ? (
+                  <Image src={produk.gambar} alt={produk.alt} width={600} height={450} sizes="(min-width: 768px) 30rem, 100vw" />
+                ) : (
+                  <div className="placeholder-img h-full">
+                    <span>Foto produk belum tersedia</span>
+                  </div>
+                )}
+                <p className="label-harga" aria-label={`Harga ${formatRupiah(produk.harga)} per unit`}>
+                  <span className="font-display text-xl leading-none tabular-nums text-kayu-950 sm:text-2xl">{formatRupiah(produk.harga)}</span>
+                  <span className="mt-1 block text-[11px] text-kayu-700">per unit</span>
                 </p>
-              )}
-              <p className="mt-3 font-display text-3xl tabular-nums text-kayu-800">{formatRupiah(produk.harga)}</p>
-              <p className="text-xs text-stone-500">Harga per unit</p>
+                <figcaption className="absolute bottom-3 left-3 rounded-full bg-kayu-950/75 px-3 py-1 text-xs font-semibold text-kayu-50">
+                  {produk.nama_kategori}
+                </figcaption>
+              </figure>
 
-              <dl className="mt-4 divide-y divide-kayu-100 border-y border-kayu-100 text-sm">
-                <div className="flex gap-4 py-2"><dt className="w-24 shrink-0 text-stone-500">Ukuran</dt><dd className="font-medium">{produk.ukuran}</dd></div>
-                <div className="flex gap-4 py-2"><dt className="w-24 shrink-0 text-stone-500">Kategori</dt><dd className="font-medium">{produk.nama_kategori}</dd></div>
-              </dl>
+              <div className="dialog-produk-teks">
+                <div className="px-5 pb-6 pt-5 sm:px-7 sm:pt-7">
+                  <h2 id={idJudul} className="pr-10 font-display text-[1.75rem] font-semibold leading-[1.1] text-kayu-950 sm:text-[2.1rem]">
+                    {produk.nama_produk}
+                  </h2>
+                  <p className="mt-2 text-sm text-stone-600">
+                    {produk.jumlah_ulasan > 0 && produk.rating_rata !== null ? (
+                      <>
+                        <span className="text-madu-500" aria-hidden>★</span> {Number(produk.rating_rata).toFixed(1).replace(".", ",")} dari {produk.jumlah_ulasan} ulasan
+                      </>
+                    ) : (
+                      "Belum ada ulasan"
+                    )}
+                  </p>
 
-              <h3 className="mt-4 text-sm font-semibold text-kayu-950">Spesifikasi</h3>
-              <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-stone-700">{produk.spesifikasi}</p>
-              <h3 className="mt-4 text-sm font-semibold text-kayu-950">Deskripsi</h3>
-              <p className="mt-1 line-clamp-4 whitespace-pre-line text-sm leading-relaxed text-stone-700">{produk.deskripsi}</p>
+                  <dl className="mt-5 grid grid-cols-2 gap-2">
+                    <div className={`spek-kotak ${produk.ukuran.length > 22 ? "col-span-2" : ""}`}>
+                      <dt>Ukuran</dt>
+                      <dd>{produk.ukuran}</dd>
+                    </div>
+                    {pasangan.map((s) => (
+                      <div key={s.label} className={`spek-kotak ${s.isi.length > 22 ? "col-span-2" : ""}`}>
+                        <dt>{s.label}</dt>
+                        <dd>{s.isi}</dd>
+                      </div>
+                    ))}
+                  </dl>
 
-              <div className="mt-5">
-                <FormBeli action={tambahKeKeranjang} idProduk={produk.id_produk} harga={produk.harga} />
+                  {catatan.length > 0 && (
+                    <ul className="mt-4 space-y-1.5 text-sm leading-relaxed text-stone-700">
+                      {catatan.map((c) => (
+                        <li key={c} className="flex gap-2.5">
+                          <span aria-hidden className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-kayu-300" />
+                          <span>{c}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  <div className="mt-5 border-t border-kayu-100 pt-4">
+                    <p className={`whitespace-pre-line text-sm leading-relaxed text-stone-700 ${deskripsiPanjang && !deskripsiPenuh ? "line-clamp-3" : ""}`}>
+                      {produk.deskripsi}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-kayu-800">
+                      {deskripsiPanjang && (
+                        <button type="button" onClick={() => setDeskripsiPenuh((v) => !v)} aria-expanded={deskripsiPenuh} className="underline-offset-4 hover:underline">
+                          {deskripsiPenuh ? "Ringkas" : "Baca selengkapnya"}
+                        </button>
+                      )}
+                      <a href={href} className="underline-offset-4 hover:underline">
+                        Ulasan dan tanya jawab
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="dialog-produk-beli">
+                  <FormBeli action={tambahKeKeranjang} idProduk={produk.id_produk} harga={produk.harga} ringkas />
+                </div>
               </div>
-              <a href={href} className="mt-3 inline-flex items-center gap-1 self-start text-sm font-semibold text-kayu-800 underline-offset-4 hover:underline">
-                Lihat halaman produk lengkap (ulasan &amp; tanya jawab) <Icon name="panah" className="h-4 w-4" />
-              </a>
             </div>
-          </div>
+          </>
         )}
       </dialog>
     </>

@@ -2,11 +2,11 @@ import type React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
-import { KategoriBerfoto } from "@/components/KategoriBerfoto";
+import { LihatCepat } from "@/components/LihatCepat";
 import { LingkarTahun } from "@/components/LingkarTahun";
-import { ProductCard, ProductImage } from "@/components/ProductCard";
+import { ProductCard, ProductImage, keDataLihatCepat } from "@/components/ProductCard";
 import { Stars } from "@/components/ui/Ui";
-import { cariProduk, getEtalaseKategori, getLayananAktif, getPengaturan, getPerusahaan } from "@/lib/data";
+import { cariProduk, getEtalaseKategori, getLayananAktif, getPengaturan, getPerusahaan, type Produk } from "@/lib/data";
 import { query, queryOne } from "@/lib/db";
 import { formatRupiah, namaSingkat, rentangHarga, truncate } from "@/lib/format";
 import { jsonLdToko } from "@/lib/json-ld";
@@ -18,14 +18,15 @@ import { buildMetadata, getSeoByUrl } from "@/lib/seo";
  * Wireframe P01 (Gambar 3.24) — halaman utama.
  * Seluruh angka (jumlah model, kategori, rentang harga, ulasan) dihitung langsung dari database,
  * sehingga ikut berubah ketika admin memasukkan data katalog asli. Tidak ada klaim yang tidak berdasar data.
- * Urutan section: inti toko di hero (apa, di mana, sejak kapan, harga mulai) → kategori berfoto
- * → produk terbaru → cerita singkat sejak 2004 → cara belanja → ulasan → pesanan khusus → lokasi.
+ * Gaya ruang pamer: latar putih lega, foto besar, satu panel gelap (cerita sejak 2004).
+ * Urutan section: hero (satu foto besar + label harga gantung) → kategori → model pilihan (blok asimetris,
+ * termasuk ajakan pesanan khusus) → produk terbaru → cerita sejak 2004 → cara belanja → ulasan → tanya jawab → lokasi.
+ * Tidak ada animasi saat menggulir; hanya hero yang bergerak sekali ketika halaman dibuka.
  */
 
 /*
- * Foto hero dipilih dari katalog asli: yang tajam dan bernuansa hangat (meja makan kaki lengkung, pintu panel,
- * jendela krepyak), bukan foto bengkel. Bila salah satunya dihapus/tanpa foto, posisinya diisi otomatis
- * oleh foto pertama dari kategori lain.
+ * Foto hero (urutan pertama) dan model pilihan dipilih dari katalog asli. Bila salah satunya dihapus/tanpa foto,
+ * posisinya diisi otomatis oleh foto pertama dari kategori lain.
  */
 const FOTO_HERO = ["meja-jati-model-05", "pintu-jati-model-06", "jendela-jati-model-06"];
 
@@ -76,6 +77,34 @@ function PapanHarga({ baris, judul }: { baris: BarisHarga[]; judul: string }) {
   );
 }
 
+/**
+ * Satu blok "Model pilihan". Blok lebar: teks di kiri, foto di kanan. Klik nama membuka pop-up detail produk;
+ * tautan diregangkan menutupi seluruh blok.
+ */
+function BlokPilihan({ produk, lebar }: { produk: Produk; lebar: boolean }) {
+  return (
+    <article
+      className={`group relative isolate overflow-hidden rounded-[1.75rem] bg-stone-100 ${
+        lebar ? "grid sm:col-span-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]" : "flex flex-col"
+      }`}
+    >
+      <div className={lebar ? "sm:order-last" : ""}>
+        <ProductImage produk={produk} className="foto-halus h-full w-full group-hover:scale-[1.03]" width={800} height={lebar ? 640 : 600} sizes={lebar ? "(min-width: 1024px) 37vw, (min-width: 640px) 55vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"} />
+      </div>
+      <div className={`flex flex-col p-6 sm:p-7 ${lebar ? "justify-center lg:p-10" : "flex-1"}`}>
+        <p className="text-sm text-stone-600">{produk.nama_kategori}</p>
+        <h3 className={`mt-1 font-display font-semibold leading-tight text-kayu-950 ${lebar ? "text-3xl sm:text-4xl" : "text-2xl"}`}>
+          <LihatCepat className="after:absolute after:inset-0 after:z-10 group-hover:text-kayu-700" produk={keDataLihatCepat(produk)}>
+            {produk.nama_produk}
+          </LihatCepat>
+        </h3>
+        <p className="mt-1 text-sm text-stone-500">Ukuran {produk.ukuran}</p>
+        <p className={`mt-auto pt-5 font-semibold tabular-nums text-kayu-900 ${lebar ? "text-xl" : "text-lg"}`}>{formatRupiah(produk.harga)}</p>
+      </div>
+    </article>
+  );
+}
+
 export default async function BerandaPage() {
   const [seo, { items: produk, total }, perusahaan, layanan, etalase, { berfoto, termurah }, ringkasUlasan, ulasan, pengaturan] = await Promise.all([
     getSeoByUrl("/"),
@@ -89,14 +118,14 @@ export default async function BerandaPage() {
       const pilihan = FOTO_HERO.map((slug) => r.items.find((p) => p.slug === slug && p.gambar)).filter((p) => p !== undefined);
       const kategoriTerpakai = new Set(pilihan.map((p) => p.id_kategori));
       for (const p of [...r.items].reverse()) {
-        if (pilihan.length >= 3) break;
+        if (pilihan.length >= 4) break;
         if (p.gambar && !kategoriTerpakai.has(p.id_kategori)) {
           pilihan.push(p);
           kategoriTerpakai.add(p.id_kategori);
         }
       }
       const termurah = r.items.reduce<(typeof r.items)[number] | null>((m, p) => (m === null || Number(p.harga) < Number(m.harga) ? p : m), null);
-      return { berfoto: pilihan.slice(0, 3), termurah };
+      return { berfoto: pilihan.slice(0, 4), termurah };
     }),
     queryOne<{ rata: number | null; jumlah: number }>("SELECT AVG(rating) AS rata, COUNT(*) AS jumlah FROM ulasan"),
     query<{ id_ulasan: number; rating: number; komentar: string; nama: string; nama_produk: string; slug: string }>(
@@ -117,13 +146,7 @@ export default async function BerandaPage() {
   const jumlahUlasan = Number(ringkasUlasan?.jumlah ?? 0);
   const rataUlasan = ringkasUlasan?.rata ? Number(ringkasUlasan.rata) : 0;
   const adaFoto = berfoto.length > 0;
-
-  const fakta = [
-    { nilai: String(total), label: "model produk" },
-    { nilai: String(barisHarga.length), label: "kategori" },
-    ...(termurah ? [{ nilai: formatRupiah(termurah.harga), label: "harga mulai" }] : []),
-    ...(jumlahUlasan > 0 ? [{ nilai: `${rataUlasan.toFixed(1)}/5`, label: `dari ${jumlahUlasan} ulasan` }] : []),
-  ];
+  const [fotoHero, ...pilihan] = berfoto;
 
   const langkah = [
     { judul: "Pilih model", isi: "Buka katalog per kategori, cek ukuran, spesifikasi, dan harga tiap produk." },
@@ -140,211 +163,235 @@ export default async function BerandaPage() {
   return (
     <>
       {perusahaan && <JsonLd data={jsonLdToko(perusahaan, pengaturan)} />}
-      {/* 1. Tagline + fakta toko */}
-      <section className="hero-cahaya relative overflow-hidden bg-kayu-900 text-kayu-50">
-        <div className="container-page grid grid-cols-1 items-center gap-12 py-14 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:py-24">
+      <div className="-mb-16 bg-white pb-16">
+        {/* 1. Hero: latar cokelat bergradasi, satu foto besar dengan label harga gantung, teks di sisi kiri */}
+        <section className="hero-gradasi text-kayu-50">
+        <div className="container-page grid grid-cols-1 items-center gap-8 pb-14 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 lg:pb-20 lg:pt-14">
           <div>
-            <p className="muncul inline-flex items-center gap-2 rounded-full bg-white/[0.07] px-3.5 py-1.5 text-sm font-medium text-madu-300 ring-1 ring-white/10">
+            <p className="muncul text-sm font-semibold text-madu-300">
               {nama}, Kota Madiun, sejak {TAHUN_MULAI}
             </p>
             <h1
-              className="muncul-geser mt-5 max-w-xl text-balance font-display text-[2.5rem] font-semibold leading-[1.08] text-white sm:text-6xl lg:text-[4.1rem]"
+              className="muncul-geser mt-3 text-balance font-display text-[2.4rem] font-bold leading-[1.05] text-white sm:text-[3.4rem] lg:text-[3.9rem]"
               style={{ "--urut": 1 } as React.CSSProperties}
             >
               {seo?.heading ?? "Dari kusen sampai lemari, semua dari kayu jati."}
             </h1>
-            <p className="muncul mt-6 max-w-lg text-lg leading-relaxed text-kayu-200" style={{ "--urut": 2 } as React.CSSProperties}>
+            <p className="muncul mt-5 max-w-md text-lg font-normal leading-relaxed text-kayu-200" style={{ "--urut": 2 } as React.CSSProperties}>
               Kami membuat {daftarKategori}. Beli model yang ada di katalog, atau pesan dengan ukuran rumah Anda sendiri.
             </p>
-            <div className="muncul mt-9 flex flex-wrap gap-3" style={{ "--urut": 3 } as React.CSSProperties}>
+            <div className="muncul mt-8 flex flex-wrap gap-3" style={{ "--urut": 3 } as React.CSSProperties}>
               <Link href="/katalog" className="btn-accent btn-lg">Lihat katalog</Link>
               <Link href="/tentang-kontak#tanya" className="btn-light btn-lg">Pesan ukuran khusus</Link>
             </div>
             {total > 0 && (
-              <dl className="muncul mt-12 grid max-w-lg grid-cols-2 gap-x-8 gap-y-5 border-t border-white/10 pt-6 sm:grid-cols-4" style={{ "--urut": 4 } as React.CSSProperties}>
-                {fakta.map((f) => (
-                  <div key={f.label}>
-                    <dt className="sr-only">{f.label}</dt>
-                    <dd className="font-display text-3xl font-semibold tabular-nums text-white">{f.nilai}</dd>
-                    <dd className="text-sm text-kayu-300">{f.label}</dd>
-                  </div>
-                ))}
-              </dl>
+              <p className="muncul mt-8 border-t border-white/10 pt-5 text-sm font-normal leading-relaxed text-kayu-300 tabular-nums" style={{ "--urut": 4 } as React.CSSProperties}>
+                {total} model dalam {barisHarga.length} kategori
+                {termurah && <>, harga mulai {formatRupiah(termurah.harga)} per unit</>}
+                {jumlahUlasan > 0 && <>. Nilai pembeli {rataUlasan.toFixed(1).replace(".", ",")} dari {jumlahUlasan} ulasan</>}.
+              </p>
             )}
           </div>
 
-          {adaFoto ? (
-            <div>
-            <div className="muncul-geser grid grid-cols-2 gap-3 sm:gap-4" aria-label="Foto produk">
-              {berfoto.map((p, i) => (
-                <Link
-                  key={p.id_produk}
-                  href={`/produk/${p.slug}`}
-                  className={`group relative overflow-hidden rounded-2xl shadow-[0_24px_50px_-20px_rgb(0_0_0/0.7)] ring-1 ring-white/10 transition-[translate] duration-200 ease-out hover:-translate-y-1 ${i === 0 ? "col-span-2" : ""}`}
-                >
-                  <ProductImage produk={p} className="foto-halus w-full group-hover:scale-[1.04]" eager={i === 0} />
-                  <span
-                    className={`absolute bottom-2 left-2 right-2 flex flex-wrap items-baseline justify-between gap-x-3 rounded-xl bg-kayu-950/80 font-semibold text-white ring-1 ring-white/10 ${
-                      i === 0 ? "px-3 py-2 text-sm" : "px-2.5 py-1.5 text-xs"
-                    }`}
-                  >
-                    {p.nama_produk} <span className="font-medium text-madu-300">{formatRupiah(p.harga)}</span>
-                  </span>
-                </Link>
-              ))}
-              </div>
-            </div>
+          {fotoHero ? (
+            <figure className="muncul-geser relative order-first lg:order-none" aria-label={`Foto ${fotoHero.nama_produk}`}>
+              <LihatCepat className="block overflow-hidden rounded-[1.75rem] bg-kayu-800 shadow-[0_30px_60px_-28px_rgb(0_0_0/0.8)] ring-1 ring-white/10" produk={keDataLihatCepat(fotoHero)}>
+                <ProductImage produk={fotoHero} className="w-full" width={1000} height={800} eager sizes="(min-width: 1024px) 55vw, 100vw" />
+              </LihatCepat>
+              <p className="label-harga pointer-events-none" aria-hidden>
+                <span className="font-display text-xl leading-none tabular-nums text-kayu-950 sm:text-2xl">{formatRupiah(fotoHero.harga)}</span>
+                <span className="mt-1 block text-[11px] text-kayu-700">per unit</span>
+              </p>
+              <figcaption className="pointer-events-none absolute bottom-4 left-4 rounded-full bg-white/92 px-4 py-2 text-sm font-semibold text-kayu-950 shadow-serat-sm">
+                {fotoHero.nama_produk}
+              </figcaption>
+            </figure>
           ) : (
             barisHarga.length > 0 && <PapanHarga baris={barisHarga} judul="Daftar harga" />
           )}
         </div>
-      </section>
-
-      <div className="container-page space-y-20 py-16">
-        {/* Bila foto produk sudah ada, kategori tampil berfoto dengan rentang harganya */}
-        {adaFoto && etalase.length > 0 && (
-          <section aria-labelledby="judul-kategori">
-            <div className="tampil flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h2 id="judul-kategori" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Pilih dari {etalase.length} kategori</h2>
-                <p className="mt-1 text-stone-600">Rentang harga per unit, dari model termurah sampai termahal.</p>
-              </div>
-              <Link href="/katalog" className="btn-outline">Buka katalog</Link>
-            </div>
-            <div className="mt-8">
-              <KategoriBerfoto kategori={etalase} />
-            </div>
-          </section>
-        )}
-
-        {/* 2. Katalog */}
-        <section aria-labelledby="judul-produk">
-          <div className="tampil flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 id="judul-produk" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Produk terbaru</h2>
-              <p className="mt-1 text-stone-600">Harga per unit. Ukuran tercantum di setiap produk.</p>
-            </div>
-            <Link href="/katalog" className="btn-outline">Semua {total} produk</Link>
-          </div>
-          {produk.length ? (
-            <div className="tampil-grid mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-              {produk.map((p) => (
-                <div key={p.id_produk} className="tampil flex">
-                  <ProductCard produk={p} />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-6 text-stone-600">Produk belum ditambahkan.</p>
-          )}
         </section>
 
-        {/* 3. Cerita singkat: sejak 2004 (lengkapnya di halaman Tentang kami) */}
-        <section
-          aria-labelledby="judul-cerita"
-          className="tampil hero-cahaya grid grid-cols-1 items-center gap-10 overflow-hidden rounded-[2rem] bg-kayu-900 px-6 py-10 text-kayu-50 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:px-14"
-        >
-          <div>
-            <p className="text-sm font-semibold text-madu-300">{lama} tahun mengurus kayu jati</p>
-            <h2 id="judul-cerita" className="mt-2 max-w-lg text-balance font-display text-3xl font-semibold leading-tight text-white sm:text-4xl">
-              Dari kulakan kayu menjadi perusahaan mebel jati
-            </h2>
-            <ol className="mt-8 space-y-5 border-l border-white/15 pl-6">
-              {PERJALANAN.map((b) => (
-                <li key={b.tahun} className="relative">
-                  <span aria-hidden className="absolute -left-[calc(1.5rem+5px)] top-2 h-2.5 w-2.5 rounded-full bg-madu-400" />
-                  <p className="font-display text-xl font-semibold tabular-nums text-madu-300">{b.tahun}</p>
-                  <p className="mt-0.5 text-kayu-100">{b.isi}</p>
+        <div className="container-page space-y-24 pb-24 pt-16 lg:space-y-32 lg:pt-20">
+          {/* 2. Kategori: dua baris berisi empat (di HP dua kolom), foto besar dengan nama, jumlah model, dan rentang harga */}
+          {adaFoto && etalase.length > 0 && (
+            <section aria-labelledby="judul-kategori">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <h2 id="judul-kategori" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Belanja per kategori</h2>
+                  <p className="mt-1 text-stone-600">Rentang harga per unit, dari model termurah sampai termahal.</p>
+                </div>
+                <Link href="/katalog" className="link text-sm font-semibold">Buka katalog</Link>
+              </div>
+              <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+                {etalase.map((k) => (
+                  <li key={k.id_kategori} className="flex">
+                    <Link
+                      href={`/kategori/${k.slug}`}
+                      className="group flex w-full flex-col rounded-[1.5rem] bg-stone-100 p-2 transition-colors duration-200 hover:bg-madu-100 sm:p-2.5"
+                    >
+                      <div className="overflow-hidden rounded-[1.1rem] bg-white">
+                        <ProductImage
+                          produk={{ gambar: k.foto?.gambar ?? null, nama_produk: k.nama_kategori, alt_gambar: k.foto?.alt_gambar ?? null, slug_kategori: k.slug }}
+                          alt={k.foto ? `${k.foto.alt_gambar || k.foto.nama_produk}, contoh kategori ${k.nama_kategori}` : null}
+                          className="foto-halus w-full group-hover:scale-[1.04]"
+                          width={600}
+                          height={480}
+                        />
+                      </div>
+                      <div className="flex flex-1 flex-col px-2 pb-2 pt-3 sm:px-3 sm:pt-4">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <h3 className="font-display text-xl font-semibold leading-tight text-kayu-950 sm:text-2xl">{k.nama_kategori}</h3>
+                          <span className="shrink-0 text-xs tabular-nums text-stone-500">{k.jumlah} model</span>
+                        </div>
+                        <p className="mt-1 text-sm tabular-nums text-kayu-700">
+                          {k.termurah !== null && k.termahal !== null ? rentangHarga(k.termurah, k.termahal) : "Segera hadir"}
+                        </p>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* 3. Model pilihan: blok asimetris, ditutup ajakan pesanan khusus */}
+          {pilihan.length > 0 && (
+            <section aria-labelledby="judul-pilihan">
+              <h2 id="judul-pilihan" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Model pilihan</h2>
+              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {pilihan.map((p, i) => (
+                  <BlokPilihan key={p.id_produk} produk={p} lebar={i === 0} />
+                ))}
+                <div className={`flex flex-col justify-between gap-6 rounded-[1.75rem] bg-madu-300 p-7 text-kayu-950 sm:p-9 ${pilihan.length === 3 ? "sm:col-span-2 lg:col-span-2" : "sm:col-span-2 lg:col-span-1"}`}>
+                  <div>
+                    <h3 className="max-w-md font-display text-2xl leading-tight font-semibold sm:text-3xl">Ukuran rumah Anda tidak ada di katalog?</h3>
+                    <p className="mt-3 max-w-lg text-kayu-900">
+                      {nama} menerima pesanan sesuai ukuran. Kirim ukuran dan kebutuhan Anda, admin membalas dengan penawaran harga
+                      yang bisa Anda setujui langsung di website.
+                    </p>
+                  </div>
+                  <Link href="/tentang-kontak#tanya" className="btn-dark self-start">Kirim ukuran</Link>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* 4. Produk terbaru */}
+          <section aria-labelledby="judul-produk">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 id="judul-produk" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Produk terbaru</h2>
+                <p className="mt-1 text-stone-600">Harga per unit. Ukuran tercantum di setiap produk.</p>
+              </div>
+              <Link href="/katalog" className="link text-sm font-semibold">Semua {total} produk</Link>
+            </div>
+            {produk.length ? (
+              <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+                {produk.map((p) => (
+                  <div key={p.id_produk} className="flex">
+                    <ProductCard produk={p} />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-6 text-stone-600">Produk belum ditambahkan.</p>
+            )}
+          </section>
+
+          {/* 5. Cerita singkat sejak 2004: satu-satunya panel gelap di beranda */}
+          <section
+            aria-labelledby="judul-cerita"
+            className="hero-cahaya grid grid-cols-1 items-center gap-10 overflow-hidden rounded-[2rem] bg-kayu-900 px-6 py-10 text-kayu-50 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:px-14"
+          >
+            <div>
+              <p className="text-sm font-semibold text-madu-300">{lama} tahun mengurus kayu jati</p>
+              <h2 id="judul-cerita" className="mt-2 max-w-lg text-balance font-display text-3xl font-semibold leading-tight text-white sm:text-4xl">
+                Dari kulakan kayu menjadi perusahaan mebel jati
+              </h2>
+              <ol className="mt-8 space-y-5 border-l border-white/15 pl-6">
+                {PERJALANAN.map((b) => (
+                  <li key={b.tahun} className="relative">
+                    <span aria-hidden className="absolute -left-[calc(1.5rem+5px)] top-2 h-2.5 w-2.5 rounded-full bg-madu-400" />
+                    <p className="font-display text-xl font-semibold tabular-nums text-madu-300">{b.tahun}</p>
+                    <p className="mt-0.5 text-kayu-100">{b.isi}</p>
+                  </li>
+                ))}
+              </ol>
+              <Link href="/tentang-kontak" className="btn-light mt-8">Baca cerita kami</Link>
+            </div>
+            <LingkarTahun tahunIni={tahunIni} className="mx-auto w-full max-w-sm" />
+          </section>
+
+          {/* 6. Cara belanja: urutan nyata, jadi diberi nomor */}
+          <section id="cara-belanja" aria-labelledby="judul-cara" className="scroll-mt-24">
+            <h2 id="judul-cara" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Cara belanja</h2>
+            <ol className="mt-8 grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+              {langkah.map((l, i) => (
+                <li key={l.judul} className="border-t border-kayu-200 pt-5">
+                  <p className="font-display text-3xl leading-none tabular-nums text-madu-600">{i + 1}</p>
+                  <h3 className="mt-3 text-lg font-semibold text-kayu-950">{l.judul}</h3>
+                  <p className="mt-1 leading-relaxed text-stone-600">{l.isi}</p>
                 </li>
               ))}
             </ol>
-            <Link href="/tentang-kontak" className="btn-light mt-8">Baca cerita kami</Link>
-          </div>
-          <LingkarTahun tahunIni={tahunIni} className="mx-auto w-full max-w-sm" />
-        </section>
-
-        {/* 4. Cara belanja — urutan nyata, jadi diberi nomor */}
-        <section id="cara-belanja" aria-labelledby="judul-cara" className="scroll-mt-24">
-          <h2 id="judul-cara" className="tampil font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Cara belanja</h2>
-          <ol className="tampil-grid mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {langkah.map((l, i) => (
-              <li key={l.judul} className="tampil angkat group card-pad">
-                <p className="font-display text-5xl font-semibold leading-none tabular-nums text-madu-500 transition-transform duration-200 ease-out group-hover:-translate-y-0.5">{i + 1}</p>
-                <h3 className="mt-2 text-lg font-bold text-kayu-950">{l.judul}</h3>
-                <p className="mt-1 text-stone-600">{l.isi}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* 5. Ulasan — hanya tampil bila ada ulasan asli */}
-        {ulasan.length > 0 && (
-          <section aria-labelledby="judul-ulasan">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h2 id="judul-ulasan" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Kata pelanggan</h2>
-                <p className="mt-1 flex items-center gap-2 text-stone-600">
-                  <Stars value={rataUlasan} /> {rataUlasan.toFixed(1)} dari {jumlahUlasan} ulasan pesanan selesai
-                </p>
-              </div>
-              <Link href="/ulasan" className="btn-outline">Semua ulasan</Link>
-            </div>
-            <ul className="tampil-grid mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
-              {ulasan.map((u) => (
-                <li key={u.id_ulasan} className="tampil angkat card-pad">
-                  <Stars value={u.rating} />
-                  <blockquote className="mt-3 font-display text-lg leading-snug text-kayu-900">“{truncate(u.komentar, 180)}”</blockquote>
-                  <p className="mt-3 text-sm text-stone-500">
-                    {namaSingkat(u.nama)} tentang{" "}
-                    <Link href={`/produk/${u.slug}`} className="link">{u.nama_produk}</Link>
-                  </p>
-                </li>
-              ))}
-            </ul>
           </section>
-        )}
 
-        {/* 6. Tanya jawab: jawaban atas keraguan umum sebelum membeli */}
-        <TanyaJawab />
-
-        {/* 7. Pesanan khusus (job order) */}
-        <section className="tampil rounded-[2rem] bg-madu-300 px-6 py-10 text-kayu-950 ring-1 ring-madu-400/60 sm:px-8 sm:py-12 md:px-14">
-          <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
-            <div>
-              <h2 className="font-display text-3xl leading-tight font-semibold sm:text-4xl">Ukuran rumah Anda tidak ada di katalog?</h2>
-              <p className="mt-2 max-w-2xl text-lg text-kayu-900">
-                {nama} menerima pesanan sesuai ukuran (job order). Kirim ukuran dan kebutuhan Anda, lalu admin membalas
-                dengan penawaran harga yang bisa Anda setujui langsung di website.
-              </p>
-            </div>
-            <Link href="/tentang-kontak#tanya" className="btn-dark btn-lg">Kirim ukuran</Link>
-          </div>
-        </section>
-
-        {/* 8. Lokasi & kontak */}
-        {perusahaan && (
-          <section className="tampil grid grid-cols-1 gap-8 border-t border-kayu-200 pt-12 md:grid-cols-[minmax(0,1fr)_1.4fr]" aria-labelledby="judul-profil">
-            <h2 id="judul-profil" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Datang ke tempat kami</h2>
-            <div>
-              <p className="leading-relaxed text-stone-700">{perusahaan.profil}</p>
-              <dl className="mt-5 grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+          {/* 7. Ulasan: hanya tampil bila ada ulasan asli */}
+          {ulasan.length > 0 && (
+            <section aria-labelledby="judul-ulasan">
+              <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <dt className="font-semibold text-kayu-950">Alamat</dt>
-                  <dd className="text-stone-600">{perusahaan.alamat}</dd>
+                  <h2 id="judul-ulasan" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Kata pelanggan</h2>
+                  <p className="mt-1 flex items-center gap-2 text-stone-600">
+                    <Stars value={rataUlasan} /> {rataUlasan.toFixed(1)} dari {jumlahUlasan} ulasan pesanan selesai
+                  </p>
                 </div>
-                {perusahaan.no_telepon && (
+                <Link href="/ulasan" className="link text-sm font-semibold">Semua ulasan</Link>
+              </div>
+              <ul className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+                {ulasan.map((u) => (
+                  <li key={u.id_ulasan} className="rounded-[1.5rem] bg-stone-100 p-6">
+                    <Stars value={u.rating} />
+                    <blockquote className="mt-3 font-display text-lg leading-snug text-kayu-900">“{truncate(u.komentar, 180)}”</blockquote>
+                    <p className="mt-3 text-sm text-stone-500">
+                      {namaSingkat(u.nama)} tentang{" "}
+                      <Link href={`/produk/${u.slug}`} className="link">{u.nama_produk}</Link>
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* 8. Tanya jawab: jawaban atas keraguan umum sebelum membeli */}
+          <TanyaJawab />
+
+          {/* 9. Lokasi & kontak */}
+          {perusahaan && (
+            <section className="grid grid-cols-1 gap-8 border-t border-kayu-200 pt-12 md:grid-cols-[minmax(0,1fr)_1.4fr]" aria-labelledby="judul-profil">
+              <h2 id="judul-profil" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Datang ke tempat kami</h2>
+              <div>
+                <p className="leading-relaxed text-stone-700">{perusahaan.profil}</p>
+                <dl className="mt-5 grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
                   <div>
-                    <dt className="font-semibold text-kayu-950">Telepon / WhatsApp</dt>
-                    <dd className="text-stone-600">
-                      <a href={`tel:${perusahaan.no_telepon.replace(/[^\d+]/g, "")}`} className="link">{perusahaan.no_telepon}</a>
-                    </dd>
+                    <dt className="font-semibold text-kayu-950">Alamat</dt>
+                    <dd className="text-stone-600">{perusahaan.alamat}</dd>
                   </div>
-                )}
-              </dl>
-              <Link href="/tentang-kontak" className="btn-outline mt-6">Tentang kami</Link>
-            </div>
-          </section>
-        )}
+                  {perusahaan.no_telepon && (
+                    <div>
+                      <dt className="font-semibold text-kayu-950">Telepon / WhatsApp</dt>
+                      <dd className="text-stone-600">
+                        <a href={`tel:${perusahaan.no_telepon.replace(/[^\d+]/g, "")}`} className="link">{perusahaan.no_telepon}</a>
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+                <Link href="/tentang-kontak" className="btn-outline mt-6">Tentang kami</Link>
+              </div>
+            </section>
+          )}
+        </div>
       </div>
     </>
   );

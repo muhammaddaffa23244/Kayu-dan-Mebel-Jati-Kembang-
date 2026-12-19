@@ -7,34 +7,47 @@ import { formatRupiah } from "@/lib/format";
 
 const MAX = 99;
 
-function Tombol() {
+function Tombol({ ringkas }: { ringkas?: boolean }) {
   const { pending, data } = useFormStatus();
   const aksi = data?.get("aksi");
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
-      <button type="submit" name="aksi" value="keranjang" disabled={pending} className="btn-dark btn-lg">
-        <Icon name="keranjang" className="h-5 w-5" />
+    <div className="grid grid-cols-2 gap-2">
+      <button type="submit" name="aksi" value="keranjang" disabled={pending} className={ringkas ? "btn-dark" : "btn-dark btn-lg"}>
+        <Icon name="keranjang" className={`h-5 w-5 shrink-0 ${ringkas ? "hidden sm:block" : ""}`} />
         {pending && aksi === "keranjang" ? "Memproses…" : "Tambah ke keranjang"}
       </button>
-      <button type="submit" name="aksi" value="beli" disabled={pending} className="btn-accent btn-lg">
+      <button type="submit" name="aksi" value="beli" disabled={pending} className={ringkas ? "btn-accent" : "btn-accent btn-lg"}>
         {pending && aksi === "beli" ? "Memproses…" : "Beli sekarang"}
       </button>
     </div>
   );
 }
 
-/** Formulir beli di halaman produk: jumlah (−/+), subtotal, tambah ke keranjang atau beli langsung. */
-export function FormBeli({ action, idProduk, harga }: { action: (fd: FormData) => Promise<void>; idProduk: number; harga: number }) {
+/**
+ * Formulir beli di halaman produk: jumlah (−/+), subtotal, tambah ke keranjang atau beli langsung.
+ * `ringkas`: versi padat untuk bilah beli di pop-up produk (label jumlah tersembunyi, tombol ukuran biasa).
+ */
+export function FormBeli({
+  action,
+  idProduk,
+  harga,
+  ringkas = false,
+}: {
+  action: (fd: FormData) => Promise<void>;
+  idProduk: number;
+  harga: number;
+  ringkas?: boolean;
+}) {
   const [jumlah, setJumlah] = useState(1);
   const idJumlah = useId();
   const atur = (n: number) => setJumlah(Math.min(MAX, Math.max(1, Number.isFinite(n) ? Math.floor(n) : 1)));
 
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className={ringkas ? "space-y-3" : "space-y-4"}>
       <input type="hidden" name="id_produk" value={idProduk} />
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className={`flex flex-wrap justify-between gap-4 ${ringkas ? "items-center" : "items-end"}`}>
         <div>
-          <label htmlFor={idJumlah} className="label">Jumlah</label>
+          <label htmlFor={idJumlah} className={ringkas ? "sr-only" : "label"}>Jumlah</label>
           <div className="flex items-center rounded-lg border border-kayu-200 bg-white">
             <button type="button" onClick={() => atur(jumlah - 1)} disabled={jumlah <= 1} aria-label="Kurangi jumlah" className="h-11 w-11 text-lg text-kayu-800 hover:bg-kayu-50 disabled:text-stone-300">
               −
@@ -60,7 +73,7 @@ export function FormBeli({ action, idProduk, harga }: { action: (fd: FormData) =
           <p className="text-xl font-bold text-kayu-950" aria-live="polite">{formatRupiah(harga * jumlah)}</p>
         </div>
       </div>
-      <Tombol />
+      <Tombol ringkas={ringkas} />
     </form>
   );
 }

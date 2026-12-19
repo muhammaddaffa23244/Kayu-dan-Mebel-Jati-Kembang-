@@ -108,7 +108,7 @@ export default async function ProdukPage({ params, searchParams }: Props) {
       <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
         <div className="lg:sticky lg:top-36 lg:self-start">
           <div className="card overflow-hidden p-2">
-            <ProductImage produk={produk} alt={seo?.alt_image} className="w-full rounded-lg" width={800} height={600} eager />
+            <ProductImage produk={produk} alt={seo?.alt_image} className="w-full rounded-lg" width={800} height={600} eager sizes="(min-width: 1024px) 50vw, 100vw" />
           </div>
         </div>
 

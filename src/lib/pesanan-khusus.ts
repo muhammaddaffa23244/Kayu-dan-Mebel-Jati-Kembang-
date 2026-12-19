@@ -22,6 +22,20 @@ export const STATUS_PK: Record<StatusPK, { label: string; kelas: string; ket: st
   selesai: { label: "Selesai", kelas: "bg-stone-200 text-stone-700", ket: "Pesanan khusus ini sudah ditutup oleh admin." },
 };
 
+/** Tahapan pesanan khusus yang dilihat pelanggan, berurutan. */
+export const LANGKAH_PK: { label: string; status: StatusPK[] }[] = [
+  { label: "Terkirim", status: ["baru"] },
+  { label: "Dibalas admin", status: ["dibalas"] },
+  { label: "Penawaran harga", status: ["penawaran", "ditolak"] },
+  { label: "Disetujui", status: ["disetujui"] },
+  { label: "Selesai", status: ["selesai"] },
+];
+
+/** Posisi status di LANGKAH_PK (0–4). */
+export function posisiLangkahPK(status: StatusPK): number {
+  return LANGKAH_PK.findIndex((l) => l.status.includes(status));
+}
+
 /** Keterangan status dari sudut pandang admin (panel). */
 export const KET_ADMIN_PK: Record<StatusPK, string> = {
   baru: "Pelanggan menunggu balasan pertama.",

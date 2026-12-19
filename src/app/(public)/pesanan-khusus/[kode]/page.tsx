@@ -5,6 +5,7 @@ import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm
 import { PendingButton } from "@/components/ui/ConfirmButton";
 import { Icon } from "@/components/ui/Icon";
 import { Breadcrumb } from "@/components/ui/Ui";
+import { ProgresPK } from "@/components/ProgresPK";
 import { getSession } from "@/lib/auth";
 import { getPerusahaan } from "@/lib/data";
 import { formatRupiah, formatTanggal, tautanWhatsApp } from "@/lib/format";
@@ -13,20 +14,11 @@ import {
   getBalasan,
   getPesananKhusus,
   STATUS_PK,
-  type StatusPK,
   tandaiDibacaPelanggan,
 } from "@/lib/pesanan-khusus";
 
 // [TAMBAHAN] Halaman status pesanan khusus: percakapan dengan admin, penawaran harga, dan persetujuan pelanggan.
 export const metadata: Metadata = { title: "Status pesanan khusus", robots: { index: false, follow: false } };
-
-const LANGKAH: { label: string; status: StatusPK[] }[] = [
-  { label: "Terkirim", status: ["baru"] },
-  { label: "Dibalas admin", status: ["dibalas"] },
-  { label: "Penawaran harga", status: ["penawaran", "ditolak"] },
-  { label: "Disetujui", status: ["disetujui"] },
-  { label: "Selesai", status: ["selesai"] },
-];
 
 export default async function StatusPesananKhusus({
   params,
@@ -57,13 +49,12 @@ export default async function StatusPesananKhusus({
   if (pk.belum_dibaca_pelanggan) await tandaiDibacaPelanggan(pk.id_pertanyaan);
 
   const info = STATUS_PK[pk.status];
-  const posisi = LANGKAH.findIndex((l) => l.status.includes(pk.status));
   const token = t ?? "";
   const waPerusahaan = tautanWhatsApp(perusahaan?.no_telepon, `Halo Jati Kembang, saya ingin menanyakan pesanan khusus ${pk.kode} (${pk.kebutuhan}).`);
   const tertutup = pk.status === "selesai";
 
   return (
-    <div className="container-page max-w-4xl py-8">
+    <div className="container-page py-8">
       <Breadcrumb
         items={[
           { label: "Beranda", href: "/" },
@@ -72,114 +63,111 @@ export default async function StatusPesananKhusus({
         ]}
       />
 
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-sm text-stone-500">Pesanan khusus {pk.kode}</p>
-          <h1 className="h-page">{pk.kebutuhan}</h1>
-          <p className="mt-1 text-sm text-stone-600">Dikirim {formatTanggal(pk.dikirim_pada, true)} oleh {pk.nama}</p>
+      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-kayu-100 pb-6">
+        <div className="min-w-0 max-w-3xl">
+          <p className="text-sm font-semibold text-kayu-700">Pesanan khusus {pk.kode}</p>
+          <h1 className="h-page mt-1">{pk.kebutuhan}</h1>
+          <p className="mt-2 text-sm text-stone-600">Dikirim {formatTanggal(pk.dikirim_pada, true)} oleh {pk.nama}</p>
         </div>
         <span className={`rounded-full px-3 py-1 text-sm font-semibold ${info.kelas}`} data-status-pk={pk.status}>{info.label}</span>
       </header>
 
-      <ol className="mt-6 grid grid-cols-5 gap-1" aria-label="Tahapan pesanan khusus">
-        {LANGKAH.map((l, i) => {
-          const lewat = i < posisi || (i === posisi && pk.status !== "ditolak");
-          return (
-            <li key={l.label} className="min-w-0" aria-current={i === posisi ? "step" : undefined}>
-              <div className={`h-1.5 rounded-full ${lewat ? "bg-kayu-700" : i === posisi ? "bg-madu-400" : "bg-kayu-100"}`} />
-              <p className={`mt-1.5 truncate text-[11px] sm:text-xs ${i === posisi ? "font-semibold text-kayu-950" : "text-stone-500"}`}>{l.label}</p>
-            </li>
-          );
-        })}
-      </ol>
-      <p className="mt-3 rounded-xl bg-kayu-50 px-4 py-3 text-sm text-kayu-900">{info.ket}</p>
-
-      {!user && (
-        <p className="mt-3 text-xs text-stone-500">
-          Simpan tautan halaman ini (bookmark) untuk membuka balasan admin. Anda juga bisa mencarinya kembali di{" "}
-          <Link href="/pesanan-khusus" className="link">Lacak pesanan khusus</Link> dengan kode <strong>{pk.kode}</strong> dan nomor HP Anda.
-        </p>
-      )}
-
-      {pk.harga_penawaran != null && (
-        <section className="card mt-6 overflow-hidden" aria-labelledby="judul-penawaran" id="penawaran">
-          <div className="sidebar-jati px-5 py-4 text-kayu-50">
-            <h2 id="judul-penawaran" className="text-sm font-semibold text-madu-300">Penawaran harga dari Jati Kembang</h2>
-            <p className="mt-1 font-display text-3xl" data-harga-penawaran>{formatRupiah(pk.harga_penawaran)}</p>
-            {pk.estimasi_pengerjaan && <p className="mt-1 text-sm text-kayu-100">Estimasi pengerjaan: {pk.estimasi_pengerjaan}</p>}
-          </div>
-          {pk.status === "penawaran" ? (
-            <div className="flex flex-wrap items-start gap-3 px-5 py-4">
-              <form action={tanggapiPenawaran}>
-                <input type="hidden" name="kode" value={pk.kode} />
-                <input type="hidden" name="t" value={token} />
-                <input type="hidden" name="keputusan" value="setuju" />
-                <PendingButton className="btn-primary">Setujui penawaran</PendingButton>
-              </form>
-              <details className="group">
-                <summary className="btn-outline cursor-pointer list-none">Tolak penawaran</summary>
-                <form action={tanggapiPenawaran} className="mt-3 w-full max-w-sm space-y-2">
-                  <input type="hidden" name="kode" value={pk.kode} />
-                  <input type="hidden" name="t" value={token} />
-                  <input type="hidden" name="keputusan" value="tolak" />
-                  <label htmlFor="alasan" className="label">Alasan (opsional)</label>
-                  <textarea id="alasan" name="alasan" rows={2} maxLength={500} placeholder="Mis. harga di atas anggaran, ingin ukuran lain…" className="input" />
-                  <PendingButton className="btn-danger-halus btn-sm">Kirim penolakan</PendingButton>
-                </form>
-              </details>
-              <p className="w-full text-xs text-stone-500">
-                Pembayaran (DP/pelunasan) pesanan khusus dibicarakan langsung dengan admin setelah penawaran disetujui.
-              </p>
+      <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        {/* Panel samping: tahapan, penawaran harga, kontak. Di HP tampil lebih dulu karena berisi tindakan penting. */}
+        <aside className="space-y-5 lg:sticky lg:top-24 lg:order-last">
+          <section className="rounded-[1.5rem] border border-kayu-100 bg-white p-6" aria-labelledby="judul-tahap">
+            <h2 id="judul-tahap" className="font-display text-lg font-semibold text-kayu-950">Tahapan</h2>
+            <div className="mt-4">
+              <ProgresPK status={pk.status} bentuk="tegak" />
             </div>
-          ) : (
-            <p className="px-5 py-3 text-sm text-stone-600">
-              {pk.status === "disetujui" ? "Anda sudah menyetujui penawaran ini." : pk.status === "ditolak" ? "Anda menolak penawaran ini." : "Penawaran terakhir."}
+            <p className="mt-5 rounded-xl bg-kayu-50 px-4 py-3 text-sm text-kayu-900">{info.ket}</p>
+          </section>
+
+          {pk.harga_penawaran != null && (
+            <section className="overflow-hidden rounded-[1.5rem] bg-kayu-900 text-kayu-50" aria-labelledby="judul-penawaran" id="penawaran">
+              <div className="px-6 pb-5 pt-6">
+                <h2 id="judul-penawaran" className="text-sm font-semibold text-madu-300">Penawaran harga dari Jati Kembang</h2>
+                <p className="mt-1 font-display text-3xl font-semibold tabular-nums text-white" data-harga-penawaran>{formatRupiah(pk.harga_penawaran)}</p>
+                {pk.estimasi_pengerjaan && <p className="mt-1 text-sm text-kayu-200">Perkiraan pengerjaan: {pk.estimasi_pengerjaan}</p>}
+              </div>
+              {pk.status === "penawaran" ? (
+                <div className="space-y-3 border-t border-white/10 bg-kayu-950/40 px-6 py-5">
+                  <form action={tanggapiPenawaran}>
+                    <input type="hidden" name="kode" value={pk.kode} />
+                    <input type="hidden" name="t" value={token} />
+                    <input type="hidden" name="keputusan" value="setuju" />
+                    <PendingButton className="btn-accent w-full">Setujui penawaran</PendingButton>
+                  </form>
+                  <details className="group">
+                    <summary className="btn-light w-full cursor-pointer list-none">Tolak penawaran</summary>
+                    <form action={tanggapiPenawaran} className="mt-3 space-y-2">
+                      <input type="hidden" name="kode" value={pk.kode} />
+                      <input type="hidden" name="t" value={token} />
+                      <input type="hidden" name="keputusan" value="tolak" />
+                      <label htmlFor="alasan" className="text-sm font-semibold text-kayu-100">Alasan (opsional)</label>
+                      <textarea id="alasan" name="alasan" rows={2} maxLength={500} placeholder="Mis. harga di atas anggaran, ingin ukuran lain…" className="input" />
+                      <PendingButton className="btn-danger-halus btn-sm">Kirim penolakan</PendingButton>
+                    </form>
+                  </details>
+                  <p className="text-xs text-kayu-300">DP dan pelunasan dibicarakan langsung dengan admin setelah penawaran disetujui.</p>
+                </div>
+              ) : (
+                <p className="border-t border-white/10 px-6 py-4 text-sm text-kayu-200">
+                  {pk.status === "disetujui" ? "Anda sudah menyetujui penawaran ini." : pk.status === "ditolak" ? "Anda menolak penawaran ini." : "Penawaran terakhir."}
+                </p>
+              )}
+            </section>
+          )}
+
+          {waPerusahaan && (
+            <a href={waPerusahaan} target="_blank" rel="noopener noreferrer" className="btn-outline w-full gap-1.5">
+              <Icon name="chat" className="h-4 w-4 text-green-700" /> Tanya lewat WhatsApp toko
+            </a>
+          )}
+
+          {!user && (
+            <p className="text-xs leading-relaxed text-stone-500">
+              Simpan tautan halaman ini (bookmark) untuk membuka balasan admin. Anda juga bisa mencarinya kembali di{" "}
+              <Link href="/pesanan-khusus" className="link">Lacak pesanan khusus</Link> dengan kode <strong>{pk.kode}</strong> dan nomor HP Anda.
             </p>
           )}
-        </section>
-      )}
+        </aside>
 
-      <section className="mt-8" aria-labelledby="judul-percakapan">
-        <h2 id="judul-percakapan" className="h-section">Percakapan</h2>
-        <ol className="mt-4 space-y-4">
-          <Gelembung dariPelanggan nama={pk.nama} waktu={pk.dikirim_pada}>
-            <p className="font-semibold">{pk.kebutuhan}</p>
-            <p className="mt-1 whitespace-pre-line">{pk.detail}</p>
-          </Gelembung>
-          {balasan.map((b) => (
-            <Gelembung key={b.id_balasan} dariPelanggan={b.pengirim === "pelanggan"} nama={b.pengirim === "admin" ? `Admin Jati Kembang (${b.nama_pengirim})` : b.nama_pengirim} waktu={b.dikirim_pada}>
-              <p className="whitespace-pre-line">{b.isi}</p>
+        <section className="min-w-0" aria-labelledby="judul-percakapan">
+          <h2 id="judul-percakapan" className="h-section">Percakapan dengan admin</h2>
+          <ol className="mt-5 space-y-4 rounded-[1.5rem] bg-stone-100/80 p-4 sm:p-6">
+            <Gelembung dariPelanggan nama={pk.nama} waktu={pk.dikirim_pada}>
+              <p className="font-semibold">{pk.kebutuhan}</p>
+              <p className="mt-1 whitespace-pre-line">{pk.detail}</p>
             </Gelembung>
-          ))}
-          {balasan.every((b) => b.pengirim !== "admin") && (
-            <li className="rounded-xl border border-dashed border-kayu-200 px-4 py-3 text-sm text-stone-500">
-              Belum ada balasan admin. Biasanya dibalas pada jam kerja; admin juga dapat menghubungi nomor {pk.no_hp}.
-            </li>
-          )}
-        </ol>
+            {balasan.map((b) => (
+              <Gelembung key={b.id_balasan} dariPelanggan={b.pengirim === "pelanggan"} nama={b.pengirim === "admin" ? `Admin Jati Kembang (${b.nama_pengirim})` : b.nama_pengirim} waktu={b.dikirim_pada}>
+                <p className="whitespace-pre-line">{b.isi}</p>
+              </Gelembung>
+            ))}
+            {balasan.every((b) => b.pengirim !== "admin") && (
+              <li className="rounded-xl border border-dashed border-kayu-300 bg-white/60 px-4 py-3 text-sm text-stone-600">
+                Belum ada balasan admin. Biasanya dibalas pada jam kerja; admin juga dapat menghubungi nomor {pk.no_hp}.
+              </li>
+            )}
+          </ol>
 
-        {tertutup ? (
-          <p className="mt-6 text-sm text-stone-600">
-            Percakapan sudah ditutup. Ada kebutuhan lain? <Link href="/tentang-kontak#tanya" className="link">Kirim pesanan khusus baru</Link>.
-          </p>
-        ) : (
-          <ActionForm action={kirimPesanPelanggan} className="card-pad mt-6 space-y-3" resetOnSuccess>
-            <input type="hidden" name="kode" value={pk.kode} />
-            <input type="hidden" name="t" value={token} />
-            <label htmlFor="isi" className="label">Kirim pesan ke admin</label>
-            <textarea id="isi" name="isi" rows={3} maxLength={2000} required placeholder="Mis. ukuran berubah menjadi 14 × 14 cm, jumlah 6 buah…" className="input" />
-            <FieldError name="isi" />
-            <div className="flex flex-wrap items-center gap-3">
+          {tertutup ? (
+            <p className="mt-6 text-sm text-stone-600">
+              Percakapan sudah ditutup. Ada kebutuhan lain? <Link href="/tentang-kontak#tanya" className="link">Kirim pesanan khusus baru</Link>.
+            </p>
+          ) : (
+            <ActionForm action={kirimPesanPelanggan} className="mt-4 space-y-3 rounded-[1.5rem] border border-kayu-100 bg-white p-5 sm:p-6" resetOnSuccess>
+              <input type="hidden" name="kode" value={pk.kode} />
+              <input type="hidden" name="t" value={token} />
+              <label htmlFor="isi" className="label">Kirim pesan ke admin</label>
+              <textarea id="isi" name="isi" rows={3} maxLength={2000} required placeholder="Mis. ukuran berubah menjadi 14 × 14 cm, jumlah 6 buah…" className="input" />
+              <FieldError name="isi" />
               <SubmitButton pendingText="Mengirim…">Kirim pesan</SubmitButton>
-              {waPerusahaan && (
-                <a href={waPerusahaan} target="_blank" rel="noopener noreferrer" className="btn-outline btn-sm gap-1.5">
-                  <Icon name="chat" className="h-4 w-4 text-green-700" /> Chat WhatsApp toko
-                </a>
-              )}
-            </div>
-          </ActionForm>
-        )}
-      </section>
+            </ActionForm>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
