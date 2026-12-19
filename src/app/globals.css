@@ -1321,3 +1321,216 @@ html::-webkit-scrollbar-track {
     transform: rotate(360deg);
   }
 }
+
+/*
+ * Pesanan saya: kartu pesanan dengan foto produk bertumpuk, bilah tahap, dan pita status berwarna.
+ * Warna mengikuti nada status yang sama dengan label (kuning menunggu, madu diproses, biru dikirim,
+ * hijau selesai, merah batal), jadi pelanggan mengenali keadaan pesanan sekilas.
+ */
+.kartu-pesanan {
+  border-left-width: 4px;
+  border-left-color: var(--color-kayu-200);
+  transition: border-color 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+.kartu-pesanan[data-nada="peringatan"] { border-left-color: #f59e0b; }
+.kartu-pesanan[data-nada="proses"] { border-left-color: var(--color-madu-400); }
+.kartu-pesanan[data-nada="info"] { border-left-color: #0ea5e9; }
+.kartu-pesanan[data-nada="sukses"] { border-left-color: #16a34a; }
+.kartu-pesanan[data-nada="bahaya"] { border-left-color: #ef4444; }
+.kartu-pesanan[data-dipilih] {
+  box-shadow: 0 0 0 2px var(--color-kayu-900), var(--shadow-serat);
+}
+@media (hover: hover) {
+  .kartu-pesanan:hover {
+    box-shadow: var(--shadow-serat);
+  }
+}
+.tumpuk-foto {
+  display: flex;
+  align-items: center;
+}
+.tumpuk-foto > * + * {
+  margin-left: -1.1rem;
+}
+.tumpuk-foto img {
+  box-shadow: 0 4px 10px -4px rgb(43 29 18 / 0.35);
+}
+.tumpuk-sisa {
+  margin-left: -1.1rem;
+  display: grid;
+  height: 3.5rem;
+  width: 3.5rem;
+  place-items: center;
+  border-radius: 0.75rem;
+  background: var(--color-kayu-900);
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px white;
+}
+.pita-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  border-radius: 1rem;
+  padding: 1rem 1.1rem;
+  background: var(--color-kayu-50);
+  color: var(--color-kayu-900);
+  box-shadow: inset 0 0 0 1px var(--color-kayu-100);
+}
+.pita-status-ikon {
+  display: grid;
+  height: 2.5rem;
+  width: 2.5rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 9999px;
+  background: var(--color-kayu-800);
+  color: white;
+}
+.pita-status[data-nada="peringatan"] { background: #fffbeb; color: #78350f; box-shadow: inset 0 0 0 1px #fde68a; }
+.pita-status[data-nada="peringatan"] .pita-status-ikon { background: #f59e0b; }
+.pita-status[data-nada="proses"] { background: color-mix(in srgb, var(--color-madu-100) 55%, white); color: var(--color-kayu-900); box-shadow: inset 0 0 0 1px var(--color-madu-300); }
+.pita-status[data-nada="proses"] .pita-status-ikon { background: var(--color-madu-500); }
+.pita-status[data-nada="info"] { background: #f0f9ff; color: #0c4a6e; box-shadow: inset 0 0 0 1px #bae6fd; }
+.pita-status[data-nada="info"] .pita-status-ikon { background: #0284c7; }
+.pita-status[data-nada="sukses"] { background: #f0fdf4; color: #14532d; box-shadow: inset 0 0 0 1px #bbf7d0; }
+.pita-status[data-nada="sukses"] .pita-status-ikon { background: #16a34a; }
+.pita-status[data-nada="bahaya"] { background: #fef2f2; color: #7f1d1d; box-shadow: inset 0 0 0 1px #fecaca; }
+.pita-status[data-nada="bahaya"] .pita-status-ikon { background: #dc2626; }
+
+/* Tahap pesanan yang sedang berjalan: cincin lembut berdenyut (hanya transform & opacity). */
+.tahap-kini::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 2px solid rgb(22 163 74 / 0.35);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tahap-kini::after {
+    animation: tahap-denyut 2.2s ease-out infinite;
+  }
+}
+@keyframes tahap-denyut {
+  0% { transform: scale(0.85); opacity: 0.9; }
+  70%, 100% { transform: scale(1.35); opacity: 0; }
+}
+
+/* Bintang rating: membesar sebentar saat dipilih, berurutan dari kiri. */
+.bintang-rating {
+  transition: transform 0.15s var(--ease-lentur), fill 0.15s, color 0.15s;
+}
+@media (hover: hover) {
+  label:hover > .bintang-rating {
+    transform: scale(1.12);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bintang-letup {
+    animation: bintang-letup 0.42s var(--ease-lentur) both;
+  }
+}
+@keyframes bintang-letup {
+  0% { transform: scale(0.6); }
+  55% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+.kartu-ulasan {
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.kartu-ulasan:focus-within {
+  border-color: var(--color-madu-300);
+  box-shadow: 0 0 0 4px rgb(229 184 104 / 0.18);
+}
+
+/* Pilihan metode bayar: kartu terpilih jelas (garis tebal, ikon berwarna), sorot lembut saat diarahkan. */
+.pilih-metode {
+  transition: border-color 0.2s, box-shadow 0.2s, translate 0.2s var(--ease-lentur);
+}
+@media (hover: hover) {
+  .pilih-metode:hover {
+    border-color: var(--color-kayu-300);
+    translate: 0 -2px;
+  }
+}
+.pilih-metode:has(:checked) {
+  border-color: var(--color-kayu-900);
+  box-shadow: 0 0 0 2px var(--color-kayu-900), var(--shadow-serat);
+}
+.pilih-metode:has(:checked) .pilih-metode-ikon {
+  background: var(--color-kayu-900);
+  color: var(--color-madu-300);
+}
+.pilih-metode:has(:focus-visible) {
+  outline: 2px solid var(--color-madu-400);
+  outline-offset: 3px;
+}
+.pilih-metode-ikon {
+  transition: background-color 0.2s, color 0.2s;
+}
+/* Pembayaran berhasil: lingkaran hijau meletup sekali, lalu centang tergambar. */
+@media (prefers-reduced-motion: no-preference) {
+  .bayar-berhasil-ikon {
+    animation: bintang-letup 0.5s var(--ease-lentur) both;
+  }
+  .bayar-berhasil ol li {
+    animation: muncul 0.5s var(--ease-lentur) both;
+  }
+  .bayar-berhasil ol li:nth-child(2) { animation-delay: 0.08s; }
+  .bayar-berhasil ol li:nth-child(3) { animation-delay: 0.16s; }
+}
+
+/*
+ * Panel admin & superadmin: lebih berdimensi tanpa berat.
+ * - cahaya hangat tipis di bagian atas area kerja (gradien statis, tidak dianimasikan);
+ * - kartu angka berwarna sesuai nada status pesanan, angka nol diredam agar yang penting menonjol;
+ * - satu kartu utama (pendapatan) berwarna kayu gelap sebagai titik fokus dashboard owner.
+ */
+.panel-ui {
+  background-image:
+    radial-gradient(56rem 20rem at 82% -7rem, rgb(229 184 104 / 0.17), transparent 70%),
+    radial-gradient(42rem 18rem at 28% -9rem, rgb(159 110 61 / 0.09), transparent 70%);
+  background-repeat: no-repeat;
+}
+.kpi {
+  overflow: hidden;
+}
+.kpi::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--nada-kpi, var(--color-kayu-200));
+  opacity: 0.85;
+}
+.kpi[data-nada="peringatan"], .kpi-ikon[data-nada="peringatan"] { --nada-kpi: #f59e0b; --nada-latar: #fffbeb; --nada-teks: #92400e; }
+.kpi[data-nada="proses"], .kpi-ikon[data-nada="proses"] { --nada-kpi: var(--color-madu-400); --nada-latar: color-mix(in srgb, var(--color-madu-100) 70%, white); --nada-teks: var(--color-kayu-800); }
+.kpi[data-nada="info"], .kpi-ikon[data-nada="info"] { --nada-kpi: #0ea5e9; --nada-latar: #f0f9ff; --nada-teks: #075985; }
+.kpi[data-nada="sukses"], .kpi-ikon[data-nada="sukses"] { --nada-kpi: #16a34a; --nada-latar: #f0fdf4; --nada-teks: #166534; }
+.kpi[data-nada] .kpi-ikon,
+.kpi-ikon[data-nada] {
+  background: var(--nada-latar);
+  color: var(--nada-teks);
+  --tw-ring-color: color-mix(in srgb, var(--nada-kpi) 30%, transparent);
+}
+.kpi[data-nol] .text-3xl {
+  color: #a8a29e;
+}
+.kpi[data-perlu="true"] .kpi-ikon {
+  background: var(--nada-kpi, var(--color-madu-400));
+  color: white;
+}
+.kpi-utama {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  padding: 1.25rem 1.5rem;
+  color: white;
+  background-color: var(--color-kayu-950);
+  background-image:
+    radial-gradient(22rem 10rem at 100% 0%, rgb(229 184 104 / 0.28), transparent 70%),
+    repeating-linear-gradient(95deg, transparent 0 9px, rgb(255 255 255 / 0.03) 9px 10px),
+    linear-gradient(160deg, var(--color-kayu-800), var(--color-kayu-950));
+  box-shadow: var(--shadow-serat);
+}

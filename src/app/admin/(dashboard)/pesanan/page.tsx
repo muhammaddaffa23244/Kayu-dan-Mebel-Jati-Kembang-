@@ -1,6 +1,6 @@
 ﻿import Link from "next/link";
 import { Badge, EmptyState } from "@/components/ui/Ui";
-import { query } from "@/lib/db";
+import { query, queryOne } from "@/lib/db";
 import { formatRupiah, formatTanggal } from "@/lib/format";
 import {
   LABEL_PENGIRIMAN,
@@ -66,9 +66,46 @@ export default async function DaftarPesananAdminPage({ searchParams }: Props) {
     params,
   );
 
+  // Jumlah per status untuk tombol filter cepat (satu kueri ringan).
+  const jumlah = await queryOne<Record<string, number>>(`SELECT
+      COUNT(*) AS semua,
+      COUNT(*) FILTER (WHERE pb.status_pembayaran = 'menunggu_verifikasi') AS verifikasi,
+      COUNT(*) FILTER (WHERE p.status_pesanan IN ('dibayar','disiapkan')) AS diproses,
+      COUNT(*) FILTER (WHERE p.status_pesanan = 'siap_diambil') AS siap_diambil,
+      COUNT(*) FILTER (WHERE p.status_pesanan = 'dikirim') AS dikirim,
+      COUNT(*) FILTER (WHERE p.status_pesanan = 'menunggu_pembayaran') AS menunggu_pembayaran,
+      COUNT(*) FILTER (WHERE p.status_pesanan = 'selesai') AS selesai,
+      COUNT(*) FILTER (WHERE p.status_pesanan = 'dibatalkan') AS dibatalkan
+    FROM pesanan p JOIN pembayaran pb ON pb.id_pesanan = p.id_pesanan`);
+  const hanyaFilterCepat = !sp.q?.trim() && !sp.terima && !dari && !sampai;
+  const cepat: { label: string; href: string; n: number; aktif: boolean; status: string }[] = [
+    { label: "Semua", href: "/admin/pesanan", n: Number(jumlah?.semua ?? 0), aktif: hanyaFilterCepat && !sp.status && !sp.bayar, status: "" },
+    { label: "Perlu verifikasi", href: "/admin/pesanan?bayar=menunggu_verifikasi", n: Number(jumlah?.verifikasi ?? 0), aktif: hanyaFilterCepat && sp.bayar === "menunggu_verifikasi" && !sp.status, status: "menunggu_verifikasi" },
+    { label: "Dibayar / disiapkan", href: "/admin/pesanan?status=diproses", n: Number(jumlah?.diproses ?? 0), aktif: hanyaFilterCepat && sp.status === "diproses" && !sp.bayar, status: "dibayar" },
+    { label: "Siap diambil", href: "/admin/pesanan?status=siap_diambil", n: Number(jumlah?.siap_diambil ?? 0), aktif: hanyaFilterCepat && sp.status === "siap_diambil" && !sp.bayar, status: "siap_diambil" },
+    { label: "Dikirim", href: "/admin/pesanan?status=dikirim", n: Number(jumlah?.dikirim ?? 0), aktif: hanyaFilterCepat && sp.status === "dikirim" && !sp.bayar, status: "dikirim" },
+    { label: "Menunggu pembayaran", href: "/admin/pesanan?status=menunggu_pembayaran", n: Number(jumlah?.menunggu_pembayaran ?? 0), aktif: hanyaFilterCepat && sp.status === "menunggu_pembayaran" && !sp.bayar, status: "menunggu_pembayaran" },
+    { label: "Selesai", href: "/admin/pesanan?status=selesai", n: Number(jumlah?.selesai ?? 0), aktif: hanyaFilterCepat && sp.status === "selesai" && !sp.bayar, status: "selesai" },
+    { label: "Dibatalkan", href: "/admin/pesanan?status=dibatalkan", n: Number(jumlah?.dibatalkan ?? 0), aktif: hanyaFilterCepat && sp.status === "dibatalkan" && !sp.bayar, status: "dibatalkan" },
+  ];
+
   return (
     <div>
       <h1 className="h-page">Daftar pesanan</h1>
+
+      <nav aria-label="Filter cepat status pesanan" className="baris-tab -mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1">
+        {cepat.map((c) => (
+          <Link
+            key={c.label}
+            href={c.href}
+            aria-current={c.aktif ? "page" : undefined}
+            className={`chip shrink-0 gap-2 px-3.5 py-1.5 text-sm ${c.aktif ? "chip-aktif" : ""} ${c.n === 0 && !c.aktif ? "opacity-60" : ""}`}
+          >
+            {c.label}
+            <span className={`min-w-6 rounded-full px-1.5 text-center text-xs font-bold tabular-nums ${c.aktif ? "bg-white/20 text-white" : "bg-kayu-100 text-kayu-800"}`}>{c.n}</span>
+          </Link>
+        ))}
+      </nav>
 
       <form method="get" className="card-pad mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
         <div className="lg:col-span-2">
@@ -128,14 +165,14 @@ export default async function DaftarPesananAdminPage({ searchParams }: Props) {
             <tbody>
               {pesanan.map((p) => (
                 <tr key={p.id_pesanan}>
-                  <td className="font-medium">{p.kode_pesanan}</td>
+                  <td className="font-semibold"><Link href={`/admin/pesanan/${p.id_pesanan}`} className="text-kayu-950 hover:text-madu-600">{p.kode_pesanan}</Link></td>
                   <td>{formatTanggal(p.tanggal_pesanan)}</td>
                   <td>{p.nama}</td>
                   <td>{LABEL_PENGIRIMAN[p.metode_pengiriman]}</td>
                   <td>{formatRupiah(p.total_harga)}</td>
                   <td><Badge status={p.status_pembayaran}>{LABEL_STATUS_PEMBAYARAN[p.status_pembayaran]}</Badge></td>
                   <td><Badge status={p.status_pesanan}>{LABEL_STATUS_PESANAN[p.status_pesanan]}</Badge></td>
-                  <td><Link href={`/admin/pesanan/${p.id_pesanan}`} className="link">Detail</Link></td>
+                  <td><Link href={`/admin/pesanan/${p.id_pesanan}`} className="btn-outline btn-sm">Detail</Link></td>
                 </tr>
               ))}
             </tbody>

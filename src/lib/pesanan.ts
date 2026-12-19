@@ -81,8 +81,11 @@ export function tahapIndex(metode: MetodePengiriman, status: StatusPesanan): num
   return timeline(metode).findIndex((t) => t.key === status);
 }
 
-export function nadaStatus(status: string): "netral" | "peringatan" | "sukses" | "bahaya" | "info" {
+export function nadaStatus(status: string): "netral" | "peringatan" | "sukses" | "bahaya" | "info" | "proses" {
   switch (status) {
+    case "dibayar":
+    case "disiapkan":
+      return "proses";
     case "menunggu_pembayaran":
     case "menunggu":
     case "menunggu_verifikasi":

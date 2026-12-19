@@ -14,6 +14,9 @@ import { formatRupiah, formatTanggal } from "@/lib/format";
 import { tagihanTerbuka } from "@/lib/payment";
 import {
   keteranganStatusPelanggan,
+  nadaStatus,
+  tahapIndex,
+  timeline,
   LABEL_METODE_PEMBAYARAN,
   LABEL_PENGIRIMAN,
   LABEL_STATUS_PEMBAYARAN,
@@ -22,7 +25,7 @@ import {
   type StatusPesanan,
 } from "@/lib/pesanan";
 import { getPembayaranBermasalah, getPesananPelanggan } from "@/lib/pesanan-data";
-import { RatingInput } from "./RatingInput";
+import { KomentarUlasan, RatingInput } from "./RatingInput";
 
 export const metadata: Metadata = { title: "Pesanan saya & ulasan", robots: { index: false } };
 
@@ -43,6 +46,7 @@ export default async function PesananSayaPage({ searchParams }: Props) {
   const filter: Filter = sp.filter && sp.filter in FILTER ? (sp.filter as Filter) : "semua";
 
   const daftar = await query<{
+    id_pesanan: number;
     kode_pesanan: string;
     tanggal_pesanan: Date;
     metode_pengiriman: MetodePengiriman;
@@ -55,7 +59,7 @@ export default async function PesananSayaPage({ searchParams }: Props) {
     referensi_trx: string | null;
     batas_bayar: Date | null;
   }>(
-    `SELECT p.kode_pesanan, p.tanggal_pesanan, p.metode_pengiriman, pb.metode_pembayaran, p.total_harga, p.status_pesanan,
+    `SELECT p.id_pesanan, p.kode_pesanan, p.tanggal_pesanan, p.metode_pengiriman, pb.metode_pembayaran, p.total_harga, p.status_pesanan,
             pb.status_pembayaran, pb.referensi_trx, pb.batas_bayar,
             (SELECT COUNT(DISTINCT dp.id_produk) FROM detail_pesanan dp WHERE dp.id_pesanan = p.id_pesanan) AS jumlah_produk,
             (SELECT COUNT(*) FROM ulasan u WHERE u.id_pesanan = p.id_pesanan) AS jumlah_diulas
@@ -64,6 +68,18 @@ export default async function PesananSayaPage({ searchParams }: Props) {
      ORDER BY p.id_pesanan DESC`,
     [user.id],
   );
+
+  // Foto & nama produk tiap pesanan di daftar: pelanggan mengenali pesanannya dari barangnya, bukan dari kodenya.
+  const barisProduk = daftar.length
+    ? await query<{ id_pesanan: number; nama_produk: string; gambar: string | null; alt_gambar: string | null }>(
+        `SELECT dp.id_pesanan, pr.nama_produk, pr.gambar, pr.alt_gambar
+         FROM detail_pesanan dp JOIN produk pr ON pr.id_produk = dp.id_produk
+         WHERE dp.id_pesanan IN (${daftar.map(() => "?").join(",")}) ORDER BY dp.id_detail_pesanan`,
+        daftar.map((d) => d.id_pesanan),
+      )
+    : [];
+  const produkPer = new Map<number, typeof barisProduk>();
+  for (const b of barisProduk) produkPer.set(b.id_pesanan, [...(produkPer.get(b.id_pesanan) ?? []), b]);
 
   const detail = sp.kode ? await getPesananPelanggan(sp.kode, user.id) : null;
   const ulasanDetail = detail
@@ -107,34 +123,70 @@ export default async function PesananSayaPage({ searchParams }: Props) {
         </div>
       ) : (
         <ul className="mt-5 space-y-3">
-          {daftar.map((d) => {
+          {daftar.map((d, urut) => {
             const belumDiulas = d.status_pesanan === "selesai" ? d.jumlah_produk - d.jumlah_diulas : 0;
+            const produk = produkPer.get(d.id_pesanan) ?? [];
+            const tahap = timeline(d.metode_pengiriman);
+            const idx = tahapIndex(d.metode_pengiriman, d.status_pesanan);
+            const dipilih = detail?.kode_pesanan === d.kode_pesanan;
             return (
               <li
                 key={d.kode_pesanan}
-                className={`card flex flex-wrap items-center gap-x-6 gap-y-3 p-4 ${detail?.kode_pesanan === d.kode_pesanan ? "border-kayu-900 ring-1 ring-kayu-900" : ""}`}
+                className="kartu-pesanan card muncul p-4 sm:p-5"
+                data-dipilih={dipilih || undefined}
+                data-nada={nadaStatus(d.status_pesanan)}
+                style={{ animationDelay: `${Math.min(urut, 6) * 45}ms` }}
               >
-                <div className="min-w-36">
-                  <p className="font-semibold text-kayu-950">{d.kode_pesanan}</p>
-                  <p className="text-xs text-stone-500">{formatTanggal(d.tanggal_pesanan)}</p>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                  <div className="tumpuk-foto" aria-hidden>
+                    {produk.slice(0, 3).map((pr, i) => (
+                      <ProductImage key={i} produk={pr} alt="" className="h-14 w-14 rounded-xl ring-2 ring-white" width={112} height={112} sizes="56px" />
+                    ))}
+                    {produk.length > 3 && <span className="tumpuk-sisa">+{produk.length - 3}</span>}
+                  </div>
+                  <div className="min-w-0 flex-1 basis-52">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                      <p className="font-semibold text-kayu-950">{d.kode_pesanan}</p>
+                      <Badge status={d.status_pesanan}>{LABEL_STATUS_PESANAN[d.status_pesanan]}</Badge>
+                    </div>
+                    <p className="mt-1 truncate text-sm text-kayu-900">
+                      {produk[0]?.nama_produk ?? "Pesanan"}
+                      {produk.length > 1 && <span className="text-stone-500"> dan {produk.length - 1} produk lain</span>}
+                    </p>
+                    <p className="mt-0.5 text-xs text-stone-500">
+                      {formatTanggal(d.tanggal_pesanan)} • {LABEL_PENGIRIMAN[d.metode_pengiriman]} •{" "}
+                      {d.metode_pembayaran ? LABEL_METODE_PEMBAYARAN[d.metode_pembayaran] : "Metode bayar belum dipilih"}
+                    </p>
+                  </div>
+                  <div className="text-left sm:text-right">
+                    <p className="text-xs text-stone-500">Total</p>
+                    <p className="text-lg font-bold tabular-nums text-kayu-800">{formatRupiah(d.total_harga)}</p>
+                  </div>
                 </div>
-                <div className="min-w-32 text-sm">
-                  <p className="text-xs text-stone-500">Penerimaan</p>
-                  <p>{LABEL_PENGIRIMAN[d.metode_pengiriman]}</p>
-                </div>
-                <div className="min-w-32 text-sm">
-                  <p className="text-xs text-stone-500">Metode bayar</p>
-                  <p>{d.metode_pembayaran ? LABEL_METODE_PEMBAYARAN[d.metode_pembayaran] : "Belum dipilih"}</p>
-                </div>
-                <div className="min-w-28 text-sm">
-                  <p className="text-xs text-stone-500">Total</p>
-                  <p className="font-bold text-kayu-800">{formatRupiah(d.total_harga)}</p>
-                </div>
-                <div className="flex flex-col items-start gap-1">
-                  <Badge status={d.status_pesanan}>{LABEL_STATUS_PESANAN[d.status_pesanan]}</Badge>
-                  {belumDiulas > 0 && <span className="text-xs font-medium text-madu-600">{belumDiulas} produk belum diulas</span>}
-                </div>
-                <div className="ml-auto flex flex-wrap gap-2">
+
+                {idx >= 0 && (
+                  <div className="mt-4">
+                    <div className="flex gap-1" aria-hidden>
+                      {tahap.map((t, i) => (
+                        <span key={t.key} className={`h-1.5 flex-1 rounded-full ${i <= idx ? "bg-green-600" : "bg-kayu-100"}`} />
+                      ))}
+                    </div>
+                    <p className="mt-1.5 text-xs text-stone-600">
+                      Tahap {idx + 1} dari {tahap.length}: <strong className="font-semibold text-kayu-900">{tahap[idx].label}</strong>
+                      {belumDiulas > 0 && <span className="font-medium text-madu-600"> • {belumDiulas} produk belum diulas</span>}
+                    </p>
+                  </div>
+                )}
+                {d.status_pesanan === "menunggu_pembayaran" && (
+                  <p className="mt-3 flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-200">
+                    <Icon name="jam" className="h-4 w-4 shrink-0" />
+                    {d.batas_bayar && tagihanTerbuka(d)
+                      ? <>Tagihan berlaku sampai {formatTanggal(d.batas_bayar, true)} WIB.</>
+                      : <>Pesanan diproses setelah pembayaran selesai.</>}
+                  </p>
+                )}
+
+                <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-kayu-100 pt-3">
                   {d.status_pesanan === "menunggu_pembayaran" ? (
                     <Link href={`/pembayaran/${d.kode_pesanan}`} className="btn-accent btn-sm">
                       {tagihanTerbuka(d) ? "Lanjutkan pembayaran" : "Bayar sekarang"}
@@ -146,7 +198,9 @@ export default async function PesananSayaPage({ searchParams }: Props) {
                       <Icon name="bintang" className="h-4 w-4" /> Beri ulasan
                     </Link>
                   ) : null}
-                  <Link href={linkDetail(d.kode_pesanan)} className="btn-outline btn-sm">Lihat detail</Link>
+                  <Link href={linkDetail(d.kode_pesanan)} className="btn-outline btn-sm" aria-current={dipilih ? "true" : undefined}>
+                    {dipilih ? "Sedang dilihat" : "Lihat detail"}
+                  </Link>
                 </div>
               </li>
             );
@@ -201,15 +255,31 @@ export default async function PesananSayaPage({ searchParams }: Props) {
 
           <TahapanPesanan metode={detail.metode_pengiriman} status={detail.status_pesanan} />
 
-          <p className="mt-5 rounded-xl border border-kayu-100 bg-kayu-50 p-4 text-sm text-kayu-900">
-            <strong>Status saat ini:</strong> {keteranganStatusPelanggan(detail)}
-            {perusahaan && (
-              <span className="mt-1 block text-stone-600">
-                Lokasi pengambilan: {perusahaan.alamat}
-                {perusahaan.no_telepon ? ` • Telepon ${perusahaan.no_telepon}` : ""}
-              </span>
-            )}
-          </p>
+          <div className="pita-status mt-5" data-nada={nadaStatus(detail.status_pesanan)}>
+            <span className="pita-status-ikon" aria-hidden>
+              <Icon
+                name={
+                  detail.status_pesanan === "selesai" ? "centang"
+                  : detail.status_pesanan === "dikirim" ? "truk"
+                  : detail.status_pesanan === "siap_diambil" ? "toko"
+                  : detail.status_pesanan === "menunggu_pembayaran" ? "jam"
+                  : detail.status_pesanan === "dibatalkan" ? "tutup"
+                  : "paket"
+                }
+                className="h-5 w-5"
+              />
+            </span>
+            <div className="min-w-0 text-sm">
+              <p className="font-semibold">{LABEL_STATUS_PESANAN[detail.status_pesanan]}</p>
+              <p className="mt-0.5 opacity-90">{keteranganStatusPelanggan(detail)}</p>
+              {perusahaan && (
+                <p className="mt-1 opacity-80">
+                  Lokasi pengambilan: {perusahaan.alamat}
+                  {perusahaan.no_telepon ? ` • Telepon ${perusahaan.no_telepon}` : ""}
+                </p>
+              )}
+            </div>
+          </div>
 
           {detail.status_pesanan === "dikirim" && detail.metode_pengiriman === "pengantaran" && (
             <form id="konfirmasi" action={konfirmasiDiterima} className="mt-4 flex scroll-mt-36 flex-wrap items-center gap-3 rounded-xl border-2 border-madu-300 bg-madu-100/40 p-4">
@@ -282,7 +352,7 @@ export default async function PesananSayaPage({ searchParams }: Props) {
                 {detail.items.map((i) => {
                   const u = ulasanPer.get(i.id_produk);
                   return u ? (
-                    <div key={i.id_produk} className="flex gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm">
+                    <div key={i.id_produk} className="muncul flex gap-3 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm">
                       <ProductImage produk={i} className="w-16 shrink-0 self-start rounded-lg" width={80} height={60} />
                       <div>
                         <p className="font-semibold">{i.nama_produk}</p>
@@ -292,7 +362,7 @@ export default async function PesananSayaPage({ searchParams }: Props) {
                       </div>
                     </div>
                   ) : (
-                    <ActionForm key={i.id_produk} action={kirimUlasan} className="space-y-3 rounded-xl border border-kayu-100 p-4">
+                    <ActionForm key={i.id_produk} action={kirimUlasan} className="kartu-ulasan space-y-3 rounded-2xl border border-kayu-100 bg-white p-4 sm:p-5">
                       <div className="flex items-center gap-3">
                         <ProductImage produk={i} className="w-16 shrink-0 rounded-lg" width={80} height={60} />
                         <p className="font-semibold">{i.nama_produk}</p>
@@ -302,8 +372,7 @@ export default async function PesananSayaPage({ searchParams }: Props) {
                       <RatingInput />
                       <FieldError name="rating" />
                       <div>
-                        <label htmlFor={`komentar-${i.id_produk}`} className="label">Komentar *</label>
-                        <textarea id={`komentar-${i.id_produk}`} name="komentar" rows={3} minLength={3} maxLength={1000} required placeholder="Tuliskan pengalaman Anda terhadap produk…" className="input" />
+                        <KomentarUlasan id={`komentar-${i.id_produk}`} />
                         <FieldError name="komentar" />
                       </div>
                       <SubmitButton className="btn-dark btn-sm">Kirim ulasan</SubmitButton>

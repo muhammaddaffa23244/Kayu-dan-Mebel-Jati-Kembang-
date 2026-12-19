@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { kembalikanKeKeranjang } from "@/actions/keranjang";
 import { bacaNotif, COOKIE_NOTIF, idNotif, type Nada, type Notif } from "@/lib/notif";
 
 const EVENT = "jk:notif";
-const MAKS_TAMPIL = 3;
+const MAKS_TAMPIL = 2;
 const DURASI: Record<Nada, number> = { sukses: 4500, peringatan: 6500, bahaya: 7000 };
 
 /** true di dalam <Notifikasi> (halaman pelanggan); dipakai ActionForm agar pesan sukses tidak dobel. */
@@ -18,7 +19,7 @@ export function notif(n: Omit<Notif, "id"> & { id?: string }) {
   window.dispatchEvent(new CustomEvent<Notif>(EVENT, { detail: { id: n.id ?? idNotif(), ...n } }));
 }
 
-type Item = Notif & { kunci: string; keluar?: boolean; versi?: number };
+type Item = Notif & { kunci: string; keluar?: boolean; versi?: number; halaman?: string };
 
 const SUDAH = "jk_notif_tampil";
 function sudahTampil(id: string): boolean {
@@ -48,6 +49,20 @@ export function Notifikasi({
 }) {
   const [items, setItems] = useState<Item[]>([]);
   const [jeda, setJeda] = useState(false);
+  const pathname = usePathname();
+  const [halamanLalu, setHalamanLalu] = useState(pathname);
+  // Pindah halaman: peringatan/galat milik halaman sebelumnya ditutup (mis. "Data pendaftaran belum lengkap"
+  // tidak ikut tampil di halaman login setelah pendaftaran berhasil). Disesuaikan saat render, bukan di efek.
+  if (halamanLalu !== pathname) {
+    setHalamanLalu(pathname);
+    setItems((s) => s.map((i) => (!i.keluar && i.nada !== "sukses" && i.halaman && i.halaman !== pathname ? { ...i, keluar: true } : i)));
+  }
+  // Kartu yang sedang keluar dibuang dari daftar setelah animasinya selesai.
+  useEffect(() => {
+    if (!items.some((i) => i.keluar)) return;
+    const id = window.setTimeout(() => setItems((x) => x.filter((i) => !i.keluar)), 360);
+    return () => window.clearTimeout(id);
+  }, [items]);
 
   const tutup = useCallback((kunci: string) => {
     setItems((s) => s.map((i) => (i.kunci === kunci ? { ...i, keluar: true } : i)));
@@ -62,13 +77,16 @@ export function Notifikasi({
         const lama = n.grup ? s.find((i) => i.grup === n.grup && !i.keluar) : undefined;
         // Kartu tetap di tempatnya; hanya isi, ikon, dan bilah waktu yang diulang.
         if (lama) return s.map((i) => (i === lama ? { ...n, kunci: lama.kunci, versi: (lama.versi ?? 0) + 1 } : i));
-        const aktif = s.filter((i) => !i.keluar);
-        const kelebihan = aktif.length >= MAKS_TAMPIL ? aktif.slice(0, aktif.length - MAKS_TAMPIL + 1).map((i) => i.kunci) : [];
+        // Kabar sukses baru menggantikan kabar sukses sebelumnya: yang relevan hanya langkah terakhir
+        // (mis. "Pembayaran berhasil" tidak perlu ditemani "Pesanan dibuat" dan "QRIS dipilih").
+        const usang = n.nada === "sukses" ? s.filter((i) => !i.keluar && i.nada === "sukses").map((i) => i.kunci) : [];
+        const aktif = s.filter((i) => !i.keluar && !usang.includes(i.kunci));
+        const kelebihan = [...usang, ...(aktif.length >= MAKS_TAMPIL ? aktif.slice(0, aktif.length - MAKS_TAMPIL + 1).map((i) => i.kunci) : [])];
         kelebihan.forEach((k) => window.setTimeout(() => setItems((x) => x.filter((i) => i.kunci !== k)), 340));
-        return [...s.map((i) => (kelebihan.includes(i.kunci) ? { ...i, keluar: true } : i)), { ...n, kunci }];
+        return [...s.map((i) => (kelebihan.includes(i.kunci) ? { ...i, keluar: true } : i)), { ...n, kunci, halaman: pathname }];
       });
     },
-    [],
+    [pathname],
   );
 
   // Notifikasi dari browser (ActionForm, dll.)

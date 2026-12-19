@@ -121,32 +121,32 @@ export default async function DashboardSuperadminPage() {
 
       {/* Angka utama bulan berjalan */}
       <section aria-label="Ringkasan bulan berjalan" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="card-pad">
-          <p className="text-xs text-stone-500">Pendapatan lunas bulan ini</p>
-          <p className="mt-1 font-display text-2xl font-bold text-kayu-950">{formatRupiah(r.totalDibayar)}</p>
+        <div className="kpi-utama">
+          <p className="text-xs text-kayu-200">Pendapatan lunas bulan ini</p>
+          <p className="mt-1 font-display text-[1.7rem] font-bold leading-tight text-madu-300">{formatRupiah(r.totalDibayar)}</p>
           {banding ? (
-            <p className="mt-1 flex items-center gap-1 text-xs text-stone-600">
-              <span aria-hidden className={banding.arah === "naik" ? "text-green-700" : banding.arah === "turun" ? "text-red-700" : ""}>
+            <p className="mt-1 flex items-center gap-1 text-xs text-kayu-100">
+              <span aria-hidden className={banding.arah === "naik" ? "text-green-300" : banding.arah === "turun" ? "text-red-300" : ""}>
                 {banding.arah === "naik" ? "▲" : banding.arah === "turun" ? "▼" : "■"}
               </span>
               {banding.teks}
             </p>
           ) : (
-            <p className="mt-1 text-xs text-stone-500">Termasuk biaya pengantaran {formatRupiah(r.totalOngkir)}</p>
+            <p className="mt-1 text-xs text-kayu-200">Termasuk biaya pengantaran {formatRupiah(r.totalOngkir)}</p>
           )}
         </div>
         <div className="card-pad">
-          <p className="text-xs text-stone-500">Pesanan lunas bulan ini</p>
+          <p className="flex items-center gap-2 text-xs text-stone-500"><span className="kpi-ikon h-7 w-7" data-nada="proses"><Icon name="paket" className="h-4 w-4" aria-hidden /></span>Pesanan lunas bulan ini</p>
           <p className="mt-1 font-display text-2xl font-bold text-kayu-950">{r.jumlahPesanan}</p>
           <p className="mt-1 text-xs text-stone-500">{r.pengantaran} diantar • {r.pickup} pickup</p>
         </div>
         <div className="card-pad">
-          <p className="text-xs text-stone-500">Rata-rata nilai pesanan</p>
+          <p className="flex items-center gap-2 text-xs text-stone-500"><span className="kpi-ikon h-7 w-7" data-nada="info"><Icon name="grafik" className="h-4 w-4" aria-hidden /></span>Rata-rata nilai pesanan</p>
           <p className="mt-1 font-display text-2xl font-bold text-kayu-950">{r.jumlahPesanan ? formatRupiah(Math.round(r.totalDibayar / r.jumlahPesanan)) : "–"}</p>
           <p className="mt-1 text-xs text-stone-500">Penjualan produk {formatRupiah(r.penjualanProduk)}</p>
         </div>
         <Link href="/admin/ulasan" className="card-pad group block transition hover:-translate-y-0.5 hover:shadow-md">
-          <p className="text-xs text-stone-500">Kepuasan pelanggan</p>
+          <p className="flex items-center gap-2 text-xs text-stone-500"><span className="kpi-ikon h-7 w-7" data-nada="peringatan"><Icon name="bintang" className="h-4 w-4" aria-hidden /></span>Kepuasan pelanggan</p>
           <p className="mt-1 flex items-center gap-2 font-display text-2xl font-bold text-kayu-950">
             {ulasan.rata ? ulasan.rata.toFixed(1) : "–"}
             {ulasan.rata ? <Stars value={ulasan.rata} /> : null}

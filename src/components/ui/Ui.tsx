@@ -9,11 +9,23 @@ const NADA = {
   sukses: "bg-green-50 text-green-800 border-green-200",
   bahaya: "bg-red-50 text-red-800 border-red-200",
   info: "bg-sky-50 text-sky-800 border-sky-200",
+  proses: "bg-madu-100/60 text-kayu-800 border-madu-300/70",
+};
+
+/** Warna titik di depan label status: memberi isyarat cepat tanpa harus membaca teksnya. */
+const TITIK = {
+  netral: "bg-stone-400",
+  peringatan: "bg-amber-500",
+  sukses: "bg-green-600",
+  bahaya: "bg-red-500",
+  info: "bg-sky-500",
+  proses: "bg-madu-500",
 };
 
 export function Badge({ status, children }: { status: string; children: ReactNode }) {
   return (
-    <span className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${NADA[nadaStatus(status)]}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border py-0.5 pl-2 pr-2.5 text-xs font-semibold ${NADA[nadaStatus(status)]}`}>
+      <span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${TITIK[nadaStatus(status)]}`} />
       {children}
     </span>
   );

@@ -5,6 +5,7 @@ import { periksaStatusPembayaran, pilihMetodePembayaran, simulasiPembayaran, ung
 import { TrackEvent } from "@/components/Analytics";
 import { BatalkanPesanan, bisaDibatalkan } from "@/components/BatalkanPesanan";
 import { RingkasanPesanan } from "@/components/RingkasanPesanan";
+import { SisaWaktu } from "@/components/SisaWaktu";
 import { ActionForm, SubmitButton } from "@/components/ui/ActionForm";
 import { PendingButton } from "@/components/ui/ConfirmButton";
 import { Icon, type IconName } from "@/components/ui/Icon";
@@ -13,7 +14,7 @@ import { requireUser } from "@/lib/auth";
 import { getPengaturan, getPerusahaan } from "@/lib/data";
 import { formatRupiah, formatTanggal } from "@/lib/format";
 import { batasBayar, getGatewayStatus, paymentMode, tagihanTerbuka, terapkanHasilPembayaran } from "@/lib/payment";
-import { LABEL_METODE_PEMBAYARAN, LABEL_STATUS_PEMBAYARAN } from "@/lib/pesanan";
+import { LABEL_METODE_PEMBAYARAN, LABEL_STATUS_PEMBAYARAN, timeline } from "@/lib/pesanan";
 import { type DetailPesanan, getPesananPelanggan } from "@/lib/pesanan-data";
 
 export const metadata: Metadata = { title: "Pembayaran", robots: { index: false } };
@@ -91,12 +92,29 @@ export default async function PembayaranPage({ params, searchParams }: Props) {
                       }}
                     />
                   )}
-                  <div className="flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-green-900">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-600 text-white"><Icon name="centang" className="h-6 w-6" /></span>
-                    <p className="text-sm">
-                      <strong className="block text-base">Pembayaran berhasil</strong>
-                      Dibayar pada {formatTanggal(p.tanggal_bayar, true)}. Pesanan akan diproses oleh perusahaan.
-                    </p>
+                  <div className="bayar-berhasil rounded-2xl border border-green-200 bg-gradient-to-b from-green-50 to-white p-5 text-green-950">
+                    <div className="flex items-start gap-4">
+                      <span className="bayar-berhasil-ikon flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-green-600 text-white" aria-hidden>
+                        <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+                          <path className="notif-centang" d="m5 12.5 4.5 4.5L19 7.5" />
+                        </svg>
+                      </span>
+                      <div className="text-sm">
+                        <p className="font-display text-xl font-semibold">Pembayaran berhasil</p>
+                        <p className="mt-0.5 text-green-900/90">Dibayar pada {formatTanggal(p.tanggal_bayar, true)}. Terima kasih, pesanan Anda masuk ke antrean Jati Kembang.</p>
+                      </div>
+                    </div>
+                    <ol className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3" aria-label="Langkah berikutnya">
+                      {timeline(p.metode_pengiriman).slice(1, 4).map((t, i) => (
+                        <li key={t.key} className="flex items-center gap-2.5 rounded-xl bg-white/80 px-3 py-2.5 text-xs text-stone-700 ring-1 ring-green-100">
+                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-green-100 text-[11px] font-bold text-green-800">{i + 2}</span>
+                          <span>
+                            <strong className="block text-[13px] text-kayu-950">{t.label}</strong>
+                            {i === 0 ? "Tim kami menyiapkan barang" : i === 1 ? (p.metode_pengiriman === "pickup" ? "Anda mendapat kabar di Pesanan saya" : "Barang diantar ke alamat Anda") : p.metode_pengiriman === "pickup" ? "Ambil di lokasi kami" : "Konfirmasi di Pesanan saya"}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Link href={`/invoice/${p.kode_pesanan}`} className="btn-accent">Lihat invoice</Link>
@@ -151,7 +169,7 @@ export default async function PembayaranPage({ params, searchParams }: Props) {
               <div className="flex flex-wrap items-center justify-between gap-3 bg-kayu-900 px-6 py-4 text-white">
                 <h2 className="font-display text-xl">Selesaikan pembayaran</h2>
                 <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-sm">
-                  <Icon name="jam" className="h-4 w-4" /> Sisa waktu {sisaWaktu(batas!)}
+                  <Icon name="jam" className="h-4 w-4" /> Sisa waktu <SisaWaktu batas={batas!.toISOString()} awal={new Date().toISOString()} />
                 </span>
               </div>
               <div className="space-y-4 p-6">
@@ -257,12 +275,6 @@ export default async function PembayaranPage({ params, searchParams }: Props) {
   );
 }
 
-function sisaWaktu(batas: Date): string {
-  const menit = Math.max(0, Math.round((batas.getTime() - Date.now()) / 60_000));
-  const jam = Math.floor(menit / 60);
-  return jam > 0 ? `${jam} jam ${menit % 60} menit` : `${menit} menit`;
-}
-
 function PilihMetode({ p, adaTransfer }: { p: DetailPesanan; adaTransfer: boolean }) {
   return (
     <ActionForm action={pilihMetodePembayaran} className="mt-4 space-y-3">
@@ -270,14 +282,14 @@ function PilihMetode({ p, adaTransfer }: { p: DetailPesanan; adaTransfer: boolea
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {(
           [
-            ["qris", "QRIS", "Pindai kode QR", "cari"],
+            ["qris", "QRIS", "Pindai kode QR", "qr"],
             ["virtual_account", "Virtual Account", "Transfer lewat bank", "kartu"],
-            ["e_wallet", "E-Wallet", "Dompet digital", "struk"],
+            ["e_wallet", "E-Wallet", "Dompet digital", "dompet"],
           ] as const
         ).map(([v, l, d, ikon]) => (
-          <label key={v} className="card flex cursor-pointer flex-col gap-2 p-4 text-sm transition hover:border-kayu-300 has-[:checked]:border-kayu-900 has-[:checked]:ring-2 has-[:checked]:ring-kayu-900">
+          <label key={v} className="pilih-metode card flex cursor-pointer flex-col gap-2 p-4 text-sm">
             <span className="flex items-center justify-between">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-kayu-100 text-kayu-800"><Icon name={ikon as IconName} className="h-5 w-5" /></span>
+              <span className="pilih-metode-ikon flex h-10 w-10 items-center justify-center rounded-xl bg-kayu-100 text-kayu-800"><Icon name={ikon as IconName} className="h-5 w-5" /></span>
               <input type="radio" name="metode" value={v} defaultChecked={p.metode_pembayaran === v} className="h-4 w-4 accent-kayu-900" />
             </span>
             <span><strong>{l}</strong><br /><span className="text-xs text-stone-500">{d}</span></span>

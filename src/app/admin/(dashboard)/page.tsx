@@ -73,14 +73,14 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
      FROM pesanan p JOIN "user" u ON u.id_user = p.id_user ORDER BY p.id_pesanan DESC LIMIT 8`,
   );
 
-  // [label, jumlah, tautan, ikon, perlu tindakan admin bila > 0]
-  const kartu: [string, number, string, IconName, boolean][] = [
-    ["Perlu verifikasi transfer", Number(ringkas?.verifikasi ?? 0), "/admin/pesanan?bayar=menunggu_verifikasi", "kartu", true],
-    ["Dibayar / disiapkan", Number(ringkas?.perlu_diproses ?? 0), "/admin/pesanan?status=diproses", "paket", true],
-    ["Siap diambil (pickup)", Number(ringkas?.siap_diambil ?? 0), "/admin/pesanan?status=siap_diambil", "toko", false],
-    ["Sedang dikirim", Number(ringkas?.dikirim ?? 0), "/admin/pesanan?status=dikirim", "truk", false],
-    ["Menunggu pembayaran", Number(ringkas?.menunggu_bayar ?? 0), "/admin/pesanan?status=menunggu_pembayaran", "jam", false],
-    ["Pesanan selesai", Number(ringkas?.selesai ?? 0), "/admin/pesanan?status=selesai", "centang", false],
+  // [label, jumlah, tautan, ikon, perlu tindakan admin bila > 0, nada warna = sama dengan label status pesanan]
+  const kartu: [string, number, string, IconName, boolean, string][] = [
+    ["Perlu verifikasi transfer", Number(ringkas?.verifikasi ?? 0), "/admin/pesanan?bayar=menunggu_verifikasi", "kartu", true, "peringatan"],
+    ["Dibayar / disiapkan", Number(ringkas?.perlu_diproses ?? 0), "/admin/pesanan?status=diproses", "paket", true, "proses"],
+    ["Siap diambil (pickup)", Number(ringkas?.siap_diambil ?? 0), "/admin/pesanan?status=siap_diambil", "toko", false, "info"],
+    ["Sedang dikirim", Number(ringkas?.dikirim ?? 0), "/admin/pesanan?status=dikirim", "truk", false, "info"],
+    ["Menunggu pembayaran", Number(ringkas?.menunggu_bayar ?? 0), "/admin/pesanan?status=menunggu_pembayaran", "jam", false, "peringatan"],
+    ["Pesanan selesai", Number(ringkas?.selesai ?? 0), "/admin/pesanan?status=selesai", "centang", false, "sukses"],
   ];
 
   return (
@@ -112,8 +112,8 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
       </div>
 
       <section aria-label="Ringkasan status pesanan" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        {kartu.map(([label, n, href, ikon, perlu]) => (
-          <Link key={label} href={href} className="kpi" data-perlu={perlu && n > 0}>
+        {kartu.map(([label, n, href, ikon, perlu, nada], i) => (
+          <Link key={label} href={href} className="kpi muncul" data-perlu={perlu && n > 0} data-nada={nada} data-nol={n === 0 || undefined} style={{ animationDelay: `${i * 40}ms` }}>
             <span className="kpi-ikon"><Icon name={ikon} className="h-[18px] w-[18px]" aria-hidden /></span>
             <span>
               <span className="block text-3xl leading-none font-semibold text-kayu-950">{n}</span>
