@@ -105,7 +105,7 @@ export function ProductCard({
         </Link>
       </div>
       <div className="flex flex-1 flex-col px-1.5 pb-2 pt-3 sm:px-2.5 sm:pb-2.5 sm:pt-3.5">
-        <Heading className="font-display text-xl leading-[1.15] text-kayu-950 sm:text-2xl">
+        <Heading className="text-balance font-display text-lg leading-[1.2] text-kayu-950 sm:text-xl">
           {lihatCepat ? (
             <LihatCepat className={kelasTautan} produk={keDataLihatCepat(produk)}>
               {produk.nama_produk}
@@ -116,7 +116,12 @@ export function ProductCard({
             </Link>
           )}
         </Heading>
-        <p className="mt-1 text-xs text-stone-500">Ukuran {produk.ukuran}</p>
+        {produk.ukuran && (
+          <p className="penggaris mt-2" title="Ukuran produk">
+            {/^\d/.test(produk.ukuran) ? <span className="sr-only">Ukuran </span> : "Ukuran "}
+            {produk.ukuran}
+          </p>
+        )}
         {produk.jumlah_ulasan > 0 && produk.rating_rata !== null && (
           <p className="mt-1.5 flex items-center gap-1 text-xs text-stone-600">
             <Stars value={Number(produk.rating_rata)} /> ({produk.jumlah_ulasan})

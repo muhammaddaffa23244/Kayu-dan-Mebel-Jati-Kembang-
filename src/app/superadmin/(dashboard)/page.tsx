@@ -1,6 +1,7 @@
 ﻿import Link from "next/link";
 import { AktivitasTerbaru } from "@/components/panel/AktivitasTerbaru";
 import { GrafikPendapatan } from "@/components/panel/GrafikPendapatan";
+import { PitaSapaan } from "@/components/panel/PitaSapaan";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Stars } from "@/components/ui/Ui";
 import { requireSuperadmin } from "@/lib/auth";
@@ -20,13 +21,6 @@ import {
 
 const ALUR: StatusPesanan[] = ["menunggu_pembayaran", "dibayar", "disiapkan", "dikirim", "siap_diambil", "selesai"];
 
-function sapaan(jam: number): string {
-  if (jam < 11) return "Selamat pagi";
-  if (jam < 15) return "Selamat siang";
-  if (jam < 19) return "Selamat sore";
-  return "Selamat malam";
-}
-
 /** "naik 12% dari Nov 2026" / "turun 8% …" / "sama dengan …" — perbandingan dengan bulan sebelumnya. */
 function perbandingan(kini: number, lalu: number, bulanLalu: string): { teks: string; arah: "naik" | "turun" | "sama" } | null {
   if (lalu === 0) return kini > 0 ? { teks: `${bulanLalu}: belum ada pendapatan`, arah: "naik" } : null;
@@ -41,7 +35,6 @@ export default async function DashboardSuperadminPage() {
   const now = new Date();
   const sampai = toDateInput(now);
   const dari = sampai.slice(0, 8) + "01";
-  const jam = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Jakarta" }).format(now));
 
   const [laporan, bulanan, status, terlaris, ulasan, kelengkapan, akun, pertanyaan, aktivitas] = await Promise.all([
     getLaporan(dari, sampai),
@@ -76,19 +69,24 @@ export default async function DashboardSuperadminPage() {
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm text-stone-500">{sapaan(jam)}, {owner.nama}</p>
-          <h1 className="h-page">Dashboard manajemen</h1>
-          <p className="mt-1 text-sm text-stone-500">Bulan berjalan: {formatTanggal(dari)} – {formatTanggal(sampai)}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/admin" className="btn-outline">Panel operasional</Link>
-          <Link href="/superadmin/laporan" className="btn-dark">
-            <Icon name="grafik" className="h-4 w-4" /> Buka laporan
-          </Link>
-        </div>
-      </header>
+      <PitaSapaan
+        nama={owner.nama}
+        judul="Dashboard manajemen"
+        inti={
+          perhatian.length
+            ? `${perhatian.length} hal perlu perhatian Anda, rinciannya ada di bawah.`
+            : "Semua berjalan normal. Tidak ada yang menunggu keputusan Anda."
+        }
+        keterangan={<>Bulan berjalan: {formatTanggal(dari)} – {formatTanggal(sampai)}</>}
+        aksi={
+          <>
+            <Link href="/admin" className="btn-light">Panel operasional</Link>
+            <Link href="/superadmin/laporan" className="btn-accent">
+              <Icon name="grafik" className="h-4 w-4" /> Buka laporan
+            </Link>
+          </>
+        }
+      />
 
       {/* Hal yang menunggu tindakan — hanya muncul bila ada. */}
       {perhatian.length > 0 ? (

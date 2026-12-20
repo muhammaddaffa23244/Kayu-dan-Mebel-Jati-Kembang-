@@ -13,6 +13,7 @@ import { jsonLdToko } from "@/lib/json-ld";
 import { PERJALANAN, TAHUN_MULAI, lamaUsaha } from "@/lib/sejarah";
 import { TanyaJawab } from "@/components/TanyaJawab";
 import { TabBelanja } from "@/components/TabBelanja";
+import { HeroTumpuk } from "@/components/HeroTumpuk";
 import { buildMetadata, getSeoByUrl } from "@/lib/seo";
 
 /*
@@ -234,6 +235,12 @@ export default async function BerandaPage() {
     return { ...b, jumlah: isi.length, daftar: selangSeling(isi, 4), href: `/katalog?${qs}` };
   }).filter((b) => b.jumlah > 0);
   const [fotoHero, ...pilihan] = berfoto;
+  // Tumpukan hero: foto hero lebih dulu, lalu satu model berfoto dari setiap kategori lain (maks. 6).
+  const dek: Produk[] = fotoHero ? [fotoHero] : [];
+  for (const p of semua) {
+    if (dek.length >= 6) break;
+    if (p.gambar && !dek.some((d) => d.id_kategori === p.id_kategori)) dek.push(p);
+  }
 
   const langkah = [
     { judul: "Pilih model", isi: "Buka katalog per kategori, cek ukuran, spesifikasi, dan harga tiap produk." },
@@ -252,7 +259,7 @@ export default async function BerandaPage() {
       {perusahaan && <JsonLd data={jsonLdToko(perusahaan, pengaturan)} />}
       <div className="-mb-16 bg-white pb-16">
         {/* 1. Hero: latar cokelat bergradasi, satu foto besar dengan label harga gantung, teks di sisi kiri */}
-        <section className="hero-gradasi text-kayu-50">
+        <section className="hero-gradasi overflow-x-clip text-kayu-50">
         <div className="container-page grid grid-cols-1 items-center gap-8 pb-14 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-16 lg:pb-20 lg:pt-14">
           <div>
             <p className="muncul text-sm font-semibold text-madu-300">
@@ -281,18 +288,23 @@ export default async function BerandaPage() {
           </div>
 
           {fotoHero ? (
-            <figure className="muncul-geser relative mx-auto w-full max-w-[30rem]" aria-label={`Foto ${fotoHero.nama_produk}`}>
-              <LihatCepat className="block overflow-hidden rounded-[1.75rem] bg-kayu-800 shadow-[0_30px_60px_-28px_rgb(0_0_0/0.8)] ring-1 ring-white/10" produk={keDataLihatCepat(fotoHero)}>
-                <ProductImage produk={fotoHero} className="w-full" width={736} height={736} eager quality={90} sizes="(min-width: 1024px) 480px, (min-width: 512px) 480px, 100vw" />
-              </LihatCepat>
-              <p className="label-harga pointer-events-none" aria-hidden>
-                <span className="font-display text-xl leading-none tabular-nums text-kayu-950 sm:text-2xl">{formatRupiah(fotoHero.harga)}</span>
-                <span className="mt-1 block text-[11px] text-kayu-700">per unit</span>
-              </p>
-              <figcaption className="pointer-events-none absolute bottom-4 left-4 rounded-full bg-white/92 px-4 py-2 text-sm font-semibold text-kayu-950 shadow-serat-sm">
-                {fotoHero.nama_produk}
-              </figcaption>
-            </figure>
+            <div className="muncul-geser mx-auto w-full max-w-[30rem]">
+              <HeroTumpuk
+                produk={dek.map(keDataLihatCepat)}
+                foto={dek.map((p, i) => (
+                  <ProductImage
+                    key={p.id_produk}
+                    produk={p}
+                    className="h-full w-full"
+                    width={736}
+                    height={736}
+                    eager={i === 0}
+                    quality={90}
+                    sizes="(min-width: 1024px) 480px, (min-width: 512px) 480px, 90vw"
+                  />
+                ))}
+              />
+            </div>
           ) : (
             barisHarga.length > 0 && <PapanHarga baris={barisHarga} judul="Daftar harga" />
           )}

@@ -1,5 +1,7 @@
 ﻿import Link from "next/link";
 import { AktivitasTerbaru } from "@/components/panel/AktivitasTerbaru";
+import { PitaSapaan } from "@/components/panel/PitaSapaan";
+import { requireStaff } from "@/lib/auth";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Badge, EmptyState, Notice } from "@/components/ui/Ui";
 import { query, queryOne } from "@/lib/db";
@@ -18,6 +20,7 @@ import {
 // Wireframe A02 (Gambar 3.35) — ringkasan operasional dan pesanan yang perlu tindak lanjut.
 export default async function DashboardAdminPage({ searchParams }: { searchParams: Promise<{ akses?: string }> }) {
   const { akses } = await searchParams;
+  const staf = await requireStaff();
   const ringkas = await queryOne<{
     menunggu_bayar: number;
     verifikasi: number;
@@ -83,6 +86,18 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
     ["Pesanan selesai", Number(ringkas?.selesai ?? 0), "/admin/pesanan?status=selesai", "centang", false, "sukses"],
   ];
 
+  const nVerifikasi = Number(ringkas?.verifikasi ?? 0);
+  const nSiapkan = Number(ringkas?.perlu_diproses ?? 0);
+  const nTanya = Number(ringkas?.pertanyaan ?? 0);
+  const tugas = [
+    nVerifikasi > 0 && `${nVerifikasi} bukti transfer perlu diperiksa`,
+    nSiapkan > 0 && `${nSiapkan} pesanan lunas perlu disiapkan`,
+    nTanya > 0 && `${nTanya} pesanan khusus perlu ditanggapi`,
+  ].filter(Boolean) as string[];
+  const inti = tugas.length
+    ? `Hari ini: ${tugas.length > 1 ? `${tugas.slice(0, -1).join(", ")} dan ${tugas.at(-1)}` : tugas[0]}.`
+    : "Semua pesanan sudah ditangani. Tidak ada yang menunggu tindakan.";
+
   return (
     <div className="space-y-8">
       {akses === "owner" && (
@@ -100,16 +115,18 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
           ))}
         </Notice>
       )}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="h-page">Dashboard operasional</h1>
-          <p className="mt-1 text-sm text-stone-500">Ringkasan per {formatTanggal(new Date(), true)}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/admin/produk/tambah" className="btn-outline">Tambah produk</Link>
-          <Link href="/admin/pesanan" className="btn-dark">Lihat daftar pesanan</Link>
-        </div>
-      </div>
+      <PitaSapaan
+        nama={staf.nama}
+        judul="Dashboard operasional"
+        inti={inti}
+        keterangan={<>Ringkasan per {formatTanggal(new Date(), true)} WIB</>}
+        aksi={
+          <>
+            <Link href="/admin/produk/tambah" className="btn-light">Tambah produk</Link>
+            <Link href="/admin/pesanan" className="btn-accent">Lihat daftar pesanan</Link>
+          </>
+        }
+      />
 
       <section aria-label="Ringkasan status pesanan" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         {kartu.map(([label, n, href, ikon, perlu, nada], i) => (
