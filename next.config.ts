@@ -45,6 +45,8 @@ const nextConfig: NextConfig = {
     localPatterns: [
       { pathname: "/gambar/produk/**", search: "" },
       { pathname: "/brand/**", search: "" },
+      // Foto tumpukan hero di beranda (sudah dipertajam, lihat HERO_DEK di halaman beranda).
+      { pathname: "/hero/**", search: "" },
     ],
   },
   experimental: {

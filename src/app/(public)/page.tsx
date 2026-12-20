@@ -1,4 +1,5 @@
 import type React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
@@ -34,6 +35,20 @@ import { buildMetadata, getSeoByUrl } from "@/lib/seo";
  * Bila salah satunya dihapus/tanpa foto, posisinya diisi otomatis oleh foto pertama dari kategori lain.
  */
 const FOTO_HERO = ["jendela-jati-model-06", "dipan-jati-model-02", "meja-jati-model-02", "kursi-jati-model-06"];
+
+/*
+ * Tumpukan foto di hero: model bergaya interior yang dipilih manual dari katalog Canva, satu per kategori.
+ * Versi tajamnya (960 px, sudah dipertajam) disimpan di public/hero/<slug>.webp dan hanya dipakai selama
+ * produk itu masih memakai foto aslinya. Kalau admin mengganti foto atau menghapus produk, foto database yang dipakai.
+ */
+const HERO_DEK = [
+  "jendela-jati-model-06",
+  "pintu-jati-model-06",
+  "lemari-jati-model-04",
+  "meja-jati-model-04",
+  "rak-jati-model-05",
+  "kursi-jati-model-03",
+];
 
 /*
  * Belanja per ruangan: pembeli mebel biasanya berpikir "butuh untuk kamar", bukan "butuh kategori dipan".
@@ -235,8 +250,9 @@ export default async function BerandaPage() {
     return { ...b, jumlah: isi.length, daftar: selangSeling(isi, 4), href: `/katalog?${qs}` };
   }).filter((b) => b.jumlah > 0);
   const [fotoHero, ...pilihan] = berfoto;
-  // Tumpukan hero: foto hero lebih dulu, lalu satu model berfoto dari setiap kategori lain (maks. 6).
-  const dek: Produk[] = fotoHero ? [fotoHero] : [];
+  // Tumpukan hero: model pilihan HERO_DEK lebih dulu; bila ada yang hilang, dilengkapi satu model berfoto per kategori lain (maks. 6).
+  const dek: Produk[] = HERO_DEK.map((slug) => semua.find((p) => p.slug === slug && p.gambar)).filter((p) => p !== undefined);
+  if (dek.length === 0 && fotoHero) dek.push(fotoHero);
   for (const p of semua) {
     if (dek.length >= 6) break;
     if (p.gambar && !dek.some((d) => d.id_kategori === p.id_kategori)) dek.push(p);
@@ -291,18 +307,34 @@ export default async function BerandaPage() {
             <div className="muncul-geser mx-auto w-full max-w-[30rem]">
               <HeroTumpuk
                 produk={dek.map(keDataLihatCepat)}
-                foto={dek.map((p, i) => (
-                  <ProductImage
-                    key={p.id_produk}
-                    produk={p}
-                    className="h-full w-full"
-                    width={736}
-                    height={736}
-                    eager={i === 0}
-                    quality={90}
-                    sizes="(min-width: 1024px) 480px, (min-width: 512px) 480px, 90vw"
-                  />
-                ))}
+                foto={dek.map((p, i) =>
+                  HERO_DEK.includes(p.slug) && p.gambar === `${p.slug}.jpg` ? (
+                    <Image
+                      key={p.id_produk}
+                      src={`/hero/${p.slug}.webp`}
+                      alt={p.alt_gambar || p.nama_produk}
+                      width={960}
+                      height={960}
+                      quality={90}
+                      sizes="(min-width: 512px) 480px, 90vw"
+                      // Semua kartu dimuat langsung: kartu belakang terlihat mengintip, jangan sampai kosong abu-abu.
+                      loading="eager"
+                      fetchPriority={i === 0 ? "high" : undefined}
+                      className="h-full w-full bg-stone-100 object-cover"
+                    />
+                  ) : (
+                    <ProductImage
+                      key={p.id_produk}
+                      produk={p}
+                      className="h-full w-full"
+                      width={736}
+                      height={736}
+                      eager
+                      quality={90}
+                      sizes="(min-width: 1024px) 480px, (min-width: 512px) 480px, 90vw"
+                    />
+                  ),
+                )}
               />
             </div>
           ) : (
