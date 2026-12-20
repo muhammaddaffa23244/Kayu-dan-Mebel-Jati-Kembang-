@@ -238,7 +238,7 @@ export function PanelFrame({
               </Link>
               <Link
                 href={akunHref}
-                title={`Akun saya — ${nama} (${email})`}
+                title={`Akun saya: ${nama} (${email})`}
                 className="grid h-9 w-9 place-items-center rounded-full bg-kayu-800 text-xs font-semibold text-madu-100 ring-2 ring-white transition hover:bg-kayu-700"
               >
                 <span aria-hidden>{inisial(nama)}</span>

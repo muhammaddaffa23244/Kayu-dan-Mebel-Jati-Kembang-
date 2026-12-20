@@ -193,7 +193,7 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
             <form action={verifikasiPembayaran}>
               <input type="hidden" name="id_pesanan" value={p.id_pesanan} />
               <input type="hidden" name="keputusan" value="terima" />
-              <ConfirmButton className="btn-dark" nada="sukses" labelYa="Ya, tandai lunas" message="Nyatakan pembayaran ini lunas? Pastikan dana sudah masuk ke rekening sesuai total tagihan. Pelanggan langsung melihat status Lunas.">Terima — tandai lunas</ConfirmButton>
+              <ConfirmButton className="btn-dark" nada="sukses" labelYa="Ya, tandai lunas" message="Nyatakan pembayaran ini lunas? Pastikan dana sudah masuk ke rekening sesuai total tagihan. Pelanggan langsung melihat status Lunas.">Terima, tandai lunas</ConfirmButton>
             </form>
             <form action={verifikasiPembayaran}>
               <input type="hidden" name="id_pesanan" value={p.id_pesanan} />
@@ -211,7 +211,7 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
             <>
               <div><dt className="inline text-stone-500">Layanan: </dt><dd className="inline">{p.layanan_pengiriman} • {formatRupiah(p.biaya_pengiriman)}</dd></div>
               <div><dt className="inline text-stone-500">Penerima: </dt><dd className="inline">{p.nama_penerima} • {p.no_hp_penerima}</dd></div>
-              <div className="md:col-span-2"><dt className="inline text-stone-500">Dikirim dari: </dt><dd className="inline">Kantor Jati Kembang{perusahaan?.alamat ? ` — ${perusahaan.alamat}` : ""}</dd></div>
+              <div className="md:col-span-2"><dt className="inline text-stone-500">Dikirim dari: </dt><dd className="inline">Kantor Jati Kembang{perusahaan?.alamat ? `, ${perusahaan.alamat}` : ""}</dd></div>
               <div className="md:col-span-2"><dt className="inline text-stone-500">Alamat tujuan: </dt><dd className="inline">{p.alamat_pengiriman}, {p.kode_pos}</dd></div>
               {p.estimasi_pengiriman && <div><dt className="inline text-stone-500">Estimasi: </dt><dd className="inline">{p.estimasi_pengiriman}</dd></div>}
               <div><dt className="inline text-stone-500">Tanggal kirim: </dt><dd className="inline">{formatTanggal(p.tanggal_kirim)}</dd></div>

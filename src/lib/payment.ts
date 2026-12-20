@@ -33,7 +33,7 @@ export function kunciGatewayLengkap(): boolean {
   return true;
 }
 
-const GATEWAY_BELUM_SIAP = "Pembayaran online sedang tidak tersedia. Silakan coba lagi nanti atau hubungi kami.";
+const GATEWAY_BELUM_SIAP = "Pembayaran online sedang tidak bisa dipakai. Coba lagi sebentar lagi, atau hubungi kami.";
 
 /** Lama tagihan QRIS/VA/E-Wallet boleh dibayar sejak dibuat: 1 hari. */
 export const BATAS_BAYAR_MENIT = 24 * 60;
@@ -267,7 +267,7 @@ export async function createDokuPayment(input: InputTransaksi): Promise<HasilTra
     if (!res.ok || !url) {
       const pesan = [...(data?.message ?? []), ...(data?.error_messages ?? [])].join(", ") || data?.error?.message || "";
       if (/CHANNEL IS INACTIVE/i.test(pesan)) {
-        return { error: "Metode pembayaran ini sedang tidak tersedia. Silakan pilih metode lain." };
+        return { error: "Metode pembayaran ini sedang tidak tersedia. Pilih metode lain, ya." };
       }
       return { error: pesan ? `Payment gateway menolak permintaan: ${pesan}` : `Payment gateway menolak permintaan (${res.status}).` };
     }

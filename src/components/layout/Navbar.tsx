@@ -47,7 +47,7 @@ export default async function Navbar() {
           <NavMenuHp kategori={kategori} masuk={!!user} />
         </Disclosure>
 
-        <Link href="/" className="group flex min-w-0 shrink items-center gap-2" aria-label={`${pengaturan.nama_website} — beranda`}>
+        <Link href="/" className="group flex min-w-0 shrink items-center gap-2" aria-label={`${pengaturan.nama_website}, ke beranda`}>
           {pengaturan.logo ? (
             // eslint-disable-next-line @next/next/no-img-element -- logo dari folder unggahan
             <img

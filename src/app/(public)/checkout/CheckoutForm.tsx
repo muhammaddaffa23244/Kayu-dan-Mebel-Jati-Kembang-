@@ -70,7 +70,7 @@ export function CheckoutForm({
               </span>
             </label>
           </div>
-          {!adaLayanan && <p className="hint">Layanan pengantaran belum tersedia; pesanan dapat diambil di lokasi.</p>}
+          {!adaLayanan && <p className="hint">Layanan pengantaran belum tersedia. Pesanan bisa diambil langsung di lokasi kami.</p>}
         </fieldset>
 
         {metode === "pengantaran" ? (

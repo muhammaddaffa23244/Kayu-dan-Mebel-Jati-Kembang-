@@ -36,7 +36,7 @@ export async function tambahKeKeranjang(fd: FormData) {
   const idProduk = int(fd, "id_produk");
   const produk = await queryOne<{ slug: string; nama_produk: string }>("SELECT slug, nama_produk FROM produk WHERE id_produk = ?", [idProduk]);
   if (!produk) {
-    await kirimNotif({ nada: "peringatan", judul: "Produk tidak ditemukan", pesan: "Produk mungkin sudah tidak tersedia. Silakan pilih produk lain di katalog." });
+    await kirimNotif({ nada: "peringatan", judul: "Produk tidak ditemukan", pesan: "Produk ini sepertinya sudah tidak dijual. Coba pilih model lain di katalog." });
     redirect("/katalog");
   }
 

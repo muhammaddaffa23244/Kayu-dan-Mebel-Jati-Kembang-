@@ -8,7 +8,7 @@ import { akunDariGoogle, ambilProfilGoogle, googleAktif } from "@/lib/google";
 import { kirimNotif } from "@/lib/notif-server";
 
 const GAGAL: Record<string, string> = {
-  google_nonaktif: "Login Google belum diaktifkan. Silakan masuk dengan email dan password.",
+  google_nonaktif: "Login Google belum diaktifkan. Masuk dengan email dan password dulu, ya.",
   google_batal: "Login dengan Google dibatalkan. Coba lagi bila ingin masuk dengan Google.",
   google_sesi: "Sesi login Google kedaluwarsa. Tekan tombol Google sekali lagi.",
   google_gagal: "Google tidak dapat dihubungi. Coba beberapa saat lagi atau masuk dengan email.",

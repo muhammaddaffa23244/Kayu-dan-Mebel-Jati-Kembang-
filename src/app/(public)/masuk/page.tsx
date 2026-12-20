@@ -21,13 +21,13 @@ export default async function MasukPage({ searchParams }: Props) {
   const next = safeNext(sp.next, "/");
   if (await getSession("user")) redirect(next);
   const alasan = next.startsWith("/produk/")
-    ? "Silakan masuk terlebih dahulu untuk menambahkan produk ke keranjang."
+    ? "Masuk dulu supaya produk bisa disimpan di keranjang Anda."
     : next === "/checkout" || next === "/keranjang"
-      ? "Silakan masuk terlebih dahulu untuk melihat keranjang dan melanjutkan checkout."
+      ? "Masuk dulu untuk membuka keranjang dan lanjut checkout."
       : next.startsWith("/pesanan-saya") || next.startsWith("/pembayaran") || next.startsWith("/invoice")
-        ? "Silakan masuk terlebih dahulu untuk melihat pesanan Anda."
+        ? "Masuk dulu untuk melihat pesanan Anda."
         : next.startsWith("/akun")
-          ? "Silakan masuk terlebih dahulu untuk membuka akun Anda."
+          ? "Masuk dulu untuk membuka akun Anda."
           : null;
   const galat = sp.galat ? PESAN_GALAT_GOOGLE[sp.galat] : undefined;
   // Diisi otomatis setelah registrasi (cookie dari action register).
@@ -38,7 +38,7 @@ export default async function MasukPage({ searchParams }: Props) {
       <div className="space-y-3">
         {galat && <Notice tone="bahaya">{galat}</Notice>}
         {alasan && !sp.terdaftar && !galat && <Notice tone="peringatan">{alasan}</Notice>}
-        {sp.terdaftar && <Notice tone="sukses">Akun berhasil dibuat. Silakan masukkan password untuk masuk.</Notice>}
+        {sp.terdaftar && <Notice tone="sukses">Akun berhasil dibuat. Masukkan password Anda untuk masuk.</Notice>}
       </div>
       <div className={galat || alasan || sp.terdaftar ? "mt-5" : ""}>
         {googleAktif() ? <TombolGoogle next={next} label="Masuk dengan Google" /> : <CatatanGoogleDev />}

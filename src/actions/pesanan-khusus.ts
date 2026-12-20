@@ -59,7 +59,7 @@ export async function kirimPertanyaan(_prev: FormState, fd: FormData): Promise<F
       if (!isDuplicateError(e)) throw e;
     }
   }
-  if (!kode) return { error: "Pesanan khusus gagal dikirim. Silakan coba lagi.", nada: "bahaya" };
+  if (!kode) return { error: "Pesanan khusus belum terkirim. Coba kirim sekali lagi.", nada: "bahaya" };
 
   revalidatePath("/admin", "layout");
   await kirimNotif({
@@ -85,7 +85,7 @@ export async function kirimPesanPelanggan(_prev: FormState, fd: FormData): Promi
   if (!pk) return { error: "Pesanan khusus tidak ditemukan atau tautan tidak berlaku.", nada: "bahaya" };
   if (pk.status === "selesai") return { error: "Pesanan khusus ini sudah ditutup. Kirim pertanyaan baru bila ada kebutuhan lain." };
   const isi = str(fd, "isi");
-  if (!isi) return { error: "Tulis pesan terlebih dahulu.", field: "isi" };
+  if (!isi) return { error: "Tulis pesannya dulu.", field: "isi" };
   await transaction(async (q) => {
     await q.execute("INSERT INTO balasan_pertanyaan (id_pertanyaan, pengirim, nama_pengirim, isi) VALUES (?, 'pelanggan', ?, ?)", [
       pk.id_pertanyaan,
@@ -181,7 +181,7 @@ export async function balasPesananKhusus(_prev: FormState, fd: FormData): Promis
 
   const teks = [
     isi,
-    adaPenawaran ? `Penawaran harga: ${formatRupiah(harga!)} — estimasi pengerjaan ${estimasi}.` : "",
+    adaPenawaran ? `Penawaran harga ${formatRupiah(harga!)}, estimasi pengerjaan ${estimasi}.` : "",
   ].filter(Boolean).join("\n\n");
   const statusBaru = adaPenawaran ? "penawaran" : pk.status === "baru" || pk.status === "ditolak" ? "dibalas" : pk.status;
 

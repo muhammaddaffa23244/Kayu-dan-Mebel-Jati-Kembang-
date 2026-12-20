@@ -131,7 +131,7 @@ export default async function PembayaranPage({ params, searchParams }: Props) {
               {p.status_pembayaran === "gagal" && !dibatalkan && (
                 <Notice tone="bahaya">
                   {p.metode_pembayaran === "transfer_manual"
-                    ? "Bukti transfer tidak dapat diverifikasi. Silakan pilih metode lain atau kirim ulang bukti."
+                    ? "Bukti transfer belum bisa kami terima. Kirim ulang bukti yang jelas, atau pilih metode lain."
                     : "Transaksi gagal dan pesanan belum dibayar. Coba lagi atau pilih metode lain."}
                 </Notice>
               )}

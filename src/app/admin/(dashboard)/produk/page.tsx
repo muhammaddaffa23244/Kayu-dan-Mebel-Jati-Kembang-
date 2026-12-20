@@ -67,7 +67,7 @@ export default async function DaftarProdukAdminPage({ searchParams }: Props) {
       </form>
       {produk.length === 0 ? (
         <div className="mt-3">
-          <EmptyState title="Produk tidak ditemukan.">Ubah kata kunci atau reset kategori; tambah produk jika diperlukan.</EmptyState>
+          <EmptyState title="Produk tidak ditemukan.">Coba kata kunci lain atau tampilkan semua kategori. Produk baru bisa ditambahkan lewat tombol Tambah produk.</EmptyState>
         </div>
       ) : (
         <div className="table-wrap mt-4 bg-white">

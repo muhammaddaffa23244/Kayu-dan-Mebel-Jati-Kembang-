@@ -37,19 +37,17 @@ import { buildMetadata, getSeoByUrl } from "@/lib/seo";
 const FOTO_HERO = ["jendela-jati-model-06", "dipan-jati-model-02", "meja-jati-model-02", "kursi-jati-model-06"];
 
 /*
- * Tumpukan foto di hero: model bergaya interior yang dipilih manual dari katalog Canva, satu per kategori.
+ * Tumpukan foto di hero: enam model yang dipilih pemilik dari katalog Canva, satu per kategori.
  * Versi tajamnya (960 px, sudah dipertajam) disimpan di public/hero/<slug>.webp dan hanya dipakai selama
  * produk itu masih memakai foto aslinya. Kalau admin mengganti foto atau menghapus produk, foto database yang dipakai.
  */
 const HERO_DEK = [
   "jendela-jati-model-06",
-  "pintu-jati-model-06",
-  "lemari-jati-model-04",
-  "dipan-jati-model-02",
-  "meja-jati-model-04",
-  "kursi-jati-model-03",
-  "rak-jati-model-05",
-  "kusen-jati-model-06",
+  "lemari-jati-model-06",
+  "meja-jati-model-05",
+  "dipan-jati-model-03",
+  "kursi-jati-model-02",
+  "rak-jati-model-01",
 ];
 
 /*
@@ -252,11 +250,11 @@ export default async function BerandaPage() {
     return { ...b, jumlah: isi.length, daftar: selangSeling(isi, 4), href: `/katalog?${qs}` };
   }).filter((b) => b.jumlah > 0);
   const [fotoHero, ...pilihan] = berfoto;
-  // Tumpukan hero: model pilihan HERO_DEK lebih dulu; bila ada yang hilang, dilengkapi satu model berfoto per kategori lain (maks. 8, satu per kategori).
+  // Tumpukan hero: model pilihan HERO_DEK lebih dulu; bila ada yang hilang, dilengkapi satu model berfoto per kategori lain sampai jumlahnya sama.
   const dek: Produk[] = HERO_DEK.map((slug) => semua.find((p) => p.slug === slug && p.gambar)).filter((p) => p !== undefined);
   if (dek.length === 0 && fotoHero) dek.push(fotoHero);
   for (const p of semua) {
-    if (dek.length >= 8) break;
+    if (dek.length >= HERO_DEK.length) break;
     if (p.gambar && !dek.some((d) => d.id_kategori === p.id_kategori)) dek.push(p);
   }
 
@@ -266,8 +264,8 @@ export default async function BerandaPage() {
     {
       judul: "Diantar atau ambil sendiri",
       isi: layanan.length
-        ? `Pengantaran (${layanan.map((l) => l.nama_layanan).join(", ")}) dengan biaya tampil saat checkout, atau pickup tanpa biaya kirim.`
-        : "Pilih pengantaran ke alamat Anda atau pickup di lokasi kami tanpa biaya kirim.",
+        ? `Diantar lewat ${layanan.map((l) => l.nama_layanan).join(" atau ")}, biayanya tampil saat checkout. Bisa juga ambil sendiri di lokasi kami tanpa biaya kirim.`
+        : "Pilih diantar ke alamat Anda, atau ambil sendiri di lokasi kami tanpa biaya kirim.",
     },
     { judul: "Bayar dan pantau", isi: "Bayar lewat QRIS, Virtual Account, atau E-Wallet. Status pesanan dan invoice ada di Pesanan saya." },
   ];

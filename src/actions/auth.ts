@@ -44,12 +44,12 @@ export async function register(_prev: FormState, fd: FormData): Promise<FormStat
       str(fd, "kode_pos"),
     ]);
   } catch (err) {
-    if (isDuplicateError(err)) return { error: "Email sudah terdaftar. Silakan masuk dengan email tersebut atau dengan Google.", field: "email", judul: "Email sudah dipakai" };
+    if (isDuplicateError(err)) return { error: "Email ini sudah terdaftar. Masuk saja dengan email tersebut, atau lewat Google.", field: "email", judul: "Email sudah dipakai" };
     throw err;
   }
   // Email baru diisikan otomatis di halaman Login (cookie singkat, bukan di URL).
   (await cookies()).set("jk_email_baru", email, { httpOnly: true, sameSite: "lax", path: "/masuk", maxAge: 600 });
-  await kirimNotif({ nada: "sukses", judul: "Akun berhasil dibuat", pesan: "Selamat bergabung! Masuk dengan email dan password Anda untuk mulai belanja." });
+  await kirimNotif({ nada: "sukses", judul: "Akun berhasil dibuat", pesan: "Akun Anda sudah jadi. Masuk dengan email dan password tadi untuk mulai belanja." });
   const next = safeNext(str(fd, "next"), "");
   redirect(`/masuk?terdaftar=1${next ? `&next=${encodeURIComponent(next)}` : ""}`);
 }
@@ -139,7 +139,7 @@ export async function login(_prev: FormState, fd: FormData): Promise<FormState> 
   const res = await loginAs("user", fd);
   if ("error" in res) return { error: res.error, field: res.field, judul: res.terkunci ? "Akun dikunci sementara" : "Gagal masuk" };
   (await cookies()).delete({ name: "jk_email_baru", path: "/masuk" });
-  await kirimNotif({ nada: "sukses", judul: "Berhasil masuk", pesan: `Selamat datang kembali, ${res.nama.split(" ")[0]}! Selamat berbelanja.` });
+  await kirimNotif({ nada: "sukses", judul: "Berhasil masuk", pesan: `Selamat datang kembali, ${res.nama.split(" ")[0]}.` });
   redirect(safeNext(str(fd, "next"), "/"));
 }
 
@@ -150,7 +150,7 @@ export async function login(_prev: FormState, fd: FormData): Promise<FormState> 
  */
 export async function loginStaf(_prev: FormState, fd: FormData): Promise<FormState> {
   const peran = str(fd, "peran");
-  if (peran !== "admin" && peran !== "superadmin") return { error: "Pilih peran terlebih dahulu: Admin atau Superadmin.", field: "peran" };
+  if (peran !== "admin" && peran !== "superadmin") return { error: "Pilih dulu peran Anda: Admin atau Superadmin.", field: "peran" };
   if (!str(fd, "email")) return { error: "Email wajib diisi.", field: "email" };
   if (!str(fd, "password")) return { error: "Password wajib diisi.", field: "password" };
 
@@ -181,7 +181,7 @@ export async function loginStaf(_prev: FormState, fd: FormData): Promise<FormSta
 
 export async function logout() {
   await destroySession("user");
-  await kirimNotif({ nada: "sukses", judul: "Anda sudah keluar", pesan: "Terima kasih sudah berkunjung. Sampai jumpa lagi di Jati Kembang!" });
+  await kirimNotif({ nada: "sukses", judul: "Anda sudah keluar", pesan: "Terima kasih sudah mampir ke Jati Kembang." });
   redirect("/");
 }
 
@@ -215,7 +215,7 @@ export async function simpanProfil(_prev: FormState, fd: FormData): Promise<Form
   // Dari "lengkapi data diri" (mis. setelah daftar dengan Google): kembali ke halaman tujuan.
   const next = safeNext(str(fd, "next"), "");
   if (next) {
-    await kirimNotif({ nada: "sukses", judul: "Data diri tersimpan", pesan: "Data Anda sudah lengkap. Silakan lanjutkan." });
+    await kirimNotif({ nada: "sukses", judul: "Data diri tersimpan", pesan: "Data Anda sudah lengkap, silakan lanjut belanja." });
     redirect(next);
   }
   return { ok: "Nama, nomor HP, dan alamat Anda sudah diperbarui.", judul: "Data diri tersimpan" };
@@ -225,7 +225,7 @@ export async function simpanProfil(_prev: FormState, fd: FormData): Promise<Form
 export async function ubahFotoProfil(_prev: FormState, fd: FormData): Promise<FormState> {
   const user = await requireUser("/akun");
   const file = fd.get("foto");
-  if (!isUploadedFile(file)) return { error: "Pilih foto terlebih dahulu.", field: "foto", judul: "Foto belum dipilih" };
+  if (!isUploadedFile(file)) return { error: "Pilih fotonya dulu.", field: "foto", judul: "Foto belum dipilih" };
   const simpan = await saveUpload(file, "avatar", `pelanggan-${user.id}-${Date.now().toString(36)}`);
   if ("error" in simpan) return { error: simpan.error, field: "foto", judul: "Foto tidak dapat diunggah" };
   const lama = await queryOne<{ foto: string | null }>(`SELECT foto FROM "user" WHERE id_user = ?`, [user.id]);

@@ -73,7 +73,7 @@ export function SeoEditorForm({
             }}
             className="input"
           >
-            <option value="">— Tanpa produk (halaman lain) —</option>
+            <option value="">Tanpa produk (halaman lain)</option>
             {produk.map((p) => (
               <option key={p.id_produk} value={p.id_produk} disabled={p.terpakai && p.id_produk !== awal.id_produk}>
                 {p.nama_produk}{p.terpakai && p.id_produk !== awal.id_produk ? " (sudah punya konten SEO)" : ""}
@@ -81,7 +81,7 @@ export function SeoEditorForm({
             ))}
           </select>
           <FieldError name="id_produk" />
-          <p className="hint">Boleh tanpa produk untuk halaman Beranda, Katalog, Kategori, atau Tentang (relasi 0..1 pada class KontenSEO).</p>
+          <p className="hint">Boleh dikosongkan untuk halaman Beranda, Katalog, Kategori, atau Tentang.</p>
         </div>
 
         {idProduk ? (
@@ -101,7 +101,7 @@ export function SeoEditorForm({
               <option value="">Pilih halaman</option>
               {halaman.map((h) => (
                 <option key={h.url} value={h.url} disabled={h.terpakai && h.url !== awal.url}>
-                  {h.label} ({h.url}){h.terpakai && h.url !== awal.url ? " — sudah ada" : ""}
+                  {h.label} ({h.url}){h.terpakai && h.url !== awal.url ? " (sudah ada)" : ""}
                 </option>
               ))}
             </select>

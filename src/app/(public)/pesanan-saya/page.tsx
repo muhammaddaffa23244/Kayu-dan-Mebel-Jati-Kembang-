@@ -308,7 +308,7 @@ export default async function PesananSayaPage({ searchParams }: Props) {
             <div className="rounded-xl bg-kayu-50 p-4">
               <p className="flex items-center gap-2 font-semibold">
                 <Icon name={detail.metode_pengiriman === "pickup" ? "toko" : "truk"} className="h-5 w-5 text-madu-600" />
-                {LABEL_PENGIRIMAN[detail.metode_pengiriman]}{detail.layanan_pengiriman ? ` — ${detail.layanan_pengiriman}` : ""}
+                {LABEL_PENGIRIMAN[detail.metode_pengiriman]}{detail.layanan_pengiriman ? `, ${detail.layanan_pengiriman}` : ""}
               </p>
               {detail.alamat_pengiriman ? (
                 <p className="mt-1 text-stone-600">

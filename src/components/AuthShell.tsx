@@ -71,7 +71,7 @@ export function CatatanGoogleDev() {
 
 export const PESAN_GALAT_GOOGLE: Record<string, string> = {
   google_batal: "Login Google dibatalkan.",
-  google_sesi: "Sesi login Google kedaluwarsa. Silakan coba lagi.",
+  google_sesi: "Sesi login Google sudah kedaluwarsa. Coba tekan tombol Google sekali lagi.",
   google_gagal: "Login Google gagal. Coba lagi atau masuk dengan email.",
   google_nonaktif: "Login Google belum diaktifkan di website ini.",
 };

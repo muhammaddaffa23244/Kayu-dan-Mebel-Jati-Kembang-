@@ -46,7 +46,7 @@ export default async function LaporanPage({ searchParams }: Props) {
     <div className="space-y-6">
       <div>
         <h1 className="h-page">Laporan penjualan &amp; pengiriman</h1>
-        <p className="mt-1 text-sm text-stone-500">Penjualan terkonfirmasi = pembayaran lunas pada periode tanggal bayar. Unduh sebagai PDF atau CSV untuk arsip.</p>
+        <p className="mt-1 text-sm text-stone-500">Penjualan dihitung dari pembayaran yang lunas, menurut tanggal bayarnya. Unduh sebagai PDF atau CSV untuk arsip.</p>
       </div>
 
       <form method="get" className="no-print card-pad flex flex-wrap items-end gap-3">
@@ -117,7 +117,7 @@ export default async function LaporanPage({ searchParams }: Props) {
           )}
 
           {data.terkonfirmasi.length === 0 ? (
-            <Notice>Belum ada transaksi terkonfirmasi pada periode yang dipilih. Ubah periode; total ditampilkan Rp0.</Notice>
+            <Notice>Belum ada transaksi lunas di periode ini, jadi totalnya Rp0. Coba pilih periode lain.</Notice>
           ) : jenis === "penjualan" ? (
             <section>
               <h2 className="h-section">Penjualan terkonfirmasi</h2>

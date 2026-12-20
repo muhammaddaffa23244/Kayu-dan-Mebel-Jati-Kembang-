@@ -229,7 +229,7 @@ export async function simulasiPembayaran(fd: FormData) {
   await kirimNotif(
     berhasil
       ? { nada: "sukses", judul: "Pembayaran berhasil", pesan: `Pesanan ${kode} lunas dan segera kami siapkan.` }
-      : { nada: "bahaya", judul: "Pembayaran gagal", pesan: "Dana tidak terpotong. Silakan coba lagi atau pilih metode lain." },
+      : { nada: "bahaya", judul: "Pembayaran gagal", pesan: "Dana Anda tidak terpotong. Coba lagi, atau pilih metode lain." },
   );
   redirect(`/pembayaran/${kode}?${berhasil ? "berhasil=1" : "gagal=1"}`);
 }
@@ -240,7 +240,7 @@ export async function unggahBuktiTransfer(_prev: FormState, fd: FormData): Promi
   const p = await pesananMilik(kode, user.id);
   if (!p || !dapatDibayar(p) || p.metode_pembayaran !== "transfer_manual") return { error: "Pesanan tidak dapat dikonfirmasi." };
   const file = fd.get("bukti");
-  if (!isUploadedFile(file)) return { error: "Pilih foto atau file bukti transfer terlebih dahulu.", judul: "Bukti transfer belum dipilih", field: "bukti" };
+  if (!isUploadedFile(file)) return { error: "Pilih dulu foto atau file bukti transfernya.", judul: "Bukti transfer belum dipilih", field: "bukti" };
   const saved = await saveUpload(file, "bukti", `bukti-${kode}-${Date.now()}`, true);
   if ("error" in saved) return { error: saved.error, judul: "Bukti transfer tidak dapat diunggah", field: "bukti" };
   await execute(
@@ -264,12 +264,12 @@ export async function periksaStatusPembayaran(fd: FormData) {
       await kirimNotif(
         st.status === "lunas"
           ? { nada: "sukses", judul: "Pembayaran berhasil", pesan: `Pesanan ${kode} lunas dan segera kami siapkan.` }
-          : { nada: "bahaya", judul: "Pembayaran gagal", pesan: "Transaksi gagal atau kedaluwarsa. Silakan bayar ulang." },
+          : { nada: "bahaya", judul: "Pembayaran gagal", pesan: "Transaksi gagal atau sudah kedaluwarsa. Silakan bayar ulang." },
       );
       redirect(`/pembayaran/${kode}?${st.status === "lunas" ? "berhasil=1" : "gagal=1"}`);
     }
   }
-  await kirimNotif({ nada: "peringatan", judul: "Pembayaran belum diterima", pesan: "Selesaikan pembayaran terlebih dahulu, lalu periksa status kembali." });
+  await kirimNotif({ nada: "peringatan", judul: "Pembayaran belum diterima", pesan: "Selesaikan pembayarannya dulu, lalu cek statusnya lagi." });
   redirect(`/pembayaran/${kode}?diperiksa=1`);
 }
 
@@ -299,7 +299,7 @@ export async function konfirmasiDiterima(fd: FormData) {
     }
   });
   revalidatePath("/", "layout");
-  await kirimNotif({ nada: "sukses", judul: "Pesanan selesai", pesan: "Terima kasih sudah berbelanja! Bagikan ulasan Anda untuk produk yang dibeli." });
+  await kirimNotif({ nada: "sukses", judul: "Pesanan selesai", pesan: "Terima kasih sudah berbelanja di Jati Kembang. Sekarang Anda bisa menulis ulasan untuk produk yang dibeli." });
   redirect(`/pesanan-saya?kode=${encodeURIComponent(kode)}&diterima=1#ulasan`);
 }
 
@@ -335,7 +335,7 @@ export async function kirimUlasan(_prev: FormState, fd: FormData): Promise<FormS
   }
   revalidatePath("/", "layout");
   // Form ulasan produk ini langsung diganti tampilan "sudah diulas", jadi notifikasinya dititipkan lewat server.
-  await kirimNotif({ nada: "sukses", judul: "Ulasan berhasil dikirim", pesan: "Terima kasih! Ulasan Anda membantu pembeli lain memilih produk." });
+  await kirimNotif({ nada: "sukses", judul: "Ulasan berhasil dikirim", pesan: "Terima kasih, ulasan Anda sudah tersimpan dan akan membantu pembeli lain memilih." });
   return null;
 }
 
