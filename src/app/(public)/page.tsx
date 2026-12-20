@@ -45,9 +45,11 @@ const HERO_DEK = [
   "jendela-jati-model-06",
   "pintu-jati-model-06",
   "lemari-jati-model-04",
+  "dipan-jati-model-02",
   "meja-jati-model-04",
-  "rak-jati-model-05",
   "kursi-jati-model-03",
+  "rak-jati-model-05",
+  "kusen-jati-model-06",
 ];
 
 /*
@@ -250,11 +252,11 @@ export default async function BerandaPage() {
     return { ...b, jumlah: isi.length, daftar: selangSeling(isi, 4), href: `/katalog?${qs}` };
   }).filter((b) => b.jumlah > 0);
   const [fotoHero, ...pilihan] = berfoto;
-  // Tumpukan hero: model pilihan HERO_DEK lebih dulu; bila ada yang hilang, dilengkapi satu model berfoto per kategori lain (maks. 6).
+  // Tumpukan hero: model pilihan HERO_DEK lebih dulu; bila ada yang hilang, dilengkapi satu model berfoto per kategori lain (maks. 8, satu per kategori).
   const dek: Produk[] = HERO_DEK.map((slug) => semua.find((p) => p.slug === slug && p.gambar)).filter((p) => p !== undefined);
   if (dek.length === 0 && fotoHero) dek.push(fotoHero);
   for (const p of semua) {
-    if (dek.length >= 6) break;
+    if (dek.length >= 8) break;
     if (p.gambar && !dek.some((d) => d.id_kategori === p.id_kategori)) dek.push(p);
   }
 
