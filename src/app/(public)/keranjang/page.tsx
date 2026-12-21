@@ -7,6 +7,7 @@ import { Breadcrumb, EmptyState, LangkahBelanja } from "@/components/ui/Ui";
 import { requireUser } from "@/lib/auth";
 import { getIsiKeranjang } from "@/lib/data";
 import { InfoBelanjaRingkas } from "@/components/InfoBelanja";
+import { SaranModel } from "@/components/SaranModel";
 import { formatRupiah } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Keranjang", robots: { index: false } };
@@ -30,6 +31,7 @@ export default async function KeranjangPage() {
             <p>Jelajahi kusen, pintu, jendela, dan mebel jati untuk mulai berbelanja.</p>
             <Link href="/katalog" className="btn-accent mt-5">Jelajahi katalog</Link>
           </EmptyState>
+          <SaranModel judul="Mulai dari model ini" />
         </div>
       ) : (
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">

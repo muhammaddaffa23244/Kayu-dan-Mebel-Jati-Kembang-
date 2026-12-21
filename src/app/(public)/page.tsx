@@ -7,6 +7,7 @@ import { LihatCepat } from "@/components/LihatCepat";
 import { LingkarTahun } from "@/components/LingkarTahun";
 import { ProductCard, ProductImage, keDataLihatCepat } from "@/components/ProductCard";
 import { Stars } from "@/components/ui/Ui";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { cariProduk, getEtalaseKategori, getLayananAktif, getPengaturan, getPerusahaan, type Produk } from "@/lib/data";
 import { query, queryOne } from "@/lib/db";
 import { formatRupiah, namaSingkat, rentangHarga, truncate } from "@/lib/format";
@@ -259,15 +260,18 @@ export default async function BerandaPage() {
   }
 
   const langkah = [
-    { judul: "Pilih model", isi: "Buka katalog per kategori, cek ukuran, spesifikasi, dan harga tiap produk." },
-    { judul: "Masukkan keranjang", isi: "Atur jumlah, lalu lanjut ke checkout. Data alamat cukup diisi sekali di akun Anda." },
+    { ikon: "cari" as IconName, href: "/katalog", aksi: "Buka katalog", judul: "Pilih model", isi: "Buka katalog per kategori, cek ukuran, spesifikasi, dan harga tiap produk." },
+    { ikon: "keranjang" as IconName, href: "/keranjang", aksi: "Lihat keranjang", judul: "Masukkan keranjang", isi: "Atur jumlah, lalu lanjut ke checkout. Data alamat cukup diisi sekali di akun Anda." },
     {
+      ikon: "truk" as IconName,
+      href: "/tentang-kontak#lokasi",
+      aksi: "Lihat lokasi kami",
       judul: "Diantar atau ambil sendiri",
       isi: layanan.length
         ? `Diantar lewat ${layanan.map((l) => l.nama_layanan).join(" atau ")}, biayanya tampil saat checkout. Bisa juga ambil sendiri di lokasi kami tanpa biaya kirim.`
         : "Pilih diantar ke alamat Anda, atau ambil sendiri di lokasi kami tanpa biaya kirim.",
     },
-    { judul: "Bayar dan pantau", isi: "Bayar lewat QRIS, Virtual Account, atau E-Wallet. Status pesanan dan invoice ada di Pesanan saya." },
+    { ikon: "qr" as IconName, href: "/pesanan-saya", aksi: "Buka Pesanan saya", judul: "Bayar dan pantau", isi: "Bayar lewat QRIS, Virtual Account, atau E-Wallet. Status pesanan dan invoice ada di Pesanan saya." },
   ];
 
   return (
@@ -276,7 +280,7 @@ export default async function BerandaPage() {
       <div className="-mb-16 bg-white pb-16">
         {/* 1. Hero: latar cokelat bergradasi, satu foto besar dengan label harga gantung, teks di sisi kiri */}
         <section className="hero-gradasi overflow-x-clip text-kayu-50">
-        <div className="container-page grid grid-cols-1 items-center gap-8 pb-14 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-16 lg:pb-20 lg:pt-14">
+        <div className="container-page grid grid-cols-1 items-center gap-8 pb-20 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-16 lg:pb-28 lg:pt-14">
           <div>
             <p className="muncul text-sm font-semibold text-madu-300">
               {nama}, Kota Madiun, sejak {TAHUN_MULAI}
@@ -342,6 +346,28 @@ export default async function BerandaPage() {
           )}
         </div>
         </section>
+
+        {/* Pita fakta: semuanya dari data nyata (tahun mulai, jumlah model, metode bayar, opsi ambil sendiri) */}
+        <div className="container-page relative z-10 -mt-8 sm:-mt-10">
+          <ul className="pita-fakta grid grid-cols-2 gap-px overflow-hidden rounded-[1.5rem] border border-kayu-100 bg-kayu-100 shadow-serat lg:grid-cols-4">
+            {[
+              { ikon: "pohon" as IconName, judul: `Sejak ${TAHUN_MULAI}`, ket: "Usaha kayu jati di Kota Madiun" },
+              { ikon: "tag" as IconName, judul: `${total} model`, ket: `${barisHarga.length} kategori, harga per unit` },
+              { ikon: "penggaris" as IconName, judul: "Ukuran khusus", ket: "Pesan sesuai ukuran rumah Anda" },
+              { ikon: "qr" as IconName, judul: "QRIS, VA, e-wallet", ket: "Atau ambil sendiri tanpa ongkir" },
+            ].map((f) => (
+              <li key={f.judul} className="flex items-center gap-3 bg-white px-4 py-4 sm:px-6 sm:py-5">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-madu-100 text-kayu-800">
+                  <Icon name={f.ikon} className="h-5 w-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate font-display text-base font-semibold text-kayu-950 tabular-nums sm:text-lg">{f.judul}</span>
+                  <span className="block text-xs leading-snug text-stone-500 sm:text-sm">{f.ket}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         <div className="container-page space-y-24 pb-24 pt-16 lg:space-y-32 lg:pt-20">
           {/* 2. Kategori: dua baris berisi empat (di HP dua kolom), foto besar dengan nama, jumlah model, dan rentang harga */}
@@ -491,15 +517,30 @@ export default async function BerandaPage() {
             <LingkarTahun tahunIni={tahunIni} className="mx-auto w-full max-w-sm" />
           </section>
 
-          {/* 6. Cara belanja: urutan nyata, jadi diberi nomor */}
+          {/* 6. Cara belanja: urutan nyata, jadi diberi nomor; tiap langkah punya ikon dan tautan ke halamannya */}
           <section id="cara-belanja" aria-labelledby="judul-cara" className="scroll-mt-24">
-            <h2 id="judul-cara" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Cara belanja</h2>
-            <ol className="mt-8 grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="max-w-2xl">
+              <h2 id="judul-cara" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Cara belanja</h2>
+              <p className="mt-1 text-stone-600">Empat langkah dari memilih model sampai barang di tangan Anda.</p>
+            </div>
+            <ol className="langkah-belanja mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
               {langkah.map((l, i) => (
-                <li key={l.judul} className="border-t border-kayu-200 pt-5">
-                  <p className="font-display text-3xl leading-none tabular-nums text-madu-600">{i + 1}</p>
-                  <h3 className="mt-3 text-lg font-semibold text-kayu-950">{l.judul}</h3>
-                  <p className="mt-1 leading-relaxed text-stone-600">{l.isi}</p>
+                <li key={l.judul} className="langkah-kartu group relative flex flex-col rounded-[1.5rem] border border-kayu-100 bg-white p-6 shadow-serat-sm transition-[transform,box-shadow,border-color] duration-300 ease-lentur hover:-translate-y-1 hover:border-madu-300 hover:shadow-serat">
+                  <div className="flex items-center justify-between">
+                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-kayu-900 text-madu-300 ring-4 ring-madu-100 transition-colors duration-300 group-hover:bg-madu-500 group-hover:text-kayu-950">
+                      <Icon name={l.ikon} className="h-6 w-6" />
+                    </span>
+                    <span className="font-display text-4xl leading-none tabular-nums text-kayu-100 transition-colors duration-300 group-hover:text-madu-300" aria-hidden>
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <p className="mt-5 text-xs font-semibold text-madu-600">Langkah {i + 1}</p>
+                  <h3 className="mt-1 text-lg font-semibold text-kayu-950">{l.judul}</h3>
+                  <p className="mt-1.5 flex-1 leading-relaxed text-stone-600">{l.isi}</p>
+                  <Link href={l.href} className="link mt-5 inline-flex w-fit items-center gap-1.5 text-sm font-semibold">
+                    {l.aksi}
+                    <Icon name="panah" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  </Link>
                 </li>
               ))}
             </ol>

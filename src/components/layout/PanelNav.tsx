@@ -183,7 +183,7 @@ export function PanelFrame({
       */}
       <aside
         id="laci-panel"
-        className={`sidebar-jati no-print fixed inset-y-0 left-0 z-50 w-[min(18rem,85vw)] transition-[translate,visibility,box-shadow] duration-300 ease-[var(--ease-lentur)] lg:visible lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:w-64 lg:shrink-0 lg:translate-x-0 lg:shadow-none lg:transition-none ${
+        className={`sidebar-jati no-print fixed inset-y-0 left-0 z-50 w-[min(18rem,85vw)] transition-[translate,visibility,box-shadow] duration-300 ease-[var(--ease-lentur)] lg:visible lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:w-[17rem] lg:shrink-0 lg:translate-x-0 lg:shadow-none lg:transition-none ${
           laci ? "visible translate-x-0 shadow-2xl" : "invisible -translate-x-full"
         }`}
       >
@@ -253,7 +253,16 @@ export function PanelFrame({
             </div>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1400px] min-w-0 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="relative isolate mx-auto w-full max-w-[1400px] min-w-0 p-4 sm:p-6 lg:p-8">
+          {/* Kop halaman: pita madu tipis dengan ikon menu yang sedang dibuka, jadi tiap halaman punya penanda sendiri.
+              Dashboard tidak memakainya karena sudah punya spanduk kayu gelap. */}
+          {sekarang?.ikon && sekarang.href.split("/").filter(Boolean).length > 1 && (
+            <div aria-hidden className="kop-panel">
+              <Icon name={sekarang.ikon} className="kop-panel-ikon" />
+            </div>
+          )}
+          {children}
+        </main>
       </div>
     </div>
   );

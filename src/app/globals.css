@@ -1695,3 +1695,43 @@ html::-webkit-scrollbar-track {
     padding: 1.75rem 2rem;
   }
 }
+
+/*
+ * Kop halaman panel: pita madu tipis yang memudar ke latar, dengan ikon menu aktif berukuran besar dan samar
+ * di sisi kanan. Judul halaman mendapat garis pita meteran pendek (tanda khas ukuran produk Jati Kembang).
+ */
+.kop-panel {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: -1;
+  height: 10rem;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(246 233 210 / 0.75), rgb(246 233 210 / 0));
+}
+.kop-panel-ikon {
+  position: absolute;
+  right: clamp(1rem, 4vw, 3rem);
+  top: 0.75rem;
+  width: 8rem;
+  height: 8rem;
+  color: rgb(201 146 60 / 0.14);
+  transform: rotate(-8deg);
+}
+@media (max-width: 40rem) {
+  .kop-panel-ikon {
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+}
+.panel-ui main h1.h-page::after {
+  content: "";
+  display: block;
+  width: 3.75rem;
+  height: 7px;
+  margin-top: 0.55rem;
+  background:
+    linear-gradient(var(--color-madu-500), var(--color-madu-500)) left bottom / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, var(--color-madu-500) 0 1px, transparent 1px 7.5px) left bottom / 100% 7px no-repeat;
+  opacity: 0.85;
+}

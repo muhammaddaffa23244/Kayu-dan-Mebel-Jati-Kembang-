@@ -194,7 +194,7 @@ export default async function TentangKontakPage({ searchParams }: { searchParams
 
         {/* 5. Alamat & kontak + formulir pertanyaan / pesanan khusus, satu panel dengan tinggi kolom yang sama */}
         <div className="tampil grid overflow-hidden rounded-[2rem] border border-kayu-100 bg-white shadow-serat lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-          <section className="hero-cahaya flex flex-col bg-kayu-900 p-6 text-kayu-50 sm:p-10" aria-labelledby="judul-alamat">
+          <section id="lokasi" className="hero-cahaya scroll-mt-24 flex flex-col bg-kayu-900 p-6 text-kayu-50 sm:p-10" aria-labelledby="judul-alamat">
             <h2 id="judul-alamat" className="font-display text-2xl font-semibold text-white sm:text-3xl">Alamat &amp; kontak</h2>
             <p className="mt-5 flex items-center gap-2 font-semibold text-white">
               <Icon name="lokasi" className="h-5 w-5 shrink-0 text-madu-300" />

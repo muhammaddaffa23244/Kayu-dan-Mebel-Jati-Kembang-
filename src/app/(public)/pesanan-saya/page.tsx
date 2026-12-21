@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { kirimUlasan, konfirmasiDiterima } from "@/actions/pesanan";
 import { BatalkanPesanan } from "@/components/BatalkanPesanan";
 import { ProductImage } from "@/components/ProductCard";
+import { SaranModel } from "@/components/SaranModel";
 import { TahapanPesanan } from "@/components/TahapanPesanan";
 import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 import { Icon } from "@/components/ui/Icon";
@@ -120,6 +121,7 @@ export default async function PesananSayaPage({ searchParams }: Props) {
           <EmptyState title={filter === "semua" ? "Belum ada pesanan." : `Tidak ada pesanan dengan status “${FILTER[filter].label}”.`} icon="paket">
             <Link href="/katalog" className="btn-accent mt-4">Mulai belanja di katalog</Link>
           </EmptyState>
+          {filter === "semua" && <SaranModel />}
         </div>
       ) : (
         <ul className="mt-5 space-y-3">
