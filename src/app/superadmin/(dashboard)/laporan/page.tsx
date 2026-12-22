@@ -128,25 +128,25 @@ export default async function LaporanPage({ searchParams }: Props) {
             <section>
               <h2 className="h-section">Penjualan terkonfirmasi</h2>
               <div className="table-wrap mt-3 bg-white">
-                <table className="table">
+                <table className="table tabel-hp">
                   <thead><tr><th>Pesanan / pelanggan</th><th>Tanggal bayar</th><th className="text-right">Produk</th><th className="text-right">Biaya pengantaran</th><th className="text-right">Total dibayar</th><th>Status</th></tr></thead>
                   <tbody>
                     {data.terkonfirmasi.map((r) => (
                       <tr key={r.id_pesanan}>
-                        <td><Link href={`/admin/pesanan/${r.id_pesanan}`} className="hover:underline">{r.kode_pesanan}</Link> / {r.nama}</td>
-                        <td>{formatTanggal(r.tanggal_bayar)}</td>
-                        <td className="text-right">{formatRupiah(r.total_harga - r.biaya_pengiriman)}</td>
-                        <td className="text-right">{formatRupiah(r.biaya_pengiriman)}</td>
-                        <td className="text-right">{formatRupiah(r.total_harga)}</td>
-                        <td><Badge status={r.status_pesanan}>{LABEL_STATUS_PESANAN[r.status_pesanan]}</Badge></td>
+                        <td className="penuh"><Link href={`/admin/pesanan/${r.id_pesanan}`} className="font-semibold hover:underline">{r.kode_pesanan}</Link> / {r.nama}</td>
+                        <td className="penuh">{formatTanggal(r.tanggal_bayar)}</td>
+                        <td data-label="Produk" className="text-right">{formatRupiah(r.total_harga - r.biaya_pengiriman)}</td>
+                        <td data-label="Biaya antar" className="ujung text-right">{formatRupiah(r.biaya_pengiriman)}</td>
+                        <td data-label="Dibayar" className="text-right">{formatRupiah(r.total_harga)}</td>
+                        <td className="ujung"><Badge status={r.status_pesanan}>{LABEL_STATUS_PESANAN[r.status_pesanan]}</Badge></td>
                       </tr>
                     ))}
                     <tr className="font-bold">
                       <td>TOTAL</td>
-                      <td>{data.ringkasan.jumlahPesanan} dibayar</td>
-                      <td className="text-right">{formatRupiah(data.ringkasan.penjualanProduk)}</td>
-                      <td className="text-right">{formatRupiah(data.ringkasan.totalOngkir)}</td>
-                      <td className="text-right">{formatRupiah(data.ringkasan.totalDibayar)}</td>
+                      <td className="ujung">{data.ringkasan.jumlahPesanan} dibayar</td>
+                      <td data-label="Produk" className="text-right">{formatRupiah(data.ringkasan.penjualanProduk)}</td>
+                      <td data-label="Biaya antar" className="ujung text-right">{formatRupiah(data.ringkasan.totalOngkir)}</td>
+                      <td data-label="Dibayar" className="text-right">{formatRupiah(data.ringkasan.totalDibayar)}</td>
                       <td />
                     </tr>
                   </tbody>
@@ -157,17 +157,17 @@ export default async function LaporanPage({ searchParams }: Props) {
             <section>
               <h2 className="h-section">Pengiriman &amp; pickup</h2>
               <div className="table-wrap mt-3 bg-white">
-                <table className="table">
+                <table className="table tabel-hp">
                   <thead><tr><th>Pesanan</th><th>Jenis / alamat</th><th className="text-right">Biaya</th><th>Tanggal kirim / ambil</th><th>No. resi</th><th>Status</th></tr></thead>
                   <tbody>
                     {data.terkonfirmasi.map((r) => (
                       <tr key={r.id_pesanan}>
-                        <td>{r.kode_pesanan}</td>
-                        <td>{LABEL_PENGIRIMAN[r.metode_pengiriman]}{r.layanan_pengiriman ? ` (${r.layanan_pengiriman})` : ""}<br /><span className="text-xs text-stone-500">{r.alamat_pengiriman ?? "Di lokasi perusahaan"}</span></td>
-                        <td className="text-right">{formatRupiah(r.biaya_pengiriman)}</td>
-                        <td>{r.metode_pengiriman === "pengantaran" ? (r.tanggal_kirim ? `Kirim ${formatTanggal(r.tanggal_kirim)}` : "Belum dikirim") : r.tanggal_diambil ? `Diambil ${formatTanggal(r.tanggal_diambil)}` : "Belum diambil"}</td>
-                        <td>{r.no_resi ?? "-"}</td>
-                        <td>{LABEL_STATUS_PENGIRIMAN[r.status_pengiriman]}</td>
+                        <td className="font-semibold">{r.kode_pesanan}</td>
+                        <td className="penuh">{LABEL_PENGIRIMAN[r.metode_pengiriman]}{r.layanan_pengiriman ? ` (${r.layanan_pengiriman})` : ""}<br /><span className="text-xs text-stone-500">{r.alamat_pengiriman ?? "Di lokasi perusahaan"}</span></td>
+                        <td data-label="Biaya antar" className="penuh text-right">{formatRupiah(r.biaya_pengiriman)}</td>
+                        <td className="penuh">{r.metode_pengiriman === "pengantaran" ? (r.tanggal_kirim ? `Kirim ${formatTanggal(r.tanggal_kirim)}` : "Belum dikirim") : r.tanggal_diambil ? `Diambil ${formatTanggal(r.tanggal_diambil)}` : "Belum diambil"}</td>
+                        <td data-label="No. resi">{r.no_resi ?? "-"}</td>
+                        <td className="ujung">{LABEL_STATUS_PENGIRIMAN[r.status_pengiriman]}</td>
                       </tr>
                     ))}
                   </tbody>

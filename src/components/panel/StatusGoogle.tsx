@@ -10,10 +10,12 @@ const GAYA = {
 
 /** [TAMBAHAN] Status koneksi Google Search Console & GA4 (dipakai Superadmin dan Admin). */
 export async function StatusGoogle({ ringkas = false, bisaUbah = false }: { ringkas?: boolean; bisaUbah?: boolean }) {
-  const { base, item, siap } = await cekKoneksiGoogle();
+  const { base, item } = await cekKoneksiGoogle();
   const t = tautanGoogle(base);
   const tampil = ringkas ? item.filter((i) => i.kunci === "gsc" || i.kunci === "ga4" || i.kunci === "sitemap") : item;
-  const persen = Math.round((siap / item.length) * 100);
+  // Hitungan mengikuti baris yang ditampilkan.
+  const siap = tampil.filter((i) => i.nada === "ok").length;
+  const persen = Math.round((siap / tampil.length) * 100);
 
   return (
     <section className="card overflow-hidden" aria-labelledby="judul-status-google">
@@ -25,12 +27,12 @@ export async function StatusGoogle({ ringkas = false, bisaUbah = false }: { ring
             <p className="text-xs text-stone-500">Search Console &amp; Analytics, diperiksa langsung dari halaman website.</p>
           </div>
         </div>
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${siap === item.length ? "bg-green-100 text-green-800" : "bg-madu-100 text-kayu-800"}`}>
-          {siap}/{item.length} siap
+        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${siap === tampil.length ? "bg-green-100 text-green-800" : "bg-madu-100 text-kayu-800"}`}>
+          {siap}/{tampil.length} siap
         </span>
       </div>
       <div className="h-1 bg-kayu-50" aria-hidden>
-        <div className={`h-full ${siap === item.length ? "bg-green-600" : "bg-madu-500"}`} style={{ width: `${persen}%` }} />
+        <div className={`h-full ${siap === tampil.length ? "bg-green-600" : "bg-madu-500"}`} style={{ width: `${persen}%` }} />
       </div>
       <ul className="divide-y divide-kayu-100">
         {tampil.map((i) => {

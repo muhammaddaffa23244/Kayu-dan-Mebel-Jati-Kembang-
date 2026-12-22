@@ -56,64 +56,71 @@ export function SeoEditorForm({
       <section className="card-pad space-y-4">
         <h2 className="h-section">Metadata On-Page</h2>
 
-        <div>
-          <label htmlFor="id_produk" className="label">Produk terkait (opsional)</label>
-          <select
-            id="id_produk"
-            name="id_produk"
-            value={idProduk ?? ""}
-            onChange={(e) => {
-              const id = Number(e.target.value) || null;
-              setIdProduk(id);
-              const p = produk.find((x) => x.id_produk === id);
-              if (p) {
-                setSlug(p.slug);
-                if (!alt) setAlt(p.alt_gambar ?? "");
-              }
-            }}
-            className="input"
-          >
-            <option value="">Tanpa produk (halaman lain)</option>
-            {produk.map((p) => (
-              <option key={p.id_produk} value={p.id_produk} disabled={p.terpakai && p.id_produk !== awal.id_produk}>
-                {p.nama_produk}{p.terpakai && p.id_produk !== awal.id_produk ? " (sudah punya konten SEO)" : ""}
-              </option>
-            ))}
-          </select>
-          <FieldError name="id_produk" />
-          <p className="hint">Boleh dikosongkan untuk halaman Beranda, Katalog, Kategori, atau Tentang.</p>
-        </div>
-
-        {idProduk ? (
+        <div className="grid gap-4 md:grid-cols-2">
           <div>
-            <label htmlFor="slug" className="label">URL / slug *</label>
-            <div className="flex items-center gap-1">
-              <span className="text-sm text-stone-500">/produk/</span>
-              <input id="slug" name="slug" value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/\s+/g, "-"))} required className="input" />
-            </div>
-            <FieldError name="slug" />
-            <p className="hint">Huruf kecil dan tanda hubung, berisi kata kunci. Mengubah slug juga mengubah URL halaman produk.</p>
-          </div>
-        ) : (
-          <div>
-            <label htmlFor="url_halaman" className="label">Halaman target *</label>
-            <select id="url_halaman" name="url_halaman" value={urlHalaman} onChange={(e) => setUrlHalaman(e.target.value)} required className="input">
-              <option value="">Pilih halaman</option>
-              {halaman.map((h) => (
-                <option key={h.url} value={h.url} disabled={h.terpakai && h.url !== awal.url}>
-                  {h.label} ({h.url}){h.terpakai && h.url !== awal.url ? " (sudah ada)" : ""}
+            <label htmlFor="id_produk" className="label">Produk terkait (opsional)</label>
+            <select
+              id="id_produk"
+              name="id_produk"
+              value={idProduk ?? ""}
+              onChange={(e) => {
+                const id = Number(e.target.value) || null;
+                setIdProduk(id);
+                const p = produk.find((x) => x.id_produk === id);
+                if (p) {
+                  setSlug(p.slug);
+                  if (!alt) setAlt(p.alt_gambar ?? "");
+                }
+              }}
+              className="input"
+            >
+              <option value="">Tanpa produk (halaman lain)</option>
+              {produk.map((p) => (
+                <option key={p.id_produk} value={p.id_produk} disabled={p.terpakai && p.id_produk !== awal.id_produk}>
+                  {p.nama_produk}{p.terpakai && p.id_produk !== awal.id_produk ? " (sudah punya konten SEO)" : ""}
                 </option>
               ))}
             </select>
-            <FieldError name="url_halaman" />
+            <FieldError name="id_produk" />
+            <p className="hint">Boleh dikosongkan untuk halaman Beranda, Katalog, Kategori, atau Tentang.</p>
           </div>
-        )}
 
-        <div>
-          <label htmlFor="keyword" className="label">Keyword *</label>
-          <input id="keyword" name="keyword" defaultValue={awal.keyword} maxLength={150} required placeholder="mis. gawang pintu jati Madiun" className="input" />
-          <FieldError name="keyword" />
-          <p className="hint">Kata kunci utama halaman; pisahkan dengan koma bila lebih dari satu.</p>
+          {idProduk ? (
+            <div>
+              <label htmlFor="slug" className="label">URL / slug *</label>
+              <div className="flex items-center gap-1">
+                <span className="text-sm text-stone-500">/produk/</span>
+                <input id="slug" name="slug" value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/\s+/g, "-"))} required className="input" />
+              </div>
+              <FieldError name="slug" />
+              <p className="hint">Huruf kecil dan tanda hubung, berisi kata kunci. Mengubah slug juga mengubah URL halaman produk.</p>
+            </div>
+          ) : (
+            <div>
+              <label htmlFor="url_halaman" className="label">Halaman target *</label>
+              <select id="url_halaman" name="url_halaman" value={urlHalaman} onChange={(e) => setUrlHalaman(e.target.value)} required className="input">
+                <option value="">Pilih halaman</option>
+                {halaman.map((h) => (
+                  <option key={h.url} value={h.url} disabled={h.terpakai && h.url !== awal.url}>
+                    {h.label} ({h.url}){h.terpakai && h.url !== awal.url ? " (sudah ada)" : ""}
+                  </option>
+                ))}
+              </select>
+              <FieldError name="url_halaman" />
+            </div>
+          )}
+          <div>
+            <label htmlFor="keyword" className="label">Keyword *</label>
+            <input id="keyword" name="keyword" defaultValue={awal.keyword} maxLength={150} required placeholder="mis. gawang pintu jati Madiun" className="input" />
+            <FieldError name="keyword" />
+            <p className="hint">Kata kunci utama halaman; pisahkan dengan koma bila lebih dari satu.</p>
+          </div>
+          <div>
+            <label htmlFor="heading" className="label">Heading (H1) *</label>
+            <input id="heading" name="heading" defaultValue={awal.heading} maxLength={150} required className="input" />
+            <FieldError name="heading" />
+            <p className="hint">Satu H1 per halaman yang menggambarkan isi halaman.</p>
+          </div>
         </div>
         <div>
           <label htmlFor="title" className="label">Title / title tag *</label>
@@ -127,32 +134,23 @@ export function SeoEditorForm({
           <FieldError name="meta_description" />
           <Counter n={desc.length} min={120} max={160} />
         </div>
-        <div>
-          <label htmlFor="heading" className="label">Heading (H1) *</label>
-          <input id="heading" name="heading" defaultValue={awal.heading} maxLength={150} required className="input" />
-          <FieldError name="heading" />
-          <p className="hint">Satu H1 per halaman yang menggambarkan isi halaman.</p>
-        </div>
-        <div>
-          <label htmlFor="alt_image" className="label">Alt image {idProduk ? "*" : ""}</label>
-          <input id="alt_image" name="alt_image" value={alt} onChange={(e) => setAlt(e.target.value)} maxLength={255} className="input" />
-          <FieldError name="alt_image" />
-          <p className="hint">Deskripsikan gambar secara bermakna, bukan pengulangan keyword.</p>
-        </div>
-        <div>
-          <label htmlFor="internal_link" className="label">Internal link</label>
-          <input id="internal_link" name="internal_link" defaultValue={awal.internal_link} placeholder="/produk/kusen-pintu-jati" className="input" />
-          <FieldError name="internal_link" />
-          <p className="hint">Tautan ke halaman relevan dalam website ini (URL internal), bukan URL eksternal.</p>
-        </div>
-
-        <div className="flex gap-2">
-          <SubmitButton className="btn-dark">Simpan konten SEO</SubmitButton>
-          <Link href="/admin/seo" className="btn-outline">Batal</Link>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div>
+            <label htmlFor="alt_image" className="label">Alt image {idProduk ? "*" : ""}</label>
+            <input id="alt_image" name="alt_image" value={alt} onChange={(e) => setAlt(e.target.value)} maxLength={255} className="input" />
+            <FieldError name="alt_image" />
+            <p className="hint">Deskripsikan gambar secara bermakna, bukan pengulangan keyword.</p>
+          </div>
+          <div>
+            <label htmlFor="internal_link" className="label">Internal link</label>
+            <input id="internal_link" name="internal_link" defaultValue={awal.internal_link} placeholder="/produk/kusen-pintu-jati" className="input" />
+            <FieldError name="internal_link" />
+            <p className="hint">Tautan ke halaman relevan dalam website ini (URL internal), bukan URL eksternal.</p>
+          </div>
         </div>
       </section>
 
-      <aside className="space-y-4">
+      <aside className="space-y-4 xl:sticky xl:top-24 xl:self-start">
         <section className="card-pad">
           <h2 className="h-section">Pratinjau SERP</h2>
           <p className="mb-3 mt-1 inline-block rounded border border-stone-200 px-2 py-0.5 text-xs text-stone-500">Pratinjau / bukan ranking Google</p>
@@ -169,6 +167,10 @@ export function SeoEditorForm({
           </select>
           <p className="hint">Menyimpan tidak menjamin indeks atau peringkat. Evaluasi dilakukan melalui Google Search Console setelah website berjalan.</p>
         </section>
+        <div className="flex gap-2">
+          <SubmitButton className="btn-dark flex-1">Simpan konten SEO</SubmitButton>
+          <Link href="/admin/seo" className="btn-outline">Batal</Link>
+        </div>
       </aside>
     </ActionForm>
   );

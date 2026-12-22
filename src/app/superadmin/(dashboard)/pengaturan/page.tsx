@@ -207,8 +207,7 @@ export default async function PengaturanWebsitePage({ searchParams }: Props) {
 
       <p className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-4 text-sm text-stone-600 ring-1 ring-kayu-100">
         <Icon name="kunci" className="h-4 w-4 text-kayu-700" />
-        Nama dan password akun Superadmin diubah di
-        <Link href="/superadmin/akun" className="link">Akun saya</Link>.
+        <span>Nama dan password akun Superadmin diubah di <Link href="/superadmin/akun" className="link">Akun saya</Link>.</span>
       </p>
     </div>
   );

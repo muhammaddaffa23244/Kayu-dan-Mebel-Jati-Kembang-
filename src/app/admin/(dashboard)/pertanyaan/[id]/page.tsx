@@ -34,7 +34,7 @@ export default async function DetailPesananKhusus({ params }: { params: Promise<
             <p className="text-sm text-stone-500">{pk.kode} · dikirim {formatTanggal(pk.dikirim_pada, true)}</p>
             <h1 className="h-page">{pk.kebutuhan}</h1>
           </div>
-          <span className={`rounded-full px-3 py-1 text-sm font-semibold ${s.kelas}`} data-status-pk={pk.status}>{s.label}</span>
+          <span className={`rounded-full px-3 py-1 text-sm font-semibold ${s.kelas}`} data-status-pk={pk.status} data-kop-aksi>{s.label}</span>
         </div>
       </div>
 
@@ -133,7 +133,7 @@ export default async function DetailPesananKhusus({ params }: { params: Promise<
             )}
             <form action={tandaiDitindaklanjuti}>
               <input type="hidden" name="id_pertanyaan" value={pk.id_pertanyaan} />
-              <PendingButton className="w-full rounded-full px-3 py-2 text-sm text-stone-600 transition hover:bg-kayu-50">
+              <PendingButton className="btn-outline btn-sm w-full">
                 {pk.sudah_ditanggapi ? "Tandai perlu ditanggapi" : "Sudah ditindaklanjuti lewat telepon/WA"}
               </PendingButton>
             </form>

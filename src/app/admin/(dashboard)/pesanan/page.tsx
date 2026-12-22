@@ -159,19 +159,19 @@ export default async function DaftarPesananAdminPage({ searchParams }: Props) {
         </div>
       ) : (
         <div className="table-wrap mt-3 bg-white">
-          <table className="table">
+          <table className="table tabel-hp">
             <thead><tr><th>ID pesanan</th><th>Tanggal</th><th>Pelanggan</th><th>Penerimaan</th><th className="text-right">Total</th><th>Pembayaran</th><th>Status</th><th className="text-right">Aksi</th></tr></thead>
             <tbody>
               {pesanan.map((p) => (
                 <tr key={p.id_pesanan}>
                   <td className="font-semibold"><Link href={`/admin/pesanan/${p.id_pesanan}`} className="text-kayu-950 hover:text-madu-600">{p.kode_pesanan}</Link></td>
-                  <td>{formatTanggal(p.tanggal_pesanan)}</td>
+                  <td className="ujung">{formatTanggal(p.tanggal_pesanan)}</td>
                   <td>{p.nama}</td>
-                  <td>{LABEL_PENGIRIMAN[p.metode_pengiriman]}</td>
-                  <td className="text-right tabular-nums">{formatRupiah(p.total_harga)}</td>
-                  <td><Badge status={p.status_pembayaran}>{LABEL_STATUS_PEMBAYARAN[p.status_pembayaran]}</Badge></td>
-                  <td><Badge status={p.status_pesanan}>{LABEL_STATUS_PESANAN[p.status_pesanan]}</Badge></td>
-                  <td className="text-right"><Link href={`/admin/pesanan/${p.id_pesanan}`} className="btn-outline btn-sm">Detail</Link></td>
+                  <td className="ujung">{LABEL_PENGIRIMAN[p.metode_pengiriman]}</td>
+                  <td data-label="Total" className="penuh text-right tabular-nums">{formatRupiah(p.total_harga)}</td>
+                  <td data-label="Pembayaran" className="penuh"><Badge status={p.status_pembayaran}>{LABEL_STATUS_PEMBAYARAN[p.status_pembayaran]}</Badge></td>
+                  <td data-label="Status"><Badge status={p.status_pesanan}>{LABEL_STATUS_PESANAN[p.status_pesanan]}</Badge></td>
+                  <td className="ujung text-right"><Link href={`/admin/pesanan/${p.id_pesanan}`} className="btn-outline btn-sm">Detail</Link></td>
                 </tr>
               ))}
             </tbody>

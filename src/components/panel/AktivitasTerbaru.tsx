@@ -57,7 +57,7 @@ export function AktivitasTerbaru({ data }: { data: Aktivitas[] }) {
                   <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-110 ${j.warna}`}>
                     <Icon name={j.ikon} className="h-4 w-4" />
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-kayu-950">{j.teks(a)}</span>
+                  <span className="line-clamp-2 min-w-0 flex-1 text-kayu-950">{j.teks(a)}</span>
                   <time dateTime={new Date(a.waktu).toISOString()} title={formatTanggal(a.waktu, true)} className="shrink-0 text-xs text-stone-500">
                     {a.lalu}
                   </time>

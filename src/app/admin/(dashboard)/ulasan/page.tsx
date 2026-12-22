@@ -57,7 +57,7 @@ export default async function UlasanAdminPage({ searchParams }: Props) {
       </div>
 
       <section className="grid gap-4 md:grid-cols-[220px_1fr]">
-        <div className="card-pad text-center">
+        <div className="card-pad flex flex-col items-center justify-center text-center">
           <p className="text-xs text-stone-500">Rata-rata rating</p>
           <p className="mt-1 font-display text-4xl text-kayu-900">{ringkas?.rata ? ringkas.rata.toFixed(1) : "–"}</p>
           {ringkas?.rata ? <Stars value={ringkas.rata} className="mt-1" /> : null}
@@ -102,7 +102,7 @@ export default async function UlasanAdminPage({ searchParams }: Props) {
           {total ? "Ubah kata kunci atau filter rating." : "Ulasan muncul setelah pelanggan menyelesaikan pesanan dan memberi penilaian."}
         </EmptyState>
       ) : (
-        <ul className="space-y-3">
+        <ul className={`grid gap-3 ${daftar.length > 1 ? "xl:grid-cols-2" : ""}`}>
           {daftar.map((u) => (
             <li key={u.id_ulasan} className="card-pad">
               <div className="flex flex-wrap items-center justify-between gap-2">

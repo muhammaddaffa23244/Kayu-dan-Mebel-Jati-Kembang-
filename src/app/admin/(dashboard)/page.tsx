@@ -76,14 +76,14 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
      FROM pesanan p JOIN "user" u ON u.id_user = p.id_user ORDER BY p.id_pesanan DESC LIMIT 8`,
   );
 
-  // [label, jumlah, tautan, ikon, perlu tindakan admin bila > 0, nada warna = sama dengan label status pesanan]
-  const kartu: [string, number, string, IconName, boolean, string][] = [
-    ["Perlu verifikasi transfer", Number(ringkas?.verifikasi ?? 0), "/admin/pesanan?bayar=menunggu_verifikasi", "kartu", true, "peringatan"],
-    ["Dibayar / disiapkan", Number(ringkas?.perlu_diproses ?? 0), "/admin/pesanan?status=diproses", "paket", true, "proses"],
-    ["Siap diambil (pickup)", Number(ringkas?.siap_diambil ?? 0), "/admin/pesanan?status=siap_diambil", "toko", false, "info"],
-    ["Sedang dikirim", Number(ringkas?.dikirim ?? 0), "/admin/pesanan?status=dikirim", "truk", false, "info"],
-    ["Menunggu pembayaran", Number(ringkas?.menunggu_bayar ?? 0), "/admin/pesanan?status=menunggu_pembayaran", "jam", false, "peringatan"],
-    ["Pesanan selesai", Number(ringkas?.selesai ?? 0), "/admin/pesanan?status=selesai", "centang", false, "sukses"],
+  // Urut mengikuti perjalanan pesanan. [label, jumlah, tautan, perlu tindakan admin bila > 0]
+  const alur: [string, number, string, boolean][] = [
+    ["Menunggu pembayaran", Number(ringkas?.menunggu_bayar ?? 0), "/admin/pesanan?status=menunggu_pembayaran", false],
+    ["Perlu verifikasi transfer", Number(ringkas?.verifikasi ?? 0), "/admin/pesanan?bayar=menunggu_verifikasi", true],
+    ["Dibayar / disiapkan", Number(ringkas?.perlu_diproses ?? 0), "/admin/pesanan?status=diproses", true],
+    ["Siap diambil (pickup)", Number(ringkas?.siap_diambil ?? 0), "/admin/pesanan?status=siap_diambil", false],
+    ["Sedang dikirim", Number(ringkas?.dikirim ?? 0), "/admin/pesanan?status=dikirim", false],
+    ["Pesanan selesai", Number(ringkas?.selesai ?? 0), "/admin/pesanan?status=selesai", false],
   ];
 
   const nVerifikasi = Number(ringkas?.verifikasi ?? 0);
@@ -128,95 +128,100 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
         }
       />
 
-      <section aria-label="Ringkasan status pesanan" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        {kartu.map(([label, n, href, ikon, perlu, nada], i) => (
-          <Link key={label} href={href} className="kpi muncul" data-perlu={perlu && n > 0} data-nada={nada} data-nol={n === 0 || undefined} style={{ animationDelay: `${i * 40}ms` }}>
-            <span className="kpi-ikon"><Icon name={ikon} className="h-[18px] w-[18px]" aria-hidden /></span>
-            <span>
-              <span className="block text-3xl leading-none font-semibold text-kayu-950">{n}</span>
-              <span className="mt-1.5 block text-xs leading-snug text-stone-500">{label}</span>
-            </span>
-          </Link>
-        ))}
+      <section aria-label="Ringkasan status pesanan" className="card overflow-hidden">
+        <ol className="grid grid-cols-2 gap-px bg-kayu-100 sm:grid-cols-3 xl:grid-cols-6">
+          {alur.map(([label, n, href, perlu]) => (
+            <li key={label} className="flex bg-white">
+              <Link href={href} className={`flex-1 px-5 py-4 transition-colors ${perlu && n > 0 ? "bg-madu-100/60 hover:bg-madu-100" : "hover:bg-kayu-50"}`}>
+                <span className={`block text-3xl leading-none font-semibold ${n === 0 ? "text-stone-400" : "text-kayu-950"}`}>{n}</span>
+                <span className="mt-2 block text-xs leading-snug text-stone-600">{label}</span>
+                {perlu && n > 0 && <span className="mt-1 block text-xs font-semibold text-kayu-800">Perlu ditangani</span>}
+              </Link>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <section className="card overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-kayu-100 px-5 py-4">
-          <div>
-            <h2 className="h-section">Perlu tindak lanjut</h2>
-            <p className="text-xs text-stone-500">Pembayaran yang perlu dicek dan pesanan yang sedang berjalan.</p>
-          </div>
-          {perluTindakan.length > 0 && <span className="rounded-full bg-madu-100 px-2.5 py-0.5 text-xs font-semibold text-kayu-800">{perluTindakan.length} pesanan</span>}
+      {/* Laptop/PC: pekerjaan di kiri, aktivitas di kanan. HP: berurutan ke bawah. */}
+      <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] xl:gap-6">
+        <div className="min-w-0 space-y-8">
+          <section className="card overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-kayu-100 px-5 py-4">
+              <div>
+                <h2 className="h-section">Perlu tindak lanjut</h2>
+                <p className="text-xs text-stone-500">Pembayaran yang perlu dicek dan pesanan yang sedang berjalan.</p>
+              </div>
+              {perluTindakan.length > 0 && <span className="rounded-full bg-madu-100 px-2.5 py-0.5 text-xs font-semibold text-kayu-800">{perluTindakan.length} pesanan</span>}
+            </div>
+            {perluTindakan.length === 0 ? (
+              <div className="flex items-center gap-3 px-5 py-6 text-sm text-stone-600">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-emerald-50 text-emerald-700"><Icon name="centang" className="h-5 w-5" aria-hidden /></span>
+                Tidak ada pesanan yang perlu diproses.
+              </div>
+            ) : (
+              <ul className="divide-y divide-kayu-100">
+                {perluTindakan.map((p) => {
+                  const langkah = langkahBerikutnya(p);
+                  return (
+                    <li key={p.id_pesanan} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 transition-colors hover:bg-kayu-50/60">
+                      <div className="min-w-0 flex-1 text-sm">
+                        <p className="flex flex-wrap items-center gap-2">
+                          <span className="font-semibold text-kayu-950">{p.kode_pesanan}</span>
+                          <span className="text-stone-500">{p.nama}</span>
+                          {p.status_pembayaran === "menunggu_verifikasi" ? (
+                            <Badge status="menunggu_verifikasi">Perlu verifikasi pembayaran</Badge>
+                          ) : (
+                            <Badge status={p.status_pesanan}>{LABEL_STATUS_PESANAN[p.status_pesanan]}</Badge>
+                          )}
+                        </p>
+                        <p className="mt-0.5 text-xs text-stone-600">
+                          <span className={`font-semibold ${langkah.giliran === "admin" ? "text-madu-600" : ""}`}>
+                            {langkah.giliran === "admin" ? "Giliran admin: " : "Menunggu pelanggan: "}
+                          </span>
+                          {langkah.teks}
+                        </p>
+                      </div>
+                      <span className="tabular text-sm font-semibold text-kayu-900">{formatRupiah(p.total_harga)}</span>
+                      <Link href={`/admin/pesanan/${p.id_pesanan}`} className="btn-outline btn-sm">Buka detail</Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <section>
+            <h2 className="h-section">Pesanan terbaru</h2>
+            {terbaru.length === 0 ? (
+              <div className="mt-3">
+                <EmptyState title="Belum ada pesanan masuk" icon="keranjang">
+                  Pesanan dari pelanggan akan tampil di sini setelah mereka checkout.{" "}
+                  <Link href="/" className="link">Lihat website</Link>
+                </EmptyState>
+              </div>
+            ) : (
+              <div className="table-wrap mt-3 bg-white">
+                <table className="table tabel-hp">
+                  <thead><tr><th>ID pesanan</th><th>Pelanggan</th><th className="text-right">Total</th><th>Status</th><th className="text-right">Aksi</th></tr></thead>
+                  <tbody>
+                    {terbaru.map((p) => (
+                      <tr key={p.id_pesanan}>
+                        <td className="align-middle"><span className="font-semibold text-kayu-950">{p.kode_pesanan}</span><span className="block text-xs text-stone-500">{formatTanggal(p.tanggal_pesanan)}</span></td>
+                        <td className="ujung align-middle">{p.nama}<span className="block text-xs text-stone-500">{LABEL_PENGIRIMAN[p.metode_pengiriman]}</span></td>
+                        <td className="text-right align-middle font-semibold whitespace-nowrap">{formatRupiah(p.total_harga)}</td>
+                        <td className="ujung align-middle"><Badge status={p.status_pesanan}>{LABEL_STATUS_PESANAN[p.status_pesanan]}</Badge></td>
+                        <td className="ujung penuh text-right align-middle"><Link href={`/admin/pesanan/${p.id_pesanan}`} className="btn-outline btn-sm">Detail</Link></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
         </div>
-        {perluTindakan.length === 0 ? (
-          <div className="flex items-center gap-3 px-5 py-6 text-sm text-stone-600">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-emerald-50 text-emerald-700"><Icon name="centang" className="h-5 w-5" aria-hidden /></span>
-            Tidak ada pesanan yang perlu diproses.
-          </div>
-        ) : (
-          <ul className="divide-y divide-kayu-100">
-            {perluTindakan.map((p) => {
-              const langkah = langkahBerikutnya(p);
-              return (
-                <li key={p.id_pesanan} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 transition-colors hover:bg-kayu-50/60">
-                  <div className="min-w-0 flex-1 text-sm">
-                    <p className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-kayu-950">{p.kode_pesanan}</span>
-                      <span className="text-stone-500">{p.nama}</span>
-                      {p.status_pembayaran === "menunggu_verifikasi" ? (
-                        <Badge status="menunggu_verifikasi">Perlu verifikasi pembayaran</Badge>
-                      ) : (
-                        <Badge status={p.status_pesanan}>{LABEL_STATUS_PESANAN[p.status_pesanan]}</Badge>
-                      )}
-                    </p>
-                    <p className="mt-0.5 text-xs text-stone-600">
-                      <span className={`font-semibold ${langkah.giliran === "admin" ? "text-madu-600" : ""}`}>
-                        {langkah.giliran === "admin" ? "Giliran admin: " : "Menunggu pelanggan: "}
-                      </span>
-                      {langkah.teks}
-                    </p>
-                  </div>
-                  <span className="tabular text-sm font-semibold text-kayu-900">{formatRupiah(p.total_harga)}</span>
-                  <Link href={`/admin/pesanan/${p.id_pesanan}`} className="btn-outline btn-sm">Buka detail</Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-
-      <AktivitasTerbaru data={aktivitas} />
-
-      <section>
-        <h2 className="h-section">Pesanan terbaru</h2>
-        {terbaru.length === 0 ? (
-          <div className="mt-3">
-            <EmptyState title="Belum ada pesanan masuk" icon="keranjang">
-              Pesanan dari pelanggan akan tampil di sini setelah mereka checkout.{" "}
-              <Link href="/" className="link">Lihat website</Link>
-            </EmptyState>
-          </div>
-        ) : (
-          <div className="table-wrap mt-3 bg-white">
-            <table className="table">
-              <thead><tr><th>ID pesanan</th><th>Tanggal</th><th>Pelanggan</th><th>Metode</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead>
-              <tbody>
-                {terbaru.map((p) => (
-                  <tr key={p.id_pesanan}>
-                    <td>{p.kode_pesanan}</td>
-                    <td>{formatTanggal(p.tanggal_pesanan)}</td>
-                    <td>{p.nama}</td>
-                    <td>{LABEL_PENGIRIMAN[p.metode_pengiriman]}</td>
-                    <td>{formatRupiah(p.total_harga)}</td>
-                    <td><Badge status={p.status_pesanan}>{LABEL_STATUS_PESANAN[p.status_pesanan]}</Badge></td>
-                    <td><Link href={`/admin/pesanan/${p.id_pesanan}`} className="link">Detail</Link></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+        <AktivitasTerbaru data={aktivitas} />
+      </div>
 
       <section aria-labelledby="judul-pintasan">
         <h2 id="judul-pintasan" className="h-section">Pintasan</h2>

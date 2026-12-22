@@ -6,7 +6,7 @@ export default async function TambahProdukPage() {
   return (
     <div>
       <h1 className="h-page">Tambah produk</h1>
-      <p className="mb-6 mt-1 text-sm text-stone-500">Mode tambah: semua field wajib diisi kecuali gambar.</p>
+      <p className="mb-6 mt-1 text-sm text-stone-500">Kolom bertanda * wajib diisi. Gambar boleh menyusul.</p>
       <ProdukForm produk={null} kategori={kategori} />
     </div>
   );

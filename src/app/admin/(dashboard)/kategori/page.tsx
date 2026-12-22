@@ -21,7 +21,8 @@ export default async function KategoriAdminPage({ searchParams }: Props) {
   return (
     <div>
       <h1 className="h-page">Kategori produk</h1>
-      <div className="mt-4"><FlashMessage pesan={sp.pesan} galat={sp.galat} /></div>
+      <p className="mb-6 mt-1 text-sm text-stone-500">Kelompok produk di katalog. Kategori yang masih dipakai produk tidak dapat dihapus.</p>
+      <div><FlashMessage pesan={sp.pesan} galat={sp.galat} /></div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div>
@@ -33,16 +34,16 @@ export default async function KategoriAdminPage({ searchParams }: Props) {
             <button type="submit" className="btn-outline">Cari</button>
           </form>
           <div className="table-wrap mt-4 bg-white">
-            <table className="table">
-              <thead><tr><th>Kategori</th><th>Deskripsi</th><th>Produk</th><th>Aksi</th></tr></thead>
+            <table className="table tabel-hp">
+              <thead><tr><th>Kategori</th><th>Deskripsi</th><th className="text-right">Produk</th><th className="text-right">Aksi</th></tr></thead>
               <tbody>
                 {kategori.map((k) => (
                   <tr key={k.id_kategori}>
-                    <td className="font-medium">{k.nama_kategori}<br /><span className="text-xs text-stone-500">/kategori/{k.slug}</span></td>
-                    <td className="text-stone-600">{k.deskripsi}</td>
-                    <td>{k.jumlah}</td>
-                    <td>
-                      <div className="flex gap-2">
+                    <td className="penuh align-middle font-semibold text-kayu-950">{k.nama_kategori}<span className="block text-xs font-normal text-stone-500">/kategori/{k.slug}</span></td>
+                    <td className="penuh align-middle text-stone-600">{k.deskripsi}</td>
+                    <td data-label="Produk" className="text-right align-middle">{k.jumlah}</td>
+                    <td className="align-middle">
+                      <div className="flex justify-end gap-2">
                         <Link href={`/admin/kategori?ubah=${k.id_kategori}`} className="btn-outline btn-sm">Ubah</Link>
                         <form action={hapusKategori}>
                           <input type="hidden" name="id_kategori" value={k.id_kategori} />
@@ -55,7 +56,6 @@ export default async function KategoriAdminPage({ searchParams }: Props) {
               </tbody>
             </table>
           </div>
-          <p className="hint">Kategori yang masih dipakai produk tidak dapat dihapus.</p>
         </div>
 
         <section className="card-pad h-fit lg:sticky lg:top-24">

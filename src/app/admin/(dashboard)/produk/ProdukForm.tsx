@@ -51,7 +51,7 @@ export function ProdukForm({ produk, kategori }: { produk: Produk | null; katego
         </div>
       </section>
 
-      <aside className="space-y-4">
+      <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
         <section className="card-pad space-y-3">
           <h2 className="h-section">Gambar produk</h2>
           <PilihGambar
@@ -69,7 +69,7 @@ export function ProdukForm({ produk, kategori }: { produk: Produk | null; katego
           </div>
         </section>
         <div className="flex gap-2">
-          <SubmitButton className="btn-dark">Simpan produk</SubmitButton>
+          <SubmitButton className="btn-dark flex-1">Simpan produk</SubmitButton>
           <Link href="/admin/produk" className="btn-outline">Batal</Link>
         </div>
       </aside>

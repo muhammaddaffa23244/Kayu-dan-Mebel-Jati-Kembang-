@@ -12,7 +12,7 @@ export default async function UbahProdukPage({ params }: { params: Promise<{ id:
     <div>
       <h1 className="h-page">Ubah produk</h1>
       <p className="mb-6 mt-1 text-sm text-stone-500">
-        Mode ubah: “{produk.nama_produk}”. URL halaman /produk/{produk.slug} diatur melalui{" "}
+        {produk.nama_produk}. URL halaman /produk/{produk.slug} diatur melalui{" "}
         <Link href={`/admin/seo/editor?produk=${produk.id_produk}`} className="link">editor konten SEO</Link>.
       </p>
       <ProdukForm produk={produk} kategori={kategori} />

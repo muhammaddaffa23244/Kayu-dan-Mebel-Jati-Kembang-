@@ -46,7 +46,7 @@ export default async function DaftarProdukAdminPage({ searchParams }: Props) {
           <h1 className="h-page">Daftar produk</h1>
           <p className="mt-1 text-sm text-stone-500">{total} produk{q || idKategori ? " sesuai filter" : " di katalog"}</p>
         </div>
-        <Link href="/admin/produk/tambah" className="btn-dark">Tambah produk</Link>
+        <Link href="/admin/produk/tambah" className="btn-dark" data-kop-aksi>Tambah produk</Link>
       </div>
       <div className="mt-4"><FlashMessage pesan={sp.pesan} galat={sp.galat} /></div>
 
@@ -55,7 +55,7 @@ export default async function DaftarProdukAdminPage({ searchParams }: Props) {
           <label htmlFor="q" className="label">Cari produk</label>
           <input id="q" name="q" defaultValue={q} placeholder="Nama produk…" className="input" />
         </div>
-        <div className="basis-48">
+        <div className="basis-48 max-sm:grow">
           <label htmlFor="kategori" className="label">Kategori</label>
           <select id="kategori" name="kategori" defaultValue={idKategori || ""} className="input">
             <option value="">Semua kategori</option>
@@ -71,14 +71,14 @@ export default async function DaftarProdukAdminPage({ searchParams }: Props) {
         </div>
       ) : (
         <div className="table-wrap mt-4 bg-white">
-          <table className="table">
+          <table className="table tabel-hp">
             <thead>
               <tr><th>Produk</th><th>Kategori</th><th className="text-right">Harga</th><th>Ukuran</th><th>Konten SEO</th><th className="text-right">Aksi</th></tr>
             </thead>
             <tbody>
               {produk.map((p) => (
                 <tr key={p.id_produk}>
-                  <td>
+                  <td className="penuh">
                     <div className="flex min-w-56 items-center gap-3">
                       <ProductImage produk={p} className="w-14 shrink-0 rounded-lg" width={80} height={60} />
                       <div className="min-w-0">
@@ -88,8 +88,8 @@ export default async function DaftarProdukAdminPage({ searchParams }: Props) {
                     </div>
                   </td>
                   <td className="align-middle"><span className="rounded-full bg-kayu-50 px-2.5 py-0.5 text-xs font-medium text-kayu-800 ring-1 ring-kayu-100">{p.nama_kategori}</span></td>
-                  <td className="text-right align-middle font-semibold whitespace-nowrap text-kayu-950">{formatRupiah(p.harga)}</td>
-                  <td className="align-middle text-xs text-stone-500">{p.ukuran}</td>
+                  <td className="ujung text-right align-middle font-semibold whitespace-nowrap text-kayu-950">{formatRupiah(p.harga)}</td>
+                  <td data-label="Ukuran" className="penuh align-middle text-xs text-stone-500">{p.ukuran}</td>
                   <td className="align-middle">
                     {p.seo_status ? (
                       <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${p.seo_status === "publikasi" ? "text-green-700" : "text-amber-700"}`}>
@@ -116,11 +116,16 @@ export default async function DaftarProdukAdminPage({ searchParams }: Props) {
         </div>
       )}
       {jumlahHalaman > 1 && (
-        <div className="mt-4 flex items-center gap-2 text-sm">
-          {halaman > 1 && <Link href={qs(halaman - 1)} className="btn-outline btn-sm">Sebelumnya</Link>}
-          <span>Halaman {halaman} / {jumlahHalaman}</span>
-          {halaman < jumlahHalaman && <Link href={qs(halaman + 1)} className="btn-outline btn-sm">Berikutnya</Link>}
-        </div>
+        <nav aria-label="Halaman daftar produk" className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+          <p className="text-stone-500">
+            {produk.length > 0 && <>Menampilkan {(halaman - 1) * PER + 1}–{(halaman - 1) * PER + produk.length} dari {total} produk</>}
+          </p>
+          <div className="flex items-center gap-2">
+            {halaman > 1 && <Link href={qs(halaman - 1)} className="btn-outline btn-sm">Sebelumnya</Link>}
+            <span>Halaman {halaman} / {jumlahHalaman}</span>
+            {halaman < jumlahHalaman && <Link href={qs(halaman + 1)} className="btn-outline btn-sm">Berikutnya</Link>}
+          </div>
+        </nav>
       )}
     </div>
   );

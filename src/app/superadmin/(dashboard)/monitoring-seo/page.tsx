@@ -51,6 +51,7 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
   };
   const sebelum = agregat("sebelum");
   const sesudah = agregat("sesudah");
+  const persenCakupan = cakupan?.produk ? Math.round((cakupan.seo / cakupan.produk) * 100) : 0;
 
   return (
     <div className="space-y-8">
@@ -62,115 +63,117 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
       </div>
       <FlashMessage pesan={sp.pesan} />
 
-      <section className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <Suspense fallback={<StatusGoogleMemuat />}>
           <StatusGoogle bisaUbah />
         </Suspense>
-        <div className="card-pad text-sm">
-          <h2 className="h-section">Cakupan konten SEO</h2>
-          <p className="mt-1">{cakupan?.seo ?? 0} dari {cakupan?.produk ?? 0} produk memiliki konten SEO.</p>
-          <p className="text-stone-600">{cakupan?.publik ?? 0} konten berstatus publikasi.</p>
-          <Link href="/admin/seo" className="link mt-2 inline-block">Kelola konten SEO →</Link>
-          <p className="mt-4 border-t border-kayu-100 pt-3 text-xs text-stone-500">
-            Data impressions, clicks, dan posisi diambil dari menu Performa Search Console lalu dicatat di bawah
-            (data biasanya muncul beberapa hari setelah website terverifikasi).
-          </p>
+
+        <div className="space-y-6">
+          <section className="card-pad text-sm">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="h-section">Cakupan konten SEO</h2>
+              <span className="font-semibold tabular-nums text-kayu-950">{persenCakupan}%</span>
+            </div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-kayu-100" aria-hidden>
+              <div className="h-full rounded-full bg-madu-500" style={{ width: `${persenCakupan}%` }} />
+            </div>
+            <p className="mt-3">{cakupan?.seo ?? 0} dari {cakupan?.produk ?? 0} produk memiliki konten SEO.</p>
+            <p className="text-stone-600">{cakupan?.publik ?? 0} konten berstatus publikasi.</p>
+            <Link href="/admin/seo" className="link mt-2 inline-block">Kelola konten SEO →</Link>
+          </section>
+
+          <section className="card overflow-hidden">
+            <h2 className="h-section px-4 pt-5 pb-3">Sebelum vs sesudah optimasi</h2>
+            <table className="table">
+              <thead><tr><th>Indikator</th><th className="text-right">Sebelum</th><th className="text-right">Sesudah</th></tr></thead>
+              <tbody>
+                <tr><td>Impressions</td><td className="text-right">{sebelum?.imp ?? "-"}</td><td className="text-right">{sesudah?.imp ?? "-"}</td></tr>
+                <tr><td>Clicks</td><td className="text-right">{sebelum?.clk ?? "-"}</td><td className="text-right">{sesudah?.clk ?? "-"}</td></tr>
+                <tr><td>CTR</td><td className="text-right">{sebelum ? ctr(sebelum.clk, sebelum.imp) : "-"}</td><td className="text-right">{sesudah ? ctr(sesudah.clk, sesudah.imp) : "-"}</td></tr>
+                <tr><td>Average position</td><td className="text-right">{sebelum ? angka(sebelum.pos) : "-"}</td><td className="text-right">{sesudah ? angka(sesudah.pos) : "-"}</td></tr>
+              </tbody>
+            </table>
+          </section>
         </div>
+      </div>
+
+      <section className="card-pad">
+        <h2 className="h-section">Catat data Search Console</h2>
+        <p className="mt-1 max-w-3xl text-sm text-stone-600">
+          Salin angkanya dari menu Performa di Search Console. Data biasanya muncul beberapa hari setelah website terverifikasi.
+        </p>
+        <ActionForm action={simpanCatatanSeo} className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-6">
+          <div className="col-span-2">
+            <label htmlFor="fase" className="label">Fase *</label>
+            <select id="fase" name="fase" className="input" defaultValue="sesudah">
+              <option value="sebelum">Sebelum optimasi SEO On-Page</option>
+              <option value="sesudah">Sesudah optimasi SEO On-Page</option>
+            </select>
+            <FieldError name="fase" />
+          </div>
+          <div className="lg:col-span-2">
+            <label htmlFor="periode_mulai" className="label">Dari *</label>
+            <input id="periode_mulai" name="periode_mulai" type="date" required className="input" />
+          </div>
+          <div className="lg:col-span-2">
+            <label htmlFor="periode_selesai" className="label">Sampai *</label>
+            <input id="periode_selesai" name="periode_selesai" type="date" required className="input" />
+            <FieldError name="periode_selesai" />
+          </div>
+          <div className="lg:col-span-2">
+            <label htmlFor="impressions" className="label">Impressions *</label>
+            <input id="impressions" name="impressions" inputMode="numeric" required className="input" />
+            <FieldError name="impressions" />
+          </div>
+          <div className="lg:col-span-2">
+            <label htmlFor="clicks" className="label">Clicks *</label>
+            <input id="clicks" name="clicks" inputMode="numeric" required className="input" />
+            <FieldError name="clicks" />
+          </div>
+          <div className="col-span-2">
+            <label htmlFor="average_position" className="label">Average position *</label>
+            <input id="average_position" name="average_position" inputMode="decimal" placeholder="mis. 3,3" required className="input" />
+            <FieldError name="average_position" />
+          </div>
+          <div className="col-span-2 lg:col-span-6">
+            <label htmlFor="catatan" className="label">Catatan</label>
+            <textarea id="catatan" name="catatan" rows={2} placeholder="mis. kueri utama, halaman yang dioptimasi" className="input" />
+          </div>
+          <div className="col-span-2 flex justify-end lg:col-span-6">
+            <SubmitButton className="btn-dark">Simpan catatan</SubmitButton>
+          </div>
+        </ActionForm>
       </section>
 
       <section>
-        <h2 className="h-section">Perbandingan sebelum vs sesudah optimasi</h2>
+        <h2 className="h-section">Catatan per periode</h2>
         <div className="table-wrap mt-3 bg-white">
-          <table className="table">
-            <thead><tr><th>Indikator</th><th className="text-right">Sebelum</th><th className="text-right">Sesudah</th></tr></thead>
+          <table className="table tabel-hp">
+            <thead><tr><th>Fase</th><th>Periode</th><th className="text-right">Impr.</th><th className="text-right">Clicks</th><th className="text-right">CTR</th><th className="text-right">Posisi</th><th>Catatan</th><th className="text-right">Aksi</th></tr></thead>
             <tbody>
-              <tr><td>Impressions</td><td className="text-right">{sebelum?.imp ?? "-"}</td><td className="text-right">{sesudah?.imp ?? "-"}</td></tr>
-              <tr><td>Clicks</td><td className="text-right">{sebelum?.clk ?? "-"}</td><td className="text-right">{sesudah?.clk ?? "-"}</td></tr>
-              <tr><td>CTR</td><td className="text-right">{sebelum ? ctr(sebelum.clk, sebelum.imp) : "-"}</td><td className="text-right">{sesudah ? ctr(sesudah.clk, sesudah.imp) : "-"}</td></tr>
-              <tr><td>Average position</td><td className="text-right">{sebelum ? angka(sebelum.pos) : "-"}</td><td className="text-right">{sesudah ? angka(sesudah.pos) : "-"}</td></tr>
+              {catatan.length === 0 && <tr><td colSpan={8} className="penuh text-stone-500">Belum ada catatan. Isi formulir di atas untuk mulai membandingkan.</td></tr>}
+              {catatan.map((c) => (
+                <tr key={c.id_catatan}>
+                  <td className="penuh font-semibold capitalize">{c.fase}</td>
+                  <td className="penuh">{formatTanggal(c.periode_mulai)} – {formatTanggal(c.periode_selesai)}</td>
+                  <td data-label="Impressions" className="text-right">{c.impressions}</td>
+                  <td data-label="Clicks" className="ujung text-right">{c.clicks}</td>
+                  <td data-label="CTR" className="text-right">{ctr(c.clicks, c.impressions)}</td>
+                  <td data-label="Posisi" className="ujung text-right">{angka(c.average_position)}</td>
+                  <td className="penuh max-w-48 text-xs">{c.catatan}</td>
+                  <td className="penuh">
+                    <form action={hapusCatatanSeo} className="flex justify-end">
+                      <input type="hidden" name="id_catatan" value={c.id_catatan} />
+                      <ConfirmButton message="Hapus catatan ini?" labelYa="Ya, hapus">Hapus</ConfirmButton>
+                    </form>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
         <p className="hint">Posisi rata-rata gabungan beberapa periode ditimbang dengan impressions. Untuk laporan, gunakan juga tangkapan layar Search Console.</p>
       </section>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <section>
-          <h2 className="h-section">Catatan per periode</h2>
-          <div className="table-wrap mt-3 bg-white">
-            <table className="table">
-              <thead><tr><th>Fase</th><th>Periode</th><th className="text-right">Impr.</th><th className="text-right">Clicks</th><th className="text-right">CTR</th><th className="text-right">Posisi</th><th>Catatan</th><th /></tr></thead>
-              <tbody>
-                {catatan.length === 0 && <tr><td colSpan={8} className="text-stone-500">Belum ada data. Salin angka dari laporan Performa Search Console.</td></tr>}
-                {catatan.map((c) => (
-                  <tr key={c.id_catatan}>
-                    <td className="capitalize">{c.fase}</td>
-                    <td className="whitespace-nowrap">{formatTanggal(c.periode_mulai)} – {formatTanggal(c.periode_selesai)}</td>
-                    <td className="text-right">{c.impressions}</td>
-                    <td className="text-right">{c.clicks}</td>
-                    <td className="text-right">{ctr(c.clicks, c.impressions)}</td>
-                    <td className="text-right">{angka(c.average_position)}</td>
-                    <td className="max-w-48 text-xs">{c.catatan}</td>
-                    <td>
-                      <form action={hapusCatatanSeo}>
-                        <input type="hidden" name="id_catatan" value={c.id_catatan} />
-                        <ConfirmButton message="Hapus catatan ini?" labelYa="Ya, hapus">Hapus</ConfirmButton>
-                      </form>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="card-pad h-fit">
-          <h2 className="h-section mb-3">Catat data Search Console</h2>
-          <ActionForm action={simpanCatatanSeo} className="space-y-3">
-            <div>
-              <label htmlFor="fase" className="label">Fase *</label>
-              <select id="fase" name="fase" className="input" defaultValue="sesudah">
-                <option value="sebelum">Sebelum optimasi SEO On-Page</option>
-                <option value="sesudah">Sesudah optimasi SEO On-Page</option>
-              </select>
-              <FieldError name="fase" />
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label htmlFor="periode_mulai" className="label">Dari *</label>
-                <input id="periode_mulai" name="periode_mulai" type="date" required className="input" />
-              </div>
-              <div>
-                <label htmlFor="periode_selesai" className="label">Sampai *</label>
-                <input id="periode_selesai" name="periode_selesai" type="date" required className="input" />
-                <FieldError name="periode_selesai" />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label htmlFor="impressions" className="label">Impressions *</label>
-                <input id="impressions" name="impressions" inputMode="numeric" required className="input" />
-                <FieldError name="impressions" />
-              </div>
-              <div>
-                <label htmlFor="clicks" className="label">Clicks *</label>
-                <input id="clicks" name="clicks" inputMode="numeric" required className="input" />
-                <FieldError name="clicks" />
-              </div>
-            </div>
-            <div>
-              <label htmlFor="average_position" className="label">Average position *</label>
-              <input id="average_position" name="average_position" inputMode="decimal" placeholder="mis. 3,3" required className="input" />
-              <FieldError name="average_position" />
-            </div>
-            <div>
-              <label htmlFor="catatan" className="label">Catatan</label>
-              <textarea id="catatan" name="catatan" rows={2} placeholder="mis. kueri utama, halaman yang dioptimasi" className="input" />
-            </div>
-            <SubmitButton className="btn-dark">Simpan catatan</SubmitButton>
-          </ActionForm>
-        </section>
-      </div>
     </div>
   );
 }
