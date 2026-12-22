@@ -84,18 +84,17 @@ export default async function KelolaPelangganPage({ searchParams }: Props) {
             key={String(t)}
             href={qs(String(t))}
             aria-current={tampil === t ? "page" : undefined}
-            className={`rounded-full px-4 py-2 text-sm font-medium ring-1 transition ${
-              tampil === t ? "bg-kayu-900 text-white ring-kayu-900" : "bg-white text-kayu-900 ring-kayu-200 hover:ring-kayu-400"
-            }`}
+            className={`chip gap-2 px-3 py-1.5 text-sm ${tampil === t ? "chip-aktif" : ""}`}
           >
-            {label} <span className={tampil === t ? "text-kayu-200" : "text-stone-500"}>{n}</span>
+            {label}
+            <span className={`min-w-6 rounded-full px-1.5 text-center text-xs font-bold tabular-nums ${tampil === t ? "bg-white/20 text-white" : "bg-kayu-100 text-kayu-800"}`}>{n}</span>
           </Link>
         ))}
       </nav>
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-4">
-          <form method="get" className="flex items-end gap-2">
+          <form method="get" className="card flex items-end gap-2 p-4">
             {tampil && <input type="hidden" name="tampil" value={tampil} />}
             <div className="flex-1">
               <label htmlFor="q" className="label">Cari pelanggan</label>
@@ -142,8 +141,10 @@ export default async function KelolaPelangganPage({ searchParams }: Props) {
                   </div>
                   <div className="flex items-center gap-2 sm:w-52 sm:justify-end">
                     <Link href={`/superadmin/pelanggan?ubah=${u.id_user}#form`} className="btn-outline btn-sm">Ubah</Link>
+                    {/* Lebar tetap di kolom terakhir supaya tombol Ubah sejajar di semua baris. */}
+                    <div className="flex sm:w-32">
                     {u.pesanan > 0 ? (
-                      <span className="btn-sm cursor-not-allowed rounded-full px-3 text-xs text-stone-400" title="Pelanggan dengan riwayat pesanan tidak dapat dihapus agar laporan tetap utuh.">
+                      <span className="cursor-not-allowed text-xs text-stone-500" title="Pelanggan dengan riwayat pesanan tidak dapat dihapus agar laporan tetap utuh.">
                         Tidak dapat dihapus
                       </span>
                     ) : (
@@ -152,6 +153,7 @@ export default async function KelolaPelangganPage({ searchParams }: Props) {
                         <ConfirmButton message={`Hapus akun "${u.nama}"? Pelanggan tidak dapat masuk lagi dengan akun ini.`} labelYa="Ya, hapus">Hapus</ConfirmButton>
                       </form>
                     )}
+                    </div>
                   </div>
                 </li>
               ))}
@@ -198,7 +200,7 @@ export default async function KelolaPelangganPage({ searchParams }: Props) {
             )}
             <PasswordBaru wajib={!diubah} bantuan={diubah ? "Kosongkan bila password tidak diganti." : undefined} />
             <div className="flex gap-2 pt-1">
-              <SubmitButton className="btn-dark">{diubah ? "Simpan perubahan" : "Tambah pelanggan"}</SubmitButton>
+              <SubmitButton className="btn-dark flex-1">{diubah ? "Simpan perubahan" : "Tambah pelanggan"}</SubmitButton>
               {diubah && <Link href="/superadmin/pelanggan" className="btn-outline">Batal</Link>}
             </div>
           </ActionForm>

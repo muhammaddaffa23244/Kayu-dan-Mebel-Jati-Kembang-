@@ -1795,3 +1795,174 @@ main:has([data-kop-aksi]) > .kop-panel-ikon {
     min-height: 2rem;
   }
 }
+
+/*
+ * Isian panel: tombol di samping kolom isian sama tinggi dengan kolomnya (2.75rem).
+ */
+.panel-ui main form :is(.btn-dark, .btn-outline):not(.btn-sm) {
+  min-height: 2.75rem;
+}
+
+/*
+ * Dropdown panel. Dasarnya tetap <select> asli; di browser yang mendukung (Chrome/Edge baru) daftar pilihannya
+ * ikut bergaya website. Browser lain dan layar sentuh memakai daftar bawaan perangkat dengan panah yang sama.
+ */
+.panel-ui select.input {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 2.5rem;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23744d2b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 1.1rem;
+}
+@supports (appearance: base-select) {
+  @media (hover: hover) and (pointer: fine) {
+    .panel-ui select.input,
+    .panel-ui select.input::picker(select) {
+      appearance: base-select;
+    }
+    .panel-ui select.input {
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .panel-ui select.input:open {
+      border-color: var(--color-madu-500);
+    }
+    .panel-ui select.input::picker-icon {
+      display: none;
+    }
+    .panel-ui select.input::picker(select) {
+      box-sizing: border-box;
+      min-width: anchor-size(width);
+      max-height: 22rem;
+      margin-block: 0.375rem;
+      padding: 0.375rem;
+      border: 1px solid var(--color-kayu-200);
+      border-radius: 0.875rem;
+      background: #fff;
+      color: var(--color-kayu-950);
+      box-shadow: 0 18px 40px -16px rgb(43 29 18 / 0.35);
+      scrollbar-width: thin;
+    }
+    .panel-ui select.input option {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-height: 2.25rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .panel-ui select.input option:is(:hover, :focus-visible) {
+      background: var(--color-kayu-50);
+      outline: none;
+    }
+    .panel-ui select.input option:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--color-madu-400);
+    }
+    .panel-ui select.input option:checked {
+      background: var(--color-madu-100);
+      font-weight: 600;
+    }
+    .panel-ui select.input option::checkmark {
+      order: 1;
+      margin-left: auto;
+      color: var(--color-kayu-700);
+    }
+  }
+}
+
+/*
+ * Kolom tanggal panel (PilihTanggal). Kalender bergaya website hanya menggantikan kalender bawaan di Chrome/Edge
+ * dengan mouse; di tempat lain tombolnya disembunyikan dan kalender bawaan perangkat tetap dipakai.
+ */
+.pilih-tanggal {
+  position: relative;
+}
+.pilih-tanggal-tombol {
+  display: none;
+}
+@supports (appearance: base-select) {
+  @media (hover: hover) and (pointer: fine) {
+    .pilih-tanggal .input {
+      padding-right: 2.75rem;
+    }
+    .pilih-tanggal .input::-webkit-calendar-picker-indicator {
+      display: none;
+    }
+    .pilih-tanggal-tombol {
+      position: absolute;
+      inset: 0.25rem 0.25rem 0.25rem auto;
+      display: grid;
+      width: 2.25rem;
+      place-items: center;
+      border-radius: 0.6rem;
+      color: var(--color-kayu-700);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .pilih-tanggal-tombol:hover {
+      background: var(--color-kayu-100);
+    }
+  }
+}
+.kalender {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: 19rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-kayu-200);
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--color-kayu-950);
+  box-shadow: 0 18px 40px -16px rgb(43 29 18 / 0.35);
+}
+.kalender-geser {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 0.6rem;
+  color: var(--color-kayu-700);
+  cursor: pointer;
+}
+.kalender-hari {
+  width: 100%;
+  height: 2.125rem;
+  border-radius: 0.6rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.kalender-geser:hover,
+.kalender-hari:hover {
+  background: var(--color-kayu-100);
+}
+.kalender-hari[data-luar] {
+  color: #78716c;
+}
+.kalender-hari[aria-current="date"] {
+  box-shadow: inset 0 0 0 1.5px var(--color-madu-500);
+}
+.kalender-hari[aria-pressed="true"] {
+  background: var(--color-kayu-800);
+  color: #fff;
+  font-weight: 600;
+}
+.kalender-aksi {
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-kayu-800);
+  cursor: pointer;
+}
+.kalender-aksi:hover {
+  background: var(--color-kayu-100);
+}

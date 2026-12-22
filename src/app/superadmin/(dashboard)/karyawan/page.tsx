@@ -37,7 +37,7 @@ export default async function KelolaKaryawanPage({ searchParams }: Props) {
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-4">
-          <form method="get" className="flex items-end gap-2">
+          <form method="get" className="card flex items-end gap-2 p-4">
             <div className="flex-1">
               <label htmlFor="q" className="label">Cari nama / email admin</label>
               <input id="q" name="q" type="search" defaultValue={q} placeholder="Nama atau email" className="input" />
@@ -104,7 +104,7 @@ export default async function KelolaKaryawanPage({ searchParams }: Props) {
             </div>
             <PasswordBaru wajib={!diubah} bantuan={diubah ? "Kosongkan bila password tidak diganti." : undefined} />
             <div className="flex gap-2 pt-1">
-              <SubmitButton className="btn-dark">{diubah ? "Simpan perubahan" : "Tambah admin"}</SubmitButton>
+              <SubmitButton className="btn-dark flex-1">{diubah ? "Simpan perubahan" : "Tambah admin"}</SubmitButton>
               {diubah && <Link href="/superadmin/karyawan" className="btn-outline">Batal</Link>}
             </div>
           </ActionForm>

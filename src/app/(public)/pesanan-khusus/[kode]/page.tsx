@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { kirimPesanPelanggan, tanggapiPenawaran } from "@/actions/pesanan-khusus";
 import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
-import { PendingButton } from "@/components/ui/ConfirmButton";
+import { TombolKonfirmasi } from "@/components/ui/ConfirmButton";
 import { Icon } from "@/components/ui/Icon";
 import { Breadcrumb } from "@/components/ui/Ui";
 import { ProgresPK } from "@/components/ProgresPK";
@@ -96,7 +96,15 @@ export default async function StatusPesananKhusus({
                     <input type="hidden" name="kode" value={pk.kode} />
                     <input type="hidden" name="t" value={token} />
                     <input type="hidden" name="keputusan" value="setuju" />
-                    <PendingButton className="btn-accent w-full">Setujui penawaran</PendingButton>
+                    <TombolKonfirmasi
+                      className="btn-accent w-full"
+                      nada="sukses"
+                      judul={`Setujui penawaran ${formatRupiah(pk.harga_penawaran)}?`}
+                      pesan="Admin akan menghubungi Anda untuk DP dan pelunasan. Setelah disetujui, penawaran tidak bisa ditolak lagi dari halaman ini."
+                      labelYa="Ya, setujui"
+                    >
+                      Setujui penawaran
+                    </TombolKonfirmasi>
                   </form>
                   <details className="group">
                     <summary className="btn-light w-full cursor-pointer list-none">Tolak penawaran</summary>
@@ -106,7 +114,14 @@ export default async function StatusPesananKhusus({
                       <input type="hidden" name="keputusan" value="tolak" />
                       <label htmlFor="alasan" className="text-sm font-semibold text-kayu-100">Alasan (opsional)</label>
                       <textarea id="alasan" name="alasan" rows={2} maxLength={500} placeholder="Mis. harga di atas anggaran, ingin ukuran lain…" className="input" />
-                      <PendingButton className="btn-danger-halus btn-sm">Kirim penolakan</PendingButton>
+                      <TombolKonfirmasi
+                        className="btn-danger-halus btn-sm"
+                        judul="Tolak penawaran ini?"
+                        pesan="Alasan Anda dikirim ke admin. Penawaran yang sudah ditolak tidak bisa disetujui lagi dari halaman ini."
+                        labelYa="Ya, tolak penawaran"
+                      >
+                        Kirim penolakan
+                      </TombolKonfirmasi>
                     </form>
                   </details>
                   <p className="text-xs text-kayu-300">DP dan pelunasan dibicarakan langsung dengan admin setelah penawaran disetujui.</p>

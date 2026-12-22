@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { kirimUlasan, konfirmasiDiterima } from "@/actions/pesanan";
 import { BatalkanPesanan } from "@/components/BatalkanPesanan";
+import { TombolKonfirmasi } from "@/components/ui/ConfirmButton";
 import { ProductImage } from "@/components/ProductCard";
 import { SaranModel } from "@/components/SaranModel";
 import { TahapanPesanan } from "@/components/TahapanPesanan";
@@ -289,9 +290,16 @@ export default async function PesananSayaPage({ searchParams }: Props) {
               <p className="flex-1 text-sm">
                 Barang sudah sampai di alamat Anda? Konfirmasi agar pesanan selesai dan Anda dapat memberi ulasan.
               </p>
-              <SubmitButton className="btn-accent btn-sm">
+              <TombolKonfirmasi
+                className="btn-accent btn-sm"
+                nada="sukses"
+                judul={`Pesanan ${detail.kode_pesanan} sudah Anda terima?`}
+                pesan="Pastikan semua barang sudah sampai dalam kondisi baik. Setelah dikonfirmasi, pesanan dinyatakan selesai dan Anda dapat memberi ulasan."
+                labelYa="Ya, sudah diterima"
+                labelTidak="Belum"
+              >
                 <Icon name="centang" className="h-4 w-4" /> Pesanan sudah diterima
-              </SubmitButton>
+              </TombolKonfirmasi>
             </form>
           )}
 

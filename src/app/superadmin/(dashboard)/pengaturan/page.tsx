@@ -34,14 +34,14 @@ export default async function PengaturanWebsitePage({ searchParams }: Props) {
 
       <ActionForm action={simpanPengaturan} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="space-y-6">
-          <section className="card-pad space-y-4">
-            <h2 className="h-section">Identitas &amp; kontak</h2>
-            <div>
+          <section className="card-pad grid gap-x-5 gap-y-4 xl:grid-cols-2">
+            <h2 className="h-section xl:col-span-2">Identitas &amp; kontak</h2>
+            <div className="xl:col-span-2">
               <label htmlFor="nama_website" className="label">Nama website *</label>
               <input id="nama_website" name="nama_website" defaultValue={p.nama_website} required className="input" />
               <FieldError name="nama_website" />
             </div>
-            <div>
+            <div className="xl:col-span-2">
               <label htmlFor="kontak" className="label">Kontak</label>
               <textarea id="kontak" name="kontak" rows={2} defaultValue={p.kontak ?? ""} placeholder="Telepon / WhatsApp / email resmi perusahaan" className="input" />
               <p className="hint">Kosongkan bila belum ada data aktual; footer tidak menampilkan kontak palsu.</p>
@@ -64,11 +64,15 @@ export default async function PengaturanWebsitePage({ searchParams }: Props) {
               <label htmlFor="info_transfer_manual" className="label">Rekening tujuan transfer manual</label>
               <textarea id="info_transfer_manual" name="info_transfer_manual" rows={3} defaultValue={p.info_transfer_manual ?? ""} placeholder="Nama bank, nomor rekening, atas nama" className="input" />
               <p className="hint">Tampil di halaman pembayaran pelanggan. Kosongkan untuk menonaktifkan transfer manual; isi hanya dengan rekening resmi perusahaan.</p>
+              <p role="note" className="mt-2 flex gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
+                <Icon name="perisai" className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden />
+                Periksa nomor rekening dua kali sebelum menyimpan. Pelanggan mentransfer uang ke rekening yang tertulis di sini.
+              </p>
             </div>
           </section>
 
-          <section id="integrasi-google" className="card-pad scroll-mt-24 space-y-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <section id="integrasi-google" className="card-pad grid scroll-mt-24 items-start gap-x-5 gap-y-4 xl:grid-cols-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 xl:col-span-2">
               <h2 className="h-section">Integrasi Google (evaluasi SEO)</h2>
               <Link href="/superadmin/monitoring-seo" className="link text-sm">Cek status koneksi</Link>
             </div>

@@ -1,4 +1,5 @@
 ﻿import Link from "next/link";
+import { PilihTanggal } from "@/components/ui/PilihTanggal";
 import { Badge, EmptyState } from "@/components/ui/Ui";
 import { query, queryOne } from "@/lib/db";
 import { formatRupiah, formatTanggal } from "@/lib/format";
@@ -93,13 +94,13 @@ export default async function DaftarPesananAdminPage({ searchParams }: Props) {
     <div>
       <h1 className="h-page">Daftar pesanan</h1>
 
-      <nav aria-label="Filter cepat status pesanan" className="baris-tab -mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1">
+      <nav aria-label="Filter cepat status pesanan" className="baris-tab -mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:gap-1.5 sm:overflow-visible">
         {cepat.map((c) => (
           <Link
             key={c.label}
             href={c.href}
             aria-current={c.aktif ? "page" : undefined}
-            className={`chip shrink-0 gap-2 px-3.5 py-1.5 text-sm ${c.aktif ? "chip-aktif" : ""} ${c.n === 0 && !c.aktif ? "opacity-60" : ""}`}
+            className={`chip shrink-0 gap-2 px-3 py-1.5 text-sm ${c.aktif ? "chip-aktif" : ""} ${c.n === 0 && !c.aktif ? "opacity-60" : ""}`}
           >
             {c.label}
             <span className={`min-w-6 rounded-full px-1.5 text-center text-xs font-bold tabular-nums ${c.aktif ? "bg-white/20 text-white" : "bg-kayu-100 text-kayu-800"}`}>{c.n}</span>
@@ -108,7 +109,7 @@ export default async function DaftarPesananAdminPage({ searchParams }: Props) {
       </nav>
 
       <form method="get" className="card-pad mt-4 grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
+        <div className="sm:col-span-2">
           <label htmlFor="q" className="label">Cari ID / pelanggan</label>
           <input id="q" name="q" defaultValue={sp.q} placeholder="JK-… / nama / email" className="input" />
         </div>
@@ -130,23 +131,23 @@ export default async function DaftarPesananAdminPage({ searchParams }: Props) {
         <div>
           <label htmlFor="terima" className="label">Penerimaan</label>
           <select id="terima" name="terima" defaultValue={sp.terima ?? ""} className="input">
-            <option value="">Pengantaran / pickup</option>
+            <option value="">Semua</option>
             <option value="pengantaran">Pengantaran</option>
             <option value="pickup">Pickup</option>
           </select>
         </div>
         <div>
           <label htmlFor="dari" className="label">Periode awal</label>
-          <input id="dari" name="dari" type="date" defaultValue={dari} className="input" />
+          <PilihTanggal id="dari" name="dari" defaultValue={dari} />
         </div>
         <div>
           <label htmlFor="sampai" className="label">Periode akhir</label>
-          <input id="sampai" name="sampai" type="date" defaultValue={sampai} className="input" />
+          <PilihTanggal id="sampai" name="sampai" defaultValue={sampai} />
         </div>
-        {/* Tombol di ujung kanan baris kedua, sejajar dasar kolom isian. */}
-        <div className="flex items-end justify-end gap-2 sm:col-span-2">
-          <Link href="/admin/pesanan" className="btn-outline">Reset</Link>
-          <button type="submit" className="btn-dark min-w-32">Terapkan</button>
+        {/* Tombol mengisi kolom terakhir baris kedua, jadi kedua baris sama penuh. */}
+        <div className="flex items-end gap-2">
+          <Link href="/admin/pesanan" className="btn-outline flex-1">Reset</Link>
+          <button type="submit" className="btn-dark flex-[1.6]">Terapkan</button>
         </div>
       </form>
 
@@ -160,12 +161,12 @@ export default async function DaftarPesananAdminPage({ searchParams }: Props) {
       ) : (
         <div className="table-wrap mt-3 bg-white">
           <table className="table tabel-hp">
-            <thead><tr><th>ID pesanan</th><th>Tanggal</th><th>Pelanggan</th><th>Penerimaan</th><th className="text-right">Total</th><th>Pembayaran</th><th>Status</th><th className="text-right">Aksi</th></tr></thead>
+            <thead><tr><th className="2xl:whitespace-nowrap">ID pesanan</th><th>Tanggal</th><th>Pelanggan</th><th>Penerimaan</th><th className="text-right">Total</th><th>Pembayaran</th><th>Status</th><th className="text-right">Aksi</th></tr></thead>
             <tbody>
               {pesanan.map((p) => (
                 <tr key={p.id_pesanan}>
                   <td className="font-semibold"><Link href={`/admin/pesanan/${p.id_pesanan}`} className="text-kayu-950 hover:text-madu-600">{p.kode_pesanan}</Link></td>
-                  <td className="ujung">{formatTanggal(p.tanggal_pesanan)}</td>
+                  <td className="ujung 2xl:whitespace-nowrap">{formatTanggal(p.tanggal_pesanan)}</td>
                   <td>{p.nama}</td>
                   <td className="ujung">{LABEL_PENGIRIMAN[p.metode_pengiriman]}</td>
                   <td data-label="Total" className="penuh text-right tabular-nums">{formatRupiah(p.total_harga)}</td>

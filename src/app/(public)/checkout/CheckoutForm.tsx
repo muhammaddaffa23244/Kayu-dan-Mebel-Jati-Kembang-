@@ -200,7 +200,11 @@ export function CheckoutForm({
             <dd className="text-kayu-800">{formatRupiah(subtotal + biaya)}</dd>
           </div>
         </dl>
-        <SubmitButton className="btn-accent btn-lg mt-5 w-full">Lanjut pembayaran</SubmitButton>
+        <p role="note" className="mt-5 flex gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
+          <Icon name="centang" className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden />
+          Periksa lagi produk, jumlah, dan alamat. Isi pesanan tidak dapat diubah setelah dibuat.
+        </p>
+        <SubmitButton className="btn-accent btn-lg mt-3 w-full">Lanjut pembayaran</SubmitButton>
         <Link href="/keranjang" className="btn-outline mt-2 w-full">Kembali ke keranjang</Link>
         <p className="hint mt-3 flex gap-1.5"><Icon name="perisai" className="h-4 w-4 shrink-0" /> Metode pembayaran (QRIS, Virtual Account, E-Wallet) dipilih pada langkah berikutnya.</p>
       </aside>

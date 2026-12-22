@@ -5,6 +5,7 @@ import { hapusFotoProfil, ubahFotoProfil } from "@/actions/auth";
 import { ActionForm, SubmitButton, useHasilForm } from "@/components/ui/ActionForm";
 import { Avatar } from "@/components/ui/Avatar";
 import { GoogleLogo, Icon } from "@/components/ui/Icon";
+import { TombolKonfirmasi } from "@/components/ui/ConfirmButton";
 import type { SumberFoto } from "@/lib/profil";
 
 const TIPE = ["image/jpeg", "image/png", "image/webp"];
@@ -124,9 +125,14 @@ export function FotoProfil({ nama, src, sumber, adaGoogle }: { nama: string; src
       {/* Formulir tetap terpasang agar notifikasi hasil hapus sempat tampil setelah foto hilang. */}
       <ActionForm action={hapusFotoProfil}>
         {!pratinjau && sumber === "unggahan" && (
-          <SubmitButton className="link text-xs" pendingText="Menghapus…">
+          <TombolKonfirmasi
+            className="link text-xs"
+            judul={adaGoogle ? "Ganti ke foto Google?" : "Hapus foto profil?"}
+            pesan={adaGoogle ? "Foto yang Anda unggah dihapus dan diganti foto dari akun Google." : "Foto yang Anda unggah dihapus. Profil kembali memakai inisial nama."}
+            labelYa={adaGoogle ? "Ya, pakai foto Google" : "Ya, hapus foto"}
+          >
             {adaGoogle ? "Kembali ke foto Google" : "Hapus foto"}
-          </SubmitButton>
+          </TombolKonfirmasi>
         )}
       </ActionForm>
       {!pratinjau && <p className="text-[11px] leading-snug text-stone-500">Klik atau seret foto ke lingkaran. JPG, PNG, WEBP, maks. 2 MB.</p>}

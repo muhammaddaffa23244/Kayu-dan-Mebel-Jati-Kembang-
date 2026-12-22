@@ -26,7 +26,7 @@ export default async function KategoriAdminPage({ searchParams }: Props) {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div>
-          <form method="get" className="flex items-end gap-2">
+          <form method="get" className="card flex items-end gap-2 p-4">
             <div className="flex-1">
               <label htmlFor="q" className="label">Cari kategori</label>
               <input id="q" name="q" defaultValue={q} placeholder="Nama kategori…" className="input" />
@@ -73,7 +73,7 @@ export default async function KategoriAdminPage({ searchParams }: Props) {
               <FieldError name="deskripsi" />
             </div>
             <div className="flex gap-2">
-              <SubmitButton className="btn-dark">Simpan kategori</SubmitButton>
+              <SubmitButton className="btn-dark flex-1">Simpan kategori</SubmitButton>
               {diubah && <Link href="/admin/kategori" className="btn-outline">Batal</Link>}
             </div>
           </ActionForm>

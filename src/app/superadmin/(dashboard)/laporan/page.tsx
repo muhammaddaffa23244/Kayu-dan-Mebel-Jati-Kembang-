@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { GrafikPendapatan } from "@/components/panel/GrafikPendapatan";
 import { PrintButton } from "@/components/ui/PrintButton";
+import { PilihTanggal } from "@/components/ui/PilihTanggal";
 import { Badge, Notice } from "@/components/ui/Ui";
 import { formatRupiah, formatTanggal, toDateInput } from "@/lib/format";
 import { getLaporan, periodeValid } from "@/lib/laporan";
@@ -52,11 +53,11 @@ export default async function LaporanPage({ searchParams }: Props) {
       <form method="get" className="no-print card-pad flex flex-wrap items-end gap-3">
         <div>
           <label htmlFor="dari" className="label">Dari tanggal *</label>
-          <input id="dari" name="dari" type="date" defaultValue={sp.dari ?? awalBulan} required className="input" />
+          <PilihTanggal id="dari" name="dari" defaultValue={sp.dari ?? awalBulan} required />
         </div>
         <div>
           <label htmlFor="sampai" className="label">Sampai tanggal *</label>
-          <input id="sampai" name="sampai" type="date" defaultValue={sp.sampai ?? hariIni} required className="input" />
+          <PilihTanggal id="sampai" name="sampai" defaultValue={sp.sampai ?? hariIni} required />
         </div>
         <input type="hidden" name="jenis" value={jenis} />
         <button type="submit" className="btn-dark">Tampilkan laporan</button>

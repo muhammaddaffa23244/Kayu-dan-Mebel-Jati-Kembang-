@@ -10,6 +10,7 @@ import { queryOne } from "@/lib/db";
 import { safeNext } from "@/lib/form";
 import { PASSWORD_GOOGLE } from "@/lib/google";
 import { fotoProfil } from "@/lib/profil";
+import { SESI_PELANGGAN_HARI } from "@/lib/sesi-token-batas";
 import { PasswordBaru } from "../daftar/PasswordBaru";
 import { FotoProfil } from "./FotoProfil";
 
@@ -85,7 +86,7 @@ export default async function AkunPage({ searchParams }: Props) {
         </div>
       )}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
         <section className="card p-6">
           <h2 className="h-section">Data diri</h2>
           <p className="mb-4 mt-1 text-sm text-stone-600">Dipakai sebagai alamat tersimpan saat checkout pengantaran.</p>
@@ -139,6 +140,21 @@ export default async function AkunPage({ searchParams }: Props) {
               <PasswordBaru labelPassword="Password baru" labelKonfirmasi="Konfirmasi password baru" />
               <SubmitButton className="btn-outline">{tanpaPassword ? "Buat password" : "Ganti password"}</SubmitButton>
             </ActionForm>
+          </section>
+
+          {/* Pengingat keamanan: isinya mengikuti aturan yang berlaku (actions/auth.ts, lib/sesi-token.ts). */}
+          <section className="card p-6" aria-labelledby="judul-keamanan">
+            <h2 id="judul-keamanan" className="h-section flex items-center gap-2">
+              <Icon name="perisai" className="h-5 w-5 text-kayu-600" aria-hidden /> Keamanan akun
+            </h2>
+            <ul className="mt-3 space-y-2.5 text-sm text-stone-600">
+              <li className="flex gap-2.5"><Icon name="kunci" className="mt-0.5 h-4 w-4 shrink-0 text-kayu-500" aria-hidden />Setelah 5 kali salah password, login dengan email ini dikunci selama 15 menit.</li>
+              <li className="flex gap-2.5"><Icon name="jam" className="mt-0.5 h-4 w-4 shrink-0 text-kayu-500" aria-hidden />Anda tetap masuk di perangkat ini sampai {SESI_PELANGGAN_HARI} hari, kecuali menekan Keluar.</li>
+              <li className="flex gap-2.5"><Icon name="keluar" className="mt-0.5 h-4 w-4 shrink-0 text-kayu-500" aria-hidden />Memakai HP atau komputer orang lain? Tekan Keluar setelah selesai berbelanja.</li>
+            </ul>
+            <p role="note" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
+              Jangan bagikan password akun ke siapa pun. Bila password mungkin diketahui orang lain, segera ganti di sini.
+            </p>
           </section>
 
           <section className="card flex items-center gap-3 p-5 text-sm">

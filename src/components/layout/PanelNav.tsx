@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { CariCepat } from "./CariCepat";
+import { TombolKeluar } from "./TombolKeluar";
 
 export type MenuPanel = {
   href: string;
@@ -246,12 +247,10 @@ export function PanelFrame({
                 <span aria-hidden>{inisial(nama)}</span>
                 <span className="sr-only">Akun saya</span>
               </Link>
-              <form action={logoutAction}>
-                <button type="submit" className="btn-outline btn-sm" aria-label="Keluar">
-                  <Icon name="keluar" className="h-4 w-4" aria-hidden />
-                  <span className="hidden sm:inline">Keluar</span>
-                </button>
-              </form>
+              <TombolKeluar aksi={logoutAction} className="btn-outline btn-sm">
+                <Icon name="keluar" className="h-4 w-4" aria-hidden />
+                <span className="hidden sm:inline">Keluar</span>
+              </TombolKeluar>
             </div>
           </div>
         </header>
@@ -259,7 +258,7 @@ export function PanelFrame({
             yang sedang dibuka di sisi kanan isi. Dashboard tidak memakainya karena sudah punya spanduk kayu gelap. */}
         <div className="relative isolate">
           {adaKop && <div aria-hidden className="kop-panel" />}
-          <main className="relative isolate mx-auto w-full max-w-[1600px] min-w-0 p-4 sm:p-6 lg:p-8 2xl:px-10">
+          <main className="relative isolate mx-auto w-full max-w-[1600px] min-w-0 min-[137.5rem]:max-w-[min(88%,2400px)] p-4 sm:p-6 lg:p-8 2xl:px-10">
             {adaKop && <Icon name={sekarang!.ikon!} className="kop-panel-ikon" aria-hidden />}
             {children}
           </main>

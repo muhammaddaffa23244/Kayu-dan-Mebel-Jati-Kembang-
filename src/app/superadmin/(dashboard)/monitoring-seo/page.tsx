@@ -4,6 +4,7 @@ import { StatusGoogle, StatusGoogleMemuat } from "@/components/panel/StatusGoogl
 import { hapusCatatanSeo, simpanCatatanSeo } from "@/actions/superadmin";
 import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { PilihTanggal } from "@/components/ui/PilihTanggal";
 import { FlashMessage } from "@/components/ui/Ui";
 import { query, queryOne } from "@/lib/db";
 import { formatTanggal } from "@/lib/format";
@@ -113,11 +114,11 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
           </div>
           <div className="lg:col-span-2">
             <label htmlFor="periode_mulai" className="label">Dari *</label>
-            <input id="periode_mulai" name="periode_mulai" type="date" required className="input" />
+            <PilihTanggal id="periode_mulai" name="periode_mulai" required />
           </div>
           <div className="lg:col-span-2">
             <label htmlFor="periode_selesai" className="label">Sampai *</label>
-            <input id="periode_selesai" name="periode_selesai" type="date" required className="input" />
+            <PilihTanggal id="periode_selesai" name="periode_selesai" required />
             <FieldError name="periode_selesai" />
           </div>
           <div className="lg:col-span-2">

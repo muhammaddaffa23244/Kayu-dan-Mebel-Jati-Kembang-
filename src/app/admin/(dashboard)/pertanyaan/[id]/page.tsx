@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { balasPesananKhusus, tandaiDitindaklanjuti, ubahStatusPesananKhusus } from "@/actions/pesanan-khusus";
 import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
-import { PendingButton } from "@/components/ui/ConfirmButton";
+import { PendingButton, TombolKonfirmasi } from "@/components/ui/ConfirmButton";
 import { KontakCepat } from "@/components/ui/KontakCepat";
 import { Icon } from "@/components/ui/Icon";
 import { queryOne } from "@/lib/db";
@@ -126,9 +126,15 @@ export default async function DetailPesananKhusus({ params }: { params: Promise<
               <form action={ubahStatusPesananKhusus}>
                 <input type="hidden" name="id_pertanyaan" value={pk.id_pertanyaan} />
                 <input type="hidden" name="aksi" value="selesai" />
-                <PendingButton className="btn-outline btn-sm w-full">
+                <TombolKonfirmasi
+                  className="btn-outline btn-sm w-full"
+                  nada="sukses"
+                  judul="Tandai pesanan khusus ini selesai?"
+                  pesan="Kolom balasan admin ditutup. Pastikan pertanyaan pelanggan sudah terjawab; bila perlu membalas lagi, tekan Buka kembali."
+                  labelYa="Ya, tandai selesai"
+                >
                   <Icon name="centang" className="h-4 w-4" /> Tandai selesai
-                </PendingButton>
+                </TombolKonfirmasi>
               </form>
             )}
             <form action={tandaiDitindaklanjuti}>

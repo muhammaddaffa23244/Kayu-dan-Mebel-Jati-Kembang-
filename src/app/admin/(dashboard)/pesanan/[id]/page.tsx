@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { tandaiDanaDikembalikan, ubahStatusPesanan, verifikasiPembayaran } from "@/actions/admin";
 import { ProductImage } from "@/components/ProductCard";
 import { TahapanPesanan } from "@/components/TahapanPesanan";
-import { ConfirmButton, PendingButton } from "@/components/ui/ConfirmButton";
+import { ConfirmButton, TombolKonfirmasi } from "@/components/ui/ConfirmButton";
 import { KontakCepat } from "@/components/ui/KontakCepat";
 import { Icon } from "@/components/ui/Icon";
+import { PilihTanggal } from "@/components/ui/PilihTanggal";
 import { Badge, FlashMessage, Notice, Stars } from "@/components/ui/Ui";
 import { getPerusahaan } from "@/lib/data";
 import { queryOne } from "@/lib/db";
@@ -51,12 +52,15 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
     ...ulasan.map((u) => ({ label: `Ulasan ${u.rating}★ untuk ${u.nama_produk}`, waktu: u.tanggal_ulasan, jam: true })),
   ].filter((r): r is { label: string; waktu: Date; jam: boolean } => Boolean(r));
 
-  const aksiForm = (aksi: string, label: string, children?: React.ReactNode) => (
+  // Perubahan status langsung terlihat pelanggan dan tidak bisa dikembalikan dari panel, jadi selalu dikonfirmasi dulu.
+  const aksiForm = (aksi: string, label: string, judul: string, pesan: string, children?: React.ReactNode) => (
     <form action={ubahStatusPesanan} className="space-y-3">
       <input type="hidden" name="id_pesanan" value={p.id_pesanan} />
       <input type="hidden" name="aksi" value={aksi} />
       {children}
-      <PendingButton className="btn-dark">{label}</PendingButton>
+      <TombolKonfirmasi className="btn-dark" nada="sukses" judul={judul} pesan={pesan} labelYa="Ya, lanjutkan" labelTidak="Periksa lagi">
+        {label}
+      </TombolKonfirmasi>
     </form>
   );
 
@@ -244,16 +248,18 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
               </form>
             </div>
           )}
-          {p.status_pesanan === "dibayar" && aksiForm("siapkan", "Proses: siapkan pesanan")}
+          {p.status_pesanan === "dibayar" && aksiForm("siapkan", "Proses: siapkan pesanan", `Mulai siapkan pesanan ${p.kode_pesanan}?`, "Status berubah menjadi Disiapkan dan langsung terlihat oleh pelanggan. Status tidak bisa dikembalikan dari panel.")}
           {p.status_pesanan === "disiapkan" && p.metode_pengiriman === "pengantaran" && (
             aksiForm(
               "kirim",
               "Simpan: pesanan dikirim",
+              `Tandai pesanan ${p.kode_pesanan} sudah dikirim?`,
+              "Pastikan barang sudah berangkat dan tanggal kirim serta nomor resi (bila ada) sudah benar. Pelanggan akan diminta mengonfirmasi penerimaan.",
               <>
               <div className="grid max-w-lg gap-3 sm:grid-cols-2">
                 <div>
                   <label htmlFor="tanggal_kirim" className="label">Tanggal kirim *</label>
-                  <input id="tanggal_kirim" name="tanggal_kirim" type="date" defaultValue={hariIni} required className="input" />
+                  <PilihTanggal id="tanggal_kirim" name="tanggal_kirim" defaultValue={hariIni} required />
                 </div>
                 <div>
                   <label htmlFor="no_resi" className="label">No. resi (bila memakai ekspedisi)</label>
@@ -267,21 +273,25 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
             aksiForm(
               "diterima",
               "Tandai pesanan telah diterima",
+              `Tandai pesanan ${p.kode_pesanan} sudah diterima?`,
+              "Pesanan menjadi Selesai dan pelanggan dapat memberi ulasan. Gunakan hanya bila barang benar-benar sudah sampai.",
               <p className="text-sm text-stone-600">
                 Pelanggan dapat mengonfirmasi sendiri dari halaman Pesanan saya. Gunakan tombol ini bila barang sudah diterima
                 tetapi pelanggan belum mengonfirmasi.
               </p>,
             )
           )}
-          {p.status_pesanan === "disiapkan" && p.metode_pengiriman === "pickup" && aksiForm("siap_diambil", "Ubah status: siap diambil")}
+          {p.status_pesanan === "disiapkan" && p.metode_pengiriman === "pickup" && aksiForm("siap_diambil", "Ubah status: siap diambil", `Tandai pesanan ${p.kode_pesanan} siap diambil?`, "Pelanggan akan melihat bahwa barang bisa diambil di lokasi. Pastikan barangnya sudah benar-benar siap.")}
           {p.status_pesanan === "siap_diambil" && (
             aksiForm(
               "diambil",
               "Konfirmasi sudah diambil",
+              `Pesanan ${p.kode_pesanan} sudah diambil pelanggan?`,
+              "Pesanan menjadi Selesai. Pastikan barang sudah diserahkan dan tanggal pengambilan sudah benar.",
               <>
               <div className="max-w-xs">
                 <label htmlFor="tanggal_diambil" className="label">Tanggal pengambilan *</label>
-                <input id="tanggal_diambil" name="tanggal_diambil" type="date" defaultValue={hariIni} required className="input" />
+                <PilihTanggal id="tanggal_diambil" name="tanggal_diambil" defaultValue={hariIni} required />
               </div>
             </>,
             )

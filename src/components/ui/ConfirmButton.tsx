@@ -44,7 +44,8 @@ export function PendingButton({ children, className = "btn-primary" }: { childre
 /**
  * Tombol tindakan penting (hapus, batalkan, tandai lunas) dengan dialog konfirmasi bergaya website,
  * bukan kotak confirm() bawaan browser. Form baru dikirim setelah pengguna menekan tombol konfirmasi.
- * Nada "bahaya" = merah (hapus/batal), "sukses" = tindakan positif yang tidak bisa diulang (mis. tandai lunas).
+ * Nada "bahaya" = merah (hapus/batal), "sukses" = tindakan positif yang tidak bisa diulang (mis. tandai lunas),
+ * "keluar" = keluar dari panel (warna madu, tidak ada data yang dihapus).
  */
 export function TombolKonfirmasi({
   judul,
@@ -52,6 +53,7 @@ export function TombolKonfirmasi({
   labelYa,
   labelTidak = "Kembali",
   nada = "bahaya",
+  label,
   children,
   className = "btn-outline btn-sm",
 }: {
@@ -59,7 +61,9 @@ export function TombolKonfirmasi({
   pesan?: ReactNode;
   labelYa: string;
   labelTidak?: string;
-  nada?: "bahaya" | "sukses";
+  nada?: "bahaya" | "sukses" | "keluar";
+  /** Nama tombol untuk pembaca layar, bila isinya bisa tinggal ikon di layar sempit. */
+  label?: string;
   children: ReactNode;
   className?: string;
 }) {
@@ -70,7 +74,7 @@ export function TombolKonfirmasi({
   const bahaya = nada === "bahaya";
   return (
     <>
-      <button ref={pemicu} type="button" className={className} disabled={pending} onClick={() => dialog.current?.showModal()}>
+      <button ref={pemicu} type="button" aria-label={label} aria-haspopup="dialog" className={className} disabled={pending} onClick={() => dialog.current?.showModal()}>
         {pending ? "Memproses…" : children}
       </button>
       <dialog
@@ -83,7 +87,7 @@ export function TombolKonfirmasi({
         <div className="p-6">
           <span
             className={`notif-ikon flex h-11 w-11 items-center justify-center rounded-full ring-1 ${
-              bahaya ? "bg-red-100 text-red-700 ring-red-600/20" : "bg-green-100 text-green-700 ring-green-600/20"
+              bahaya ? "bg-red-100 text-red-700 ring-red-600/20" : nada === "keluar" ? "bg-madu-100 text-kayu-800 ring-madu-500/30" : "bg-green-100 text-green-700 ring-green-600/20"
             }`}
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -92,6 +96,8 @@ export function TombolKonfirmasi({
                   <circle cx="12" cy="12" r="8.5" />
                   <path d="M6 6l12 12" />
                 </>
+              ) : nada === "keluar" ? (
+                <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" />
               ) : (
                 <path d="M5 12.5l4.5 4.5L19 7.5" />
               )}
