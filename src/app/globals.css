@@ -833,6 +833,13 @@ html::-webkit-scrollbar-track {
     @apply min-w-5 rounded-full bg-madu-400 px-1.5 text-center text-[11px] leading-5 font-bold text-kayu-950;
     font-variant-numeric: tabular-nums;
   }
+  /* Halaman panel "daftar + kartu samping": lebar kolom samping sama di semua halaman. */
+  .tata-kerja {
+    @apply grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem] 2xl:grid-cols-[minmax(0,1fr)_23rem];
+  }
+  .kartu-samping {
+    @apply scroll-mt-24 xl:sticky xl:top-24;
+  }
   /* Kartu angka (KPI) panel. */
   .kpi-ikon {
     @apply grid h-9 w-9 place-items-center rounded-lg bg-kayu-50 text-kayu-700 ring-1 ring-kayu-100;
@@ -1481,6 +1488,15 @@ html::-webkit-scrollbar-track {
     radial-gradient(56rem 20rem at 82% -7rem, rgb(229 184 104 / 0.17), transparent 70%),
     radial-gradient(42rem 18rem at 28% -9rem, rgb(159 110 61 / 0.09), transparent 70%);
   background-repeat: no-repeat;
+}
+/* Di layar lebar, latar gelap selebar sidebar ikut sepanjang halaman (mis. saat halaman panjang dipotret penuh). */
+@media (min-width: 64rem) {
+  .panel-ui {
+    background-image:
+      linear-gradient(90deg, var(--color-kayu-950) 17rem, transparent 17rem),
+      radial-gradient(56rem 20rem at 82% -7rem, rgb(229 184 104 / 0.17), transparent 70%),
+      radial-gradient(42rem 18rem at 28% -9rem, rgb(159 110 61 / 0.09), transparent 70%);
+  }
 }
 .kpi-ikon[data-nada="peringatan"] { --nada-kpi: #f59e0b; --nada-latar: #fffbeb; --nada-teks: #92400e; }
 .kpi-ikon[data-nada="proses"] { --nada-kpi: var(--color-madu-400); --nada-latar: color-mix(in srgb, var(--color-madu-100) 70%, white); --nada-teks: var(--color-kayu-800); }

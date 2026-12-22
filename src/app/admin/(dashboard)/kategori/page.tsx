@@ -2,6 +2,7 @@
 import { hapusKategori, simpanKategori } from "@/actions/admin";
 import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { Icon } from "@/components/ui/Icon";
 import { FlashMessage } from "@/components/ui/Ui";
 import { query } from "@/lib/db";
 
@@ -24,8 +25,8 @@ export default async function KategoriAdminPage({ searchParams }: Props) {
       <p className="mb-6 mt-1 text-sm text-stone-500">Kelompok produk di katalog. Kategori yang masih dipakai produk tidak dapat dihapus.</p>
       <div><FlashMessage pesan={sp.pesan} galat={sp.galat} /></div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div>
+      <div className="tata-kerja">
+        <div className="min-w-0">
           <form method="get" className="card flex items-end gap-2 p-4">
             <div className="flex-1">
               <label htmlFor="q" className="label">Cari kategori</label>
@@ -58,8 +59,14 @@ export default async function KategoriAdminPage({ searchParams }: Props) {
           </div>
         </div>
 
-        <section className="card-pad h-fit lg:sticky lg:top-24">
-          <h2 className="h-section mb-3">{diubah ? "Ubah kategori" : "Tambah kategori"}</h2>
+        <section className="card-pad kartu-samping">
+          <div className="mb-4 flex items-start gap-3">
+            <span className="kpi-ikon"><Icon name="tag" className="h-[18px] w-[18px]" aria-hidden /></span>
+            <div className="min-w-0">
+              <h2 className="h-section">{diubah ? "Ubah kategori" : "Tambah kategori"}</h2>
+              <p className="text-xs text-stone-500">{diubah ? `Alamat halamannya: /kategori/${diubah.slug}` : "Nama kategori juga menjadi alamat halamannya, mis. /kategori/kusen."}</p>
+            </div>
+          </div>
           <ActionForm key={diubah?.id_kategori ?? "baru"} action={simpanKategori} className="space-y-3">
             {diubah && <input type="hidden" name="id_kategori" value={diubah.id_kategori} />}
             <div>

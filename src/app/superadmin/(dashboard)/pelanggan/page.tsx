@@ -4,6 +4,7 @@ import { hapusUser, simpanUser } from "@/actions/superadmin";
 import { PasswordBaru } from "@/app/(public)/daftar/PasswordBaru";
 import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { Icon } from "@/components/ui/Icon";
 import { EmptyState } from "@/components/ui/Ui";
 import { query, queryOne } from "@/lib/db";
 import { formatRupiah } from "@/lib/format";
@@ -92,7 +93,7 @@ export default async function KelolaPelangganPage({ searchParams }: Props) {
         ))}
       </nav>
 
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="tata-kerja">
         <div className="min-w-0 space-y-4">
           <form method="get" className="card flex items-end gap-2 p-4">
             {tampil && <input type="hidden" name="tampil" value={tampil} />}
@@ -108,16 +109,16 @@ export default async function KelolaPelangganPage({ searchParams }: Props) {
               {q || tampil ? <Link href="/superadmin/pelanggan" className="link">Tampilkan semua pelanggan</Link> : "Pelanggan muncul setelah mendaftar di halaman Daftar atau lewat Google."}
             </EmptyState>
           ) : (
-            <ul className="space-y-3">
+            <ul className="@container space-y-3">
               {users.map((u) => (
                 <li
                   key={u.id_user}
-                  className={`card-pad flex flex-wrap items-center gap-4 transition hover:shadow-md ${diubah?.id_user === u.id_user ? "ring-2 ring-madu-400" : ""}`}
+                  className={`card-pad grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 transition hover:shadow-md @2xl:grid-cols-[auto_minmax(0,1fr)_8.5rem_15rem] ${diubah?.id_user === u.id_user ? "ring-2 ring-madu-400" : ""}`}
                 >
                   <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-kayu-100 font-display text-base font-semibold text-kayu-800">
                     {inisial(u.nama)}
                   </span>
-                  <div className="min-w-48 flex-1">
+                  <div className="min-w-0">
                     <p className="flex flex-wrap items-center gap-2 font-semibold text-kayu-950">
                       {u.nama}
                       {u.google && <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-800 ring-1 ring-sky-700/15">Google</span>}
@@ -131,21 +132,28 @@ export default async function KelolaPelangganPage({ searchParams }: Props) {
                     )}
                   </div>
                   {/* Kolom ringkasan & tombol berlebar tetap supaya sejajar antar-baris. */}
-                  <div className="text-sm sm:w-36 sm:text-right">
+                  <div className="col-start-2 text-sm @2xl:col-start-auto @2xl:text-right">
                     {u.pesanan > 0 ? (
                       <Link href={`/admin/pesanan?q=${encodeURIComponent(u.email)}`} className="link">{u.pesanan} pesanan</Link>
                     ) : (
                       <span className="text-stone-500">Belum memesan</span>
                     )}
-                    {u.belanja > 0 && <p className="text-xs tabular-nums text-stone-500">{formatRupiah(u.belanja)} lunas</p>}
+                    {u.belanja > 0 ? (
+                      <p className="text-xs tabular-nums text-stone-500">{formatRupiah(u.belanja)} lunas</p>
+                    ) : (
+                      u.pesanan > 0 && <p className="text-xs text-stone-500">Belum ada yang lunas</p>
+                    )}
                   </div>
-                  <div className="flex items-center gap-2 sm:w-52 sm:justify-end">
+                  {/* Ubah selalu di posisi yang sama; slot kedua berlebar tetap untuk Hapus atau keterangan terkunci. */}
+                  <div className="col-start-2 flex items-center gap-2 @2xl:col-start-auto @2xl:justify-end">
                     <Link href={`/superadmin/pelanggan?ubah=${u.id_user}#form`} className="btn-outline btn-sm">Ubah</Link>
-                    {/* Lebar tetap di kolom terakhir supaya tombol Ubah sejajar di semua baris. */}
-                    <div className="flex sm:w-32">
+                    <div className="flex w-[10.5rem]">
                     {u.pesanan > 0 ? (
-                      <span className="cursor-not-allowed text-xs text-stone-500" title="Pelanggan dengan riwayat pesanan tidak dapat dihapus agar laporan tetap utuh.">
-                        Tidak dapat dihapus
+                      <span
+                        className="btn-sm inline-flex w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full bg-stone-50 text-xs font-medium text-stone-500 ring-1 ring-stone-200"
+                        title="Pelanggan dengan riwayat pesanan tidak dapat dihapus agar laporan tetap utuh."
+                      >
+                        <Icon name="kunci" className="h-3.5 w-3.5" aria-hidden /> Tidak dapat dihapus
                       </span>
                     ) : (
                       <form action={hapusUser}>
@@ -161,11 +169,14 @@ export default async function KelolaPelangganPage({ searchParams }: Props) {
           )}
         </div>
 
-        <section id="form" className="card-pad scroll-mt-24 xl:sticky xl:top-24">
-          <h2 className="h-section">{diubah ? `Ubah ${diubah.nama}` : "Tambah pelanggan"}</h2>
-          <p className="mb-3 text-xs text-stone-500">
-            {diubah ? "Perubahan langsung berlaku saat pelanggan masuk berikutnya." : "Pelanggan dapat langsung masuk dengan email dan password ini."}
-          </p>
+        <section id="form" className="card-pad kartu-samping">
+          <div className="mb-4 flex items-start gap-3">
+            <span className="kpi-ikon"><Icon name="grup" className="h-[18px] w-[18px]" aria-hidden /></span>
+            <div className="min-w-0">
+              <h2 className="h-section">{diubah ? `Ubah ${diubah.nama}` : "Tambah pelanggan"}</h2>
+              <p className="text-xs text-stone-500">{diubah ? "Perubahan langsung berlaku saat pelanggan masuk berikutnya." : "Pelanggan dapat langsung masuk dengan email dan password ini."}</p>
+            </div>
+          </div>
           <ActionForm key={diubah?.id_user ?? "baru"} action={simpanUser} className="grid gap-3">
             {diubah && <input type="hidden" name="id_user" value={diubah.id_user} />}
             <div>
@@ -178,7 +189,7 @@ export default async function KelolaPelangganPage({ searchParams }: Props) {
               <input id="email" name="email" type="email" defaultValue={diubah?.email} required className="input" />
               <FieldError name="email" />
             </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="no_hp" className="label">Nomor HP *</label>
                 <input id="no_hp" name="no_hp" type="tel" inputMode="tel" defaultValue={diubah?.no_hp} required className="input" />

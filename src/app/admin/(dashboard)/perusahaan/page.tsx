@@ -19,7 +19,7 @@ export default async function PerusahaanAdminPage() {
     <div>
       <h1 className="h-page">Informasi perusahaan</h1>
       <p className="mt-1 text-sm text-stone-500">Ditampilkan pada halaman Tentang &amp; kontak dan Beranda. Kosongkan field yang datanya belum tersedia.</p>
-      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="tata-kerja mt-6">
       <ActionForm action={simpanPerusahaan} className="card-pad space-y-4">
         <h2 className="h-section">Profil publik</h2>
         <div>
@@ -62,9 +62,15 @@ export default async function PerusahaanAdminPage() {
           <SubmitButton className="btn-dark">Simpan informasi</SubmitButton>
         </div>
       </ActionForm>
-      <aside className="card-pad lg:sticky lg:top-24">
-        <h2 className="h-section">Tampil di mana saja</h2>
-        <ul className="mt-4 space-y-3">
+      <aside className="card-pad kartu-samping">
+        <div className="mb-4 flex items-start gap-3">
+            <span className="kpi-ikon"><Icon name="mata" className="h-[18px] w-[18px]" aria-hidden /></span>
+            <div className="min-w-0">
+              <h2 className="h-section">Tampil di mana saja</h2>
+              <p className="text-xs text-stone-500">Klik untuk membuka halamannya.</p>
+            </div>
+          </div>
+        <ul className="space-y-3">
           {DIPAKAI.map((d) => (
             <li key={d.tempat}>
               <Link href={d.href} target={d.href.startsWith("/admin") ? undefined : "_blank"} className="group flex gap-3 rounded-xl p-2 -m-2 transition-colors hover:bg-kayu-50">

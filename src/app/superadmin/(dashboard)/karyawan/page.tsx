@@ -35,7 +35,7 @@ export default async function KelolaKaryawanPage({ searchParams }: Props) {
         <p className="mt-1 text-sm text-stone-500">Karyawan masuk lewat Login staf (peran Admin) dan mengelola operasional harian.</p>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="tata-kerja">
         <div className="min-w-0 space-y-4">
           <form method="get" className="card flex items-end gap-2 p-4">
             <div className="flex-1">
@@ -74,22 +74,27 @@ export default async function KelolaKaryawanPage({ searchParams }: Props) {
             </ul>
           )}
 
-          <section className="rounded-2xl bg-kayu-50 p-4 text-sm ring-1 ring-kayu-100">
-            <h2 className="font-semibold text-kayu-950">Hak akses admin</h2>
-            <ul className="mt-2 flex flex-wrap gap-2">
+          <section className="card-pad text-sm">
+            <h2 className="h-section">Hak akses admin</h2>
+            <ul className="mt-3 flex flex-wrap gap-2">
               {HAK_AKSES.map((h) => (
-                <li key={h} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs text-kayu-900 ring-1 ring-kayu-100">
+                <li key={h} className="flex items-center gap-1.5 rounded-full bg-kayu-50 px-3 py-1 text-xs font-medium text-kayu-900 ring-1 ring-kayu-100">
                   <Icon name="centang" className="h-3 w-3 text-green-700" /> {h}
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-xs text-stone-500">Kelola akun, pengaturan website, laporan, dan monitoring SEO hanya untuk Superadmin.</p>
+            <p className="mt-3 text-xs text-stone-500">Kelola akun, pengaturan website, laporan, dan monitoring SEO hanya untuk Superadmin.</p>
           </section>
         </div>
 
-        <section id="form" className="card-pad scroll-mt-24 lg:sticky lg:top-24">
-          <h2 className="h-section">{diubah ? `Ubah ${diubah.nama}` : "Tambah admin"}</h2>
-          <p className="mb-3 text-xs text-stone-500">{diubah ? "Kosongkan password bila tidak diganti." : "Berikan email dan password ini kepada karyawan."}</p>
+        <section id="form" className="card-pad kartu-samping">
+          <div className="mb-4 flex items-start gap-3">
+            <span className="kpi-ikon"><Icon name="perisai" className="h-[18px] w-[18px]" aria-hidden /></span>
+            <div className="min-w-0">
+              <h2 className="h-section">{diubah ? `Ubah ${diubah.nama}` : "Tambah admin"}</h2>
+              <p className="text-xs text-stone-500">{diubah ? "Kosongkan password bila tidak diganti." : "Berikan email dan password ini kepada karyawan."}</p>
+            </div>
+          </div>
           <ActionForm key={diubah?.id_admin ?? "baru"} action={simpanAdmin} className="space-y-3">
             {diubah && <input type="hidden" name="id_admin" value={diubah.id_admin} />}
             <div>
