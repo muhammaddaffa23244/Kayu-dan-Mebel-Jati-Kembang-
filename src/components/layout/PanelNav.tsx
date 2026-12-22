@@ -169,6 +169,8 @@ export function PanelFrame({
     </div>
   );
 
+  const adaKop = Boolean(sekarang?.ikon && sekarang.href.split("/").filter(Boolean).length > 1);
+
   return (
     <div className="panel-ui min-h-dvh bg-kayu-50/60 lg:flex">
       {/* Latar gelap saat laci terbuka (HP/tablet) */}
@@ -253,16 +255,15 @@ export function PanelFrame({
             </div>
           </div>
         </header>
-        <main className="relative isolate mx-auto w-full max-w-[1400px] min-w-0 p-4 sm:p-6 lg:p-8">
-          {/* Kop halaman: pita madu tipis dengan ikon menu yang sedang dibuka, jadi tiap halaman punya penanda sendiri.
-              Dashboard tidak memakainya karena sudah punya spanduk kayu gelap. */}
-          {sekarang?.ikon && sekarang.href.split("/").filter(Boolean).length > 1 && (
-            <div aria-hidden className="kop-panel">
-              <Icon name={sekarang.ikon} className="kop-panel-ikon" />
-            </div>
-          )}
-          {children}
-        </main>
+        {/* Kop halaman: pita madu tipis selebar kolom isi (tidak terpotong di tepi kolom tengah), dengan ikon menu
+            yang sedang dibuka di sisi kanan isi. Dashboard tidak memakainya karena sudah punya spanduk kayu gelap. */}
+        <div className="relative isolate">
+          {adaKop && <div aria-hidden className="kop-panel" />}
+          <main className="relative isolate mx-auto w-full max-w-[1600px] min-w-0 p-4 sm:p-6 lg:p-8 2xl:px-10">
+            {adaKop && <Icon name={sekarang!.ikon!} className="kop-panel-ikon" aria-hidden />}
+            {children}
+          </main>
+        </div>
       </div>
     </div>
   );

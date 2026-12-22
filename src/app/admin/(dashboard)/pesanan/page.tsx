@@ -107,8 +107,8 @@ export default async function DaftarPesananAdminPage({ searchParams }: Props) {
         ))}
       </nav>
 
-      <form method="get" className="card-pad mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-        <div className="lg:col-span-2">
+      <form method="get" className="card-pad mt-4 grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
           <label htmlFor="q" className="label">Cari ID / pelanggan</label>
           <input id="q" name="q" defaultValue={sp.q} placeholder="JK-… / nama / email" className="input" />
         </div>
@@ -135,9 +135,6 @@ export default async function DaftarPesananAdminPage({ searchParams }: Props) {
             <option value="pickup">Pickup</option>
           </select>
         </div>
-        <div className="flex items-end">
-          <button type="submit" className="btn-dark w-full">Terapkan</button>
-        </div>
         <div>
           <label htmlFor="dari" className="label">Periode awal</label>
           <input id="dari" name="dari" type="date" defaultValue={dari} className="input" />
@@ -146,8 +143,10 @@ export default async function DaftarPesananAdminPage({ searchParams }: Props) {
           <label htmlFor="sampai" className="label">Periode akhir</label>
           <input id="sampai" name="sampai" type="date" defaultValue={sampai} className="input" />
         </div>
-        <div className="flex items-end">
+        {/* Tombol di ujung kanan baris kedua, sejajar dasar kolom isian. */}
+        <div className="flex items-end justify-end gap-2 sm:col-span-2">
           <Link href="/admin/pesanan" className="btn-outline">Reset</Link>
+          <button type="submit" className="btn-dark min-w-32">Terapkan</button>
         </div>
       </form>
 
@@ -161,7 +160,7 @@ export default async function DaftarPesananAdminPage({ searchParams }: Props) {
       ) : (
         <div className="table-wrap mt-3 bg-white">
           <table className="table">
-            <thead><tr><th>ID pesanan</th><th>Tanggal</th><th>Pelanggan</th><th>Penerimaan</th><th>Total</th><th>Pembayaran</th><th>Status</th><th>Aksi</th></tr></thead>
+            <thead><tr><th>ID pesanan</th><th>Tanggal</th><th>Pelanggan</th><th>Penerimaan</th><th className="text-right">Total</th><th>Pembayaran</th><th>Status</th><th className="text-right">Aksi</th></tr></thead>
             <tbody>
               {pesanan.map((p) => (
                 <tr key={p.id_pesanan}>
@@ -169,10 +168,10 @@ export default async function DaftarPesananAdminPage({ searchParams }: Props) {
                   <td>{formatTanggal(p.tanggal_pesanan)}</td>
                   <td>{p.nama}</td>
                   <td>{LABEL_PENGIRIMAN[p.metode_pengiriman]}</td>
-                  <td>{formatRupiah(p.total_harga)}</td>
+                  <td className="text-right tabular-nums">{formatRupiah(p.total_harga)}</td>
                   <td><Badge status={p.status_pembayaran}>{LABEL_STATUS_PEMBAYARAN[p.status_pembayaran]}</Badge></td>
                   <td><Badge status={p.status_pesanan}>{LABEL_STATUS_PESANAN[p.status_pesanan]}</Badge></td>
-                  <td><Link href={`/admin/pesanan/${p.id_pesanan}`} className="btn-outline btn-sm">Detail</Link></td>
+                  <td className="text-right"><Link href={`/admin/pesanan/${p.id_pesanan}`} className="btn-outline btn-sm">Detail</Link></td>
                 </tr>
               ))}
             </tbody>

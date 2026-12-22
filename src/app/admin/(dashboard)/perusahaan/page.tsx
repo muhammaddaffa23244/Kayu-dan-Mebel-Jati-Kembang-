@@ -29,7 +29,7 @@ export default async function PerusahaanAdminPage() {
         </div>
         <div>
           <label htmlFor="profil" className="label">Profil *</label>
-          <textarea id="profil" name="profil" rows={5} defaultValue={p?.profil} required className="input" />
+          <textarea id="profil" name="profil" rows={6} defaultValue={p?.profil} required className="input" />
           <FieldError name="profil" />
         </div>
         <div>
@@ -37,25 +37,30 @@ export default async function PerusahaanAdminPage() {
           <textarea id="alamat" name="alamat" rows={2} defaultValue={p?.alamat} required className="input" />
           <FieldError name="alamat" />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="no_telepon" className="label">Nomor telepon</label>
-            <input id="no_telepon" name="no_telepon" defaultValue={p?.no_telepon ?? ""} placeholder="Belum diberikan" className="input" />
-            <p className="hint mt-1">Juga dipakai untuk tombol WhatsApp di website.</p>
-            <FieldError name="no_telepon" />
-          </div>
-          <div>
-            <label htmlFor="email" className="label">Email</label>
-            <input id="email" name="email" type="email" defaultValue={p?.email ?? ""} placeholder="Belum diberikan" className="input" />
-            <FieldError name="email" />
+        <div role="group" aria-labelledby="judul-kontak" className="border-t border-kayu-100 pt-4">
+          <h3 id="judul-kontak" className="text-sm font-semibold text-kayu-950">Kontak</h3>
+          <div className="mt-3 grid gap-4 md:grid-cols-3">
+            <div>
+              <label htmlFor="no_telepon" className="label">Nomor telepon</label>
+              <input id="no_telepon" name="no_telepon" type="tel" defaultValue={p?.no_telepon ?? ""} placeholder="Belum diberikan" className="input" />
+              <p className="hint mt-1">Juga dipakai untuk tombol WhatsApp di website.</p>
+              <FieldError name="no_telepon" />
+            </div>
+            <div>
+              <label htmlFor="email" className="label">Email</label>
+              <input id="email" name="email" type="email" defaultValue={p?.email ?? ""} placeholder="Belum diberikan" className="input" />
+              <FieldError name="email" />
+            </div>
+            <div>
+              <label htmlFor="website" className="label">Website</label>
+              <input id="website" name="website" defaultValue={p?.website ?? ""} placeholder="https://…" className="input" />
+              <FieldError name="website" />
+            </div>
           </div>
         </div>
-        <div>
-          <label htmlFor="website" className="label">Website</label>
-          <input id="website" name="website" defaultValue={p?.website ?? ""} placeholder="https://…" className="input" />
-          <FieldError name="website" />
+        <div className="flex justify-end border-t border-kayu-100 pt-4">
+          <SubmitButton className="btn-dark">Simpan informasi</SubmitButton>
         </div>
-        <SubmitButton className="btn-dark">Simpan informasi</SubmitButton>
       </ActionForm>
       <aside className="card-pad lg:sticky lg:top-24">
         <h2 className="h-section">Tampil di mana saja</h2>

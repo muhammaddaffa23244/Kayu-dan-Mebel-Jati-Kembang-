@@ -1700,8 +1700,8 @@ html::-webkit-scrollbar-track {
 }
 
 /*
- * Kop halaman panel: pita madu tipis yang memudar ke latar, dengan ikon menu aktif berukuran besar dan samar
- * di sisi kanan. Judul halaman mendapat garis pita meteran pendek (tanda khas ukuran produk Jati Kembang).
+ * Kop halaman panel: pita madu tipis selebar kolom isi yang memudar ke latar, dengan ikon menu aktif berukuran
+ * besar dan samar di sisi kanan isi halaman. Judul halaman mendapat garis pita meteran pendek (tanda khas ukuran produk Jati Kembang).
  */
 .kop-panel {
   position: absolute;
@@ -1714,7 +1714,9 @@ html::-webkit-scrollbar-track {
 }
 .kop-panel-ikon {
   position: absolute;
-  right: clamp(1rem, 4vw, 3rem);
+  z-index: -1;
+  pointer-events: none;
+  right: clamp(1rem, 3vw, 2.5rem);
   top: 0.75rem;
   width: 8rem;
   height: 8rem;

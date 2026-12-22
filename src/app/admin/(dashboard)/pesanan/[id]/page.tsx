@@ -206,25 +206,31 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
 
       <section className="card-pad">
         <h2 className="h-section">{p.metode_pengiriman === "pengantaran" ? "Pengantaran" : "Pickup"} / {p.kode_pesanan}</h2>
-        <dl className="mt-3 grid gap-1 text-sm md:grid-cols-2">
+        {/* Data pengantaran/pickup: label kecil di atas nilai, disusun dalam kolom agar mudah dipindai. */}
+        <dl className="mt-4 grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 xl:grid-cols-4">
           {p.metode_pengiriman === "pengantaran" ? (
             <>
-              <div><dt className="inline text-stone-500">Layanan: </dt><dd className="inline">{p.layanan_pengiriman} • {formatRupiah(p.biaya_pengiriman)}</dd></div>
-              <div><dt className="inline text-stone-500">Penerima: </dt><dd className="inline">{p.nama_penerima} • {p.no_hp_penerima}</dd></div>
-              <div className="md:col-span-2"><dt className="inline text-stone-500">Dikirim dari: </dt><dd className="inline">Kantor Jati Kembang{perusahaan?.alamat ? `, ${perusahaan.alamat}` : ""}</dd></div>
-              <div className="md:col-span-2"><dt className="inline text-stone-500">Alamat tujuan: </dt><dd className="inline">{p.alamat_pengiriman}, {p.kode_pos}</dd></div>
-              {p.estimasi_pengiriman && <div><dt className="inline text-stone-500">Estimasi: </dt><dd className="inline">{p.estimasi_pengiriman}</dd></div>}
-              <div><dt className="inline text-stone-500">Tanggal kirim: </dt><dd className="inline">{formatTanggal(p.tanggal_kirim)}</dd></div>
-              <div><dt className="inline text-stone-500">No. resi: </dt><dd className="inline">{p.no_resi ?? "-"}</dd></div>
+              <Data label="Layanan">{p.layanan_pengiriman}</Data>
+              <Data label="Biaya pengantaran"><span className="tabular-nums">{formatRupiah(p.biaya_pengiriman)}</span></Data>
+              <Data label="Penerima">{p.nama_penerima}</Data>
+              <Data label="No. HP penerima"><span className="tabular-nums">{p.no_hp_penerima}</span></Data>
+              <Data label="Dikirim dari" lebar>Kantor Jati Kembang{perusahaan?.alamat ? `, ${perusahaan.alamat}` : ""}</Data>
+              <Data label="Alamat tujuan" lebar>{p.alamat_pengiriman}, {p.kode_pos}</Data>
+              <Data label="Estimasi">{p.estimasi_pengiriman || "-"}</Data>
+              <Data label="Tanggal kirim">{formatTanggal(p.tanggal_kirim)}</Data>
+              <Data label="No. resi">{p.no_resi ?? "-"}</Data>
             </>
           ) : (
             <>
-              <div><dt className="inline text-stone-500">Pengambil: </dt><dd className="inline">{p.nama_penerima} • {p.no_hp_penerima}</dd></div>
-              <div><dt className="inline text-stone-500">Biaya: </dt><dd className="inline">{formatRupiah(0)}</dd></div>
-              <div><dt className="inline text-stone-500">Tanggal pengambilan: </dt><dd className="inline">{formatTanggal(p.tanggal_diambil)}</dd></div>
+              <Data label="Pengambil">{p.nama_penerima}</Data>
+              <Data label="No. HP pengambil"><span className="tabular-nums">{p.no_hp_penerima}</span></Data>
+              <Data label="Biaya"><span className="tabular-nums">{formatRupiah(0)}</span></Data>
+              <Data label="Tanggal pengambilan">{formatTanggal(p.tanggal_diambil)}</Data>
             </>
           )}
-          <div><dt className="inline text-stone-500">Status {p.metode_pengiriman === "pickup" ? "pickup" : "pengiriman"}: </dt><dd className="inline">{LABEL_STATUS_PENGIRIMAN[p.status_pengiriman]}</dd></div>
+          <Data label={`Status ${p.metode_pengiriman === "pickup" ? "pickup" : "pengiriman"}`}>
+            <Badge status={p.status_pengiriman}>{LABEL_STATUS_PENGIRIMAN[p.status_pengiriman]}</Badge>
+          </Data>
         </dl>
 
         <div className="mt-5 border-t border-stone-200 pt-4">
@@ -328,6 +334,16 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
           )}
         </section>
       </div>
+    </div>
+  );
+}
+
+/** Satu pasangan label-nilai pada kartu pengantaran/pickup. `lebar` memakai dua kolom (untuk alamat). */
+function Data({ label, lebar, children }: { label: string; lebar?: boolean; children: React.ReactNode }) {
+  return (
+    <div className={lebar ? "sm:col-span-2" : undefined}>
+      <dt className="text-xs font-medium text-stone-500">{label}</dt>
+      <dd className="mt-1 break-words text-kayu-950">{children}</dd>
     </div>
   );
 }
