@@ -6,6 +6,23 @@ Teknologi sesuai Bab II: **Next.js** (App Router, Server-Side Rendering) dan bas
 layanan **Supabase**. Website terhubung langsung ke PostgreSQL Supabase memakai driver `pg` dengan
 *parameterized query* (`src/lib/db.ts`).
 
+### Teknologi yang dipakai
+
+| Bagian | Teknologi |
+|---|---|
+| Framework website | **Next.js 16** (App Router, Server-Side Rendering) di atas **React 19** |
+| Bahasa pemrograman | **TypeScript** (file `.ts` / `.tsx`) |
+| Tampilan | Tailwind CSS 4 |
+| Basis data | PostgreSQL (Supabase), driver `pg` |
+| Pembayaran | DOKU Checkout |
+| Hosting | Vercel |
+
+**Kenapa GitHub menulis "TypeScript", bukan "Next.js"?** Bagian *Languages* di GitHub hanya
+menghitung **bahasa pemrograman** dari ekstensi file, bukan framework. Next.js adalah framework,
+sedangkan kodenya ditulis dalam bahasa TypeScript. Jadi "TypeScript 91%" berarti website ini dibangun
+dengan Next.js yang ditulis memakai TypeScript. Sisanya CSS (tampilan) dan JavaScript (skrip
+pendukung di folder `scripts/` serta file konfigurasi).
+
 ---
 
 ## 1. Menjalankan
