@@ -744,7 +744,7 @@ html::-webkit-scrollbar-track {
 .batang {
   transform-origin: bottom;
   animation: batang-tumbuh 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(var(--i, 0) * 35ms);
+  animation-delay: calc(var(--i, 0) * 25ms);
 }
 .batang-datar {
   transform-origin: left;

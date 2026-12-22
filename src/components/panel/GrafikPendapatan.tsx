@@ -78,10 +78,10 @@ export function GrafikPendapatan({ data, judul, keterangan }: { data: TitikPenda
                     <span
                       aria-hidden
                       className="batang relative w-full max-w-6 rounded-t-[4px] bg-[#a86f1d] transition-colors group-hover:bg-kayu-800 group-focus-visible:bg-kayu-800"
-                      style={{ height: `${tinggi}%`, "--i": Math.min(i, 24) } as CSSProperties}
+                      style={{ height: `${tinggi}%`, "--i": Math.min(i, 16) } as CSSProperties}
                     />
                     {i === iMaks && (
-                      <span aria-hidden className="pointer-events-none absolute whitespace-nowrap text-[11px] font-semibold text-kayu-900 transition-opacity group-hover:opacity-0" style={{ bottom: `calc(${tinggi}% + 4px)` }}>
+                      <span aria-hidden className={`pointer-events-none absolute whitespace-nowrap text-[11px] font-semibold text-kayu-900 transition-opacity group-hover:opacity-0 ${i >= data.length - 2 && data.length > 4 ? "right-0" : ""}`} style={{ bottom: `calc(${tinggi}% + 4px)` }}>
                         {ringkas(d.total)}
                       </span>
                     )}
@@ -100,11 +100,15 @@ export function GrafikPendapatan({ data, judul, keterangan }: { data: TitikPenda
           </div>
           <div aria-hidden className="mt-2 flex h-4 text-[11px] text-stone-500" style={{ minWidth: `${data.length * 8}px` }}>
             {data.map((d, i) => {
-              const tampil = i % langkah === 0 || i === data.length - 1;
+              // Label terakhir selalu tampil; label biasa yang terlalu dekat dengannya disembunyikan agar tidak bertumpuk.
+              // Di HP hanya separuh label (setiap langkah kedua) yang tampil karena kolomnya sempit.
+              const terakhir = i === data.length - 1;
+              const tampil = terakhir || (i % langkah === 0 && data.length - 1 - i >= langkah);
+              const hpSembunyi = !terakhir && i !== 0 && ((i / langkah) % 2 === 1 || data.length - 1 - i < langkah * 2);
               const posisi = i === 0 ? "left-0" : i === data.length - 1 ? "right-0" : "left-1/2 -translate-x-1/2";
               return (
                 <span key={d.kunci} className="relative flex-1">
-                  {tampil && <span className={`absolute top-0 whitespace-nowrap ${posisi}`}>{labelSumbu(d.kunci)}</span>}
+                  {tampil && <span className={`absolute top-0 whitespace-nowrap ${posisi} ${hpSembunyi ? "max-sm:hidden" : ""}`}>{labelSumbu(d.kunci)}</span>}
                 </span>
               );
             })}

@@ -60,8 +60,9 @@ export default async function LaporanPage({ searchParams }: Props) {
         </div>
         <input type="hidden" name="jenis" value={jenis} />
         <button type="submit" className="btn-dark">Tampilkan laporan</button>
-        <div className="flex w-full flex-wrap gap-2 text-xs">
-          <span className="self-center text-stone-500">Pintasan:</span>
+        {/* Di layar lebar pintasan periode duduk di kanan, sebaris dengan tanggal, agar kartu tidak kosong separuh. */}
+        <div className="flex w-full flex-wrap items-center gap-2 text-xs lg:ml-auto lg:w-auto lg:pb-2">
+          <span className="text-stone-500">Pintasan:</span>
           {PINTASAN(hariIni).map(([label, d, sm]) => (
             <Link key={label} href={`/superadmin/laporan?dari=${d}&sampai=${sm}&jenis=${jenis}`} className={`inline-flex items-center rounded-full px-3 py-1 ring-1 transition pointer-coarse:min-h-9 ${periode?.dari === d && periode?.sampai === sm ? "bg-kayu-900 text-white ring-kayu-900" : "bg-white text-kayu-900 ring-kayu-200 hover:ring-kayu-400"}`}>
               {label}
@@ -74,23 +75,28 @@ export default async function LaporanPage({ searchParams }: Props) {
         <Notice tone="bahaya">Periode tidak valid: tanggal awal tidak boleh melebihi tanggal akhir. Perbaiki periode sebelum menampilkan atau mengunduh.</Notice>
       ) : (
         <>
-          <div className="no-print flex flex-wrap gap-2">
-            <Link href={`/superadmin/laporan?${qs}&jenis=penjualan`} className={jenis === "penjualan" ? "btn-dark btn-sm" : "btn-outline btn-sm"}>Penjualan</Link>
-            <Link href={`/superadmin/laporan?${qs}&jenis=pengiriman`} className={jenis === "pengiriman" ? "btn-dark btn-sm" : "btn-outline btn-sm"}>Pengiriman &amp; pickup</Link>
-            <PrintButton className="btn-outline btn-sm">Unduh PDF (cetak)</PrintButton>
-            <a href={`/superadmin/laporan/csv?${qs}&jenis=${jenis}`} className="btn-outline btn-sm">Unduh CSV</a>
+          {/* Kiri: jenis laporan yang ditampilkan. Kanan: unduhan untuk arsip. */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="no-print flex flex-wrap gap-2">
+              <Link href={`/superadmin/laporan?${qs}&jenis=penjualan`} className={jenis === "penjualan" ? "btn-dark btn-sm" : "btn-outline btn-sm"}>Penjualan</Link>
+              <Link href={`/superadmin/laporan?${qs}&jenis=pengiriman`} className={jenis === "pengiriman" ? "btn-dark btn-sm" : "btn-outline btn-sm"}>Pengiriman &amp; pickup</Link>
+            </div>
+            <div className="no-print flex flex-wrap gap-2">
+              <PrintButton className="btn-outline btn-sm">Unduh PDF (cetak)</PrintButton>
+              <a href={`/superadmin/laporan/csv?${qs}&jenis=${jenis}`} className="btn-outline btn-sm">Unduh CSV</a>
+            </div>
           </div>
 
           <p className="text-sm text-stone-600">Periode tanggal bayar: {formatTanggal(periode.dari)} – {formatTanggal(periode.sampai)}</p>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {[
               ["Pembayaran terkonfirmasi", formatRupiah(data.ringkasan.totalDibayar)],
               ["Penjualan produk", formatRupiah(data.ringkasan.penjualanProduk)],
               ["Biaya pengantaran", formatRupiah(data.ringkasan.totalOngkir)],
               ["Pesanan dibayar", String(data.ringkasan.jumlahPesanan)],
             ].map(([l, v]) => (
-              <div key={l} className="card-pad"><p className="text-xs text-stone-500">{l}</p><p className="mt-1 text-xl font-bold">{v}</p></div>
+              <div key={l} className="card-pad"><p className="text-xs text-stone-500">{l}</p><p className="mt-1 text-lg font-bold tabular-nums sm:text-xl">{v}</p></div>
             ))}
           </div>
 

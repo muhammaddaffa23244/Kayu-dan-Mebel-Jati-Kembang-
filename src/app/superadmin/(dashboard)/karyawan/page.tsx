@@ -40,7 +40,7 @@ export default async function KelolaKaryawanPage({ searchParams }: Props) {
           <form method="get" className="flex items-end gap-2">
             <div className="flex-1">
               <label htmlFor="q" className="label">Cari nama / email admin</label>
-              <input id="q" name="q" type="search" defaultValue={q} className="input" />
+              <input id="q" name="q" type="search" defaultValue={q} placeholder="Nama atau email" className="input" />
             </div>
             <button type="submit" className="btn-outline">Cari</button>
           </form>
@@ -50,10 +50,10 @@ export default async function KelolaKaryawanPage({ searchParams }: Props) {
               {q ? <Link href="/superadmin/karyawan" className="link">Tampilkan semua admin</Link> : "Tambahkan karyawan lewat formulir di samping."}
             </EmptyState>
           ) : (
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <ul className="space-y-3">
               {admin.map((a) => (
-                <li key={a.id_admin} className={`card-pad flex flex-col gap-3 transition hover:shadow-md ${diubah?.id_admin === a.id_admin ? "ring-2 ring-madu-400" : ""}`}>
-                  <div className="flex items-center gap-3">
+                <li key={a.id_admin} className={`card-pad flex flex-wrap items-center gap-4 transition hover:shadow-md ${diubah?.id_admin === a.id_admin ? "ring-2 ring-madu-400" : ""}`}>
+                  <div className="flex min-w-48 flex-1 items-center gap-3">
                     <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-kayu-700 to-kayu-900 font-display text-base font-semibold text-white">
                       {inisial(a.nama)}
                     </span>
@@ -62,7 +62,7 @@ export default async function KelolaKaryawanPage({ searchParams }: Props) {
                       <p className="truncate text-sm text-stone-600">{a.email}</p>
                     </div>
                   </div>
-                  <div className="mt-auto flex gap-2">
+                  <div className="flex items-center gap-2">
                     <Link href={`/superadmin/karyawan?ubah=${a.id_admin}#form`} className="btn-outline btn-sm">Ubah</Link>
                     <form action={hapusAdmin}>
                       <input type="hidden" name="id_admin" value={a.id_admin} />

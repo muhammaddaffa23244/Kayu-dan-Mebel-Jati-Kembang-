@@ -90,9 +90,9 @@ export default async function DashboardSuperadminPage() {
 
       {/* Hal yang menunggu tindakan — hanya muncul bila ada. */}
       {perhatian.length > 0 ? (
-        <section aria-labelledby="judul-perhatian" className="rounded-2xl border border-madu-300/60 bg-madu-100/50 p-4 md:p-5">
-          <h2 id="judul-perhatian" className="font-semibold text-kayu-950">Perlu perhatian</h2>
-          <ul className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <section aria-labelledby="judul-perhatian" className="flex flex-col gap-3 rounded-2xl border border-madu-300/60 bg-madu-100/50 p-4 md:p-5 lg:flex-row lg:items-center lg:gap-6">
+          <h2 id="judul-perhatian" className="shrink-0 font-semibold text-kayu-950">Perlu perhatian</h2>
+          <ul className="grid flex-1 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(17rem,1fr))]">
             {perhatian.map((p) => (
               <li key={p.teks}>
                 <Link
@@ -155,7 +155,7 @@ export default async function DashboardSuperadminPage() {
 
       <GrafikPendapatan data={bulanan} judul="Pendapatan lunas 6 bulan terakhir" keterangan="Dihitung dari tanggal pembayaran dinyatakan lunas, termasuk biaya pengantaran." />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         {/* Alur pesanan: jumlah per status, urut sesuai tahapan */}
         <section aria-labelledby="judul-alur" className="card-pad">
           <div className="flex items-baseline justify-between gap-2">

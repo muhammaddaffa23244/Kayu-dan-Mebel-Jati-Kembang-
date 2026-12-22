@@ -124,17 +124,23 @@ export default async function KelolaPelangganPage({ searchParams }: Props) {
                       {u.google && <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-800 ring-1 ring-sky-700/15">Google</span>}
                     </p>
                     <p className="truncate text-sm text-stone-600">{u.email}</p>
-                    <p className="truncate text-xs text-stone-500">{u.no_hp} • {u.alamat} {u.kode_pos}</p>
+                    {/* Akun Google bisa belum punya nomor HP/alamat: tampilkan yang ada saja, tanpa titik pemisah yatim. */}
+                    {[u.no_hp, [u.alamat, u.kode_pos].filter(Boolean).join(" ")].some((x) => x?.trim()) ? (
+                      <p className="truncate text-xs text-stone-500">{[u.no_hp, [u.alamat, u.kode_pos].filter(Boolean).join(" ")].filter((x) => x?.trim()).join(" • ")}</p>
+                    ) : (
+                      <p className="text-xs text-stone-400">Nomor HP dan alamat belum dilengkapi</p>
+                    )}
                   </div>
-                  <div className="text-sm">
+                  {/* Kolom ringkasan & tombol berlebar tetap supaya sejajar antar-baris. */}
+                  <div className="text-sm sm:w-36 sm:text-right">
                     {u.pesanan > 0 ? (
                       <Link href={`/admin/pesanan?q=${encodeURIComponent(u.email)}`} className="link">{u.pesanan} pesanan</Link>
                     ) : (
                       <span className="text-stone-500">Belum memesan</span>
                     )}
-                    <p className="text-xs text-stone-500">{u.belanja > 0 ? `${formatRupiah(u.belanja)} lunas` : "–"}</p>
+                    {u.belanja > 0 && <p className="text-xs tabular-nums text-stone-500">{formatRupiah(u.belanja)} lunas</p>}
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex items-center gap-2 sm:w-52 sm:justify-end">
                     <Link href={`/superadmin/pelanggan?ubah=${u.id_user}#form`} className="btn-outline btn-sm">Ubah</Link>
                     {u.pesanan > 0 ? (
                       <span className="btn-sm cursor-not-allowed rounded-full px-3 text-xs text-stone-400" title="Pelanggan dengan riwayat pesanan tidak dapat dihapus agar laporan tetap utuh.">
