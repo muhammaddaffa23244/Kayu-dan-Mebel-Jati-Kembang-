@@ -57,8 +57,8 @@ export async function StatusGoogle({ ringkas = false, bisaUbah = false }: { ring
       </ul>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-kayu-100 bg-kayu-50/50 px-5 py-3 text-xs">
         <span className="text-stone-500">Uji SEO:</span>
-        <a href={t.pageSpeed} target="_blank" rel="noopener noreferrer" className="link">PageSpeed Insights</a>
-        <a href={t.richResults} target="_blank" rel="noopener noreferrer" className="link">Rich Results Test</a>
+        <a href={t.pageSpeed} target="_blank" rel="noopener noreferrer" className="link pointer-coarse:inline-block pointer-coarse:py-2">PageSpeed Insights</a>
+        <a href={t.richResults} target="_blank" rel="noopener noreferrer" className="link pointer-coarse:inline-block pointer-coarse:py-2">Rich Results Test</a>
         {bisaUbah ? (
           <Link href="/superadmin/pengaturan#integrasi-google" className="link ml-auto">Ubah kode Google</Link>
         ) : (

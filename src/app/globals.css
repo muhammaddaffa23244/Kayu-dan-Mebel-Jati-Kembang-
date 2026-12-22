@@ -62,8 +62,11 @@
       scroll-behavior: smooth;
     }
   }
-  /* iPhone memperbesar layar otomatis bila huruf kolom isian < 16px; cegah di layar HP. */
-  @media (max-width: 639px) {
+  /*
+   * iPhone dan iPad memperbesar layar otomatis bila huruf kolom isian < 16px. Berlaku untuk
+   * semua layar sentuh (termasuk tablet), dan layar sempit untuk jaga-jaga.
+   */
+  @media (max-width: 639px), (pointer: coarse) {
     input:not([type="checkbox"], [type="radio"], [type="range"]),
     select,
     textarea {
@@ -1734,4 +1737,26 @@ html::-webkit-scrollbar-track {
     linear-gradient(var(--color-madu-500), var(--color-madu-500)) left bottom / 100% 2px no-repeat,
     repeating-linear-gradient(90deg, var(--color-madu-500) 0 1px, transparent 1px 7.5px) left bottom / 100% 7px no-repeat;
   opacity: 0.85;
+}
+
+/*
+ * Layar sentuh (HP, tablet): tombol kecil, chip, dan tautan remah roti diberi area ketuk yang
+ * lebih tinggi supaya mudah disentuh jari. Tampilan di laptop/PC dengan mouse tidak berubah.
+ */
+@media (pointer: coarse) {
+  .btn-sm {
+    min-height: 2.5rem;
+  }
+  .chip {
+    min-height: 2.25rem;
+  }
+  /* Tautan teks: area ketuk diperluas ke atas-bawah tanpa menggeser tata letak baris. */
+  .link {
+    padding-block: 0.375rem;
+  }
+  nav[aria-label="Breadcrumb"] a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+  }
 }

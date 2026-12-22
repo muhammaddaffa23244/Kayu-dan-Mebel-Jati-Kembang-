@@ -98,18 +98,22 @@ export function GrafikPendapatan({ data, judul, keterangan }: { data: TitikPenda
               })}
             </ol>
           </div>
-          <div aria-hidden className="mt-2 flex text-[11px] text-stone-500" style={{ minWidth: `${data.length * 8}px` }}>
-            {data.map((d, i) => (
-              <span key={d.kunci} className="flex-1 truncate text-center">
-                {i % langkah === 0 || i === data.length - 1 ? labelSumbu(d.kunci) : ""}
-              </span>
-            ))}
+          <div aria-hidden className="mt-2 flex h-4 text-[11px] text-stone-500" style={{ minWidth: `${data.length * 8}px` }}>
+            {data.map((d, i) => {
+              const tampil = i % langkah === 0 || i === data.length - 1;
+              const posisi = i === 0 ? "left-0" : i === data.length - 1 ? "right-0" : "left-1/2 -translate-x-1/2";
+              return (
+                <span key={d.kunci} className="relative flex-1">
+                  {tampil && <span className={`absolute top-0 whitespace-nowrap ${posisi}`}>{labelSumbu(d.kunci)}</span>}
+                </span>
+              );
+            })}
           </div>
         </div>
       </div>
 
       <details className="mt-4 text-sm">
-        <summary className="cursor-pointer select-none text-xs font-semibold text-kayu-800 hover:underline">Lihat sebagai tabel</summary>
+        <summary className="cursor-pointer select-none py-1 text-xs pointer-coarse:py-2.5 font-semibold text-kayu-800 hover:underline">Lihat sebagai tabel</summary>
         <div className="table-wrap mt-2 max-h-64 overflow-y-auto overscroll-contain">
           <table className="table">
             <thead>

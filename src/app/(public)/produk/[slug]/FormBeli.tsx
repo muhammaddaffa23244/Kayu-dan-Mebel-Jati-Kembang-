@@ -11,7 +11,7 @@ function Tombol({ ringkas }: { ringkas?: boolean }) {
   const { pending, data } = useFormStatus();
   const aksi = data?.get("aksi");
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className={`grid gap-2 ${ringkas ? "grid-cols-2" : "grid-cols-1 min-[480px]:grid-cols-2"}`}>
       <button type="submit" name="aksi" value="keranjang" disabled={pending} className={ringkas ? "btn-dark" : "btn-dark btn-lg"}>
         <Icon name="keranjang" className={`h-5 w-5 shrink-0 ${ringkas ? "hidden sm:block" : ""}`} />
         {pending && aksi === "keranjang" ? "Memproses…" : "Tambah ke keranjang"}

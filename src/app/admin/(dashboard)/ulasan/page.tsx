@@ -67,7 +67,7 @@ export default async function UlasanAdminPage({ searchParams }: Props) {
           {[5, 4, 3, 2, 1].map((r) => {
             const n = jumlah(r);
             return (
-              <Link key={r} href={`/admin/ulasan?rating=${r}`} className="flex items-center gap-3 rounded-lg px-1 text-sm hover:bg-kayu-50">
+              <Link key={r} href={`/admin/ulasan?rating=${r}`} className="flex items-center gap-3 rounded-lg px-1 py-0.5 text-sm hover:bg-kayu-50 pointer-coarse:py-2">
                 <span className="w-10 shrink-0 text-stone-600">{r} ★</span>
                 <span className="h-2 flex-1 overflow-hidden rounded-full bg-kayu-100">
                   <span className="block h-full rounded-full bg-madu-500" style={{ width: total ? `${(n / total) * 100}%` : "0%" }} />

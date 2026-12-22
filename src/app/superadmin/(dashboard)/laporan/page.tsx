@@ -63,7 +63,7 @@ export default async function LaporanPage({ searchParams }: Props) {
         <div className="flex w-full flex-wrap gap-2 text-xs">
           <span className="self-center text-stone-500">Pintasan:</span>
           {PINTASAN(hariIni).map(([label, d, sm]) => (
-            <Link key={label} href={`/superadmin/laporan?dari=${d}&sampai=${sm}&jenis=${jenis}`} className={`rounded-full px-3 py-1 ring-1 transition ${periode?.dari === d && periode?.sampai === sm ? "bg-kayu-900 text-white ring-kayu-900" : "bg-white text-kayu-900 ring-kayu-200 hover:ring-kayu-400"}`}>
+            <Link key={label} href={`/superadmin/laporan?dari=${d}&sampai=${sm}&jenis=${jenis}`} className={`inline-flex items-center rounded-full px-3 py-1 ring-1 transition pointer-coarse:min-h-9 ${periode?.dari === d && periode?.sampai === sm ? "bg-kayu-900 text-white ring-kayu-900" : "bg-white text-kayu-900 ring-kayu-200 hover:ring-kayu-400"}`}>
               {label}
             </Link>
           ))}
