@@ -52,19 +52,16 @@ npm run db:setup -- --demo
 Opsi ini menambahkan 6 produk contoh (bernama "… (contoh)"), 1 konten SEO, dan 1 layanan pengantaran.
 Data contoh ini harus diganti dengan data asli perusahaan sebelum website dipublikasikan.
 
-Akun awal ditampilkan di terminal setelah `db:setup`:
+Akun staf (Superadmin/owner dan Admin/karyawan) dibuat oleh `db:setup` dan ditampilkan sekali di terminal.
+Pelanggan mendaftar sendiri di `/daftar` lalu masuk di `/masuk`.
 
-| Peran | Halaman login | Email bawaan |
-|---|---|---|
-| Superadmin (Owner) | `/staf/login` | `owner@jatikembang.local` |
-| Admin (Karyawan) | `/staf/login` | `admin@jatikembang.local` |
-| User (Pelanggan) | `/masuk` | mendaftar sendiri di `/daftar` |
+Untuk mengatur email dan password staf, isi `SEED_SUPERADMIN_EMAIL`, `SEED_SUPERADMIN_PASSWORD`, `SEED_ADMIN_EMAIL`,
+`SEED_ADMIN_PASSWORD` di `.env`, lalu jalankan `npm run db:akun-staf`. Password asli hanya ada di `.env` (tidak ikut
+di-commit); database hanya menyimpan hash scrypt-nya. Password minimal 8 karakter. Untuk website yang sudah dipublikasikan,
+pakai email staf yang tidak mudah ditebak dan password yang kuat. Login gagal 5 kali berturut-turut mengunci akun sementara.
 
-Password dibuat acak, kecuali diatur lewat `SEED_*_PASSWORD` di `.env`. Untuk mengatur ulang password admin/superadmin kapan saja: isi `SEED_SUPERADMIN_EMAIL`, `SEED_SUPERADMIN_PASSWORD`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` di `.env`, lalu jalankan `npm run db:akun-staf`. Password asli hanya ada di `.env`; database menyimpan hash-nya. Password minimal 8 karakter; untuk password demo yang lebih pendek (4–7 karakter, mis. saat presentasi) jalankan `npm run db:akun-staf -- --izinkan-pendek`, dan ganti kembali sebelum website dipublikasikan.
-
-Tautan **Login staf (admin & owner)** ada di bagian bawah (footer) setiap halaman. Di `/staf/login` pengguna memilih
-peran (Admin atau Superadmin) lalu masuk; bila salah memilih peran, saklar otomatis dipindahkan ke peran yang benar.
-Halaman `/masuk` khusus pelanggan dan menolak akun staf. Alamat lama `/admin/login` dan `/superadmin/login` diteruskan ke `/staf/login`.
+Halaman login staf tidak ditautkan dari website pelanggan. Halaman `/masuk` khusus pelanggan dan menolak akun staf.
+Daftar akun dan alamat login disimpan di file lokal `AKUN-LOGIN.local.md` yang tidak ikut di-commit.
 
 Untuk production: jalankan `npm run build` lalu `npm start`.
 
