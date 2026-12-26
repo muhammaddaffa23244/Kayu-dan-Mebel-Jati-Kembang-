@@ -60,8 +60,8 @@ export async function GET(request: Request) {
   const sapaan = akun?.nama ? `, ${akun.nama.split(" ")[0]}` : "";
   await kirimNotif(
     hasil.perluLengkapi
-      ? { nada: "peringatan", judul: `Selamat datang${sapaan}!`, pesan: "Lengkapi nomor HP dan alamat agar pesanan bisa dikirim." }
-      : { nada: "sukses", judul: "Berhasil masuk dengan Google", pesan: `Selamat datang kembali${sapaan}! Selamat berbelanja.` },
+      ? { nada: "peringatan", judul: `Akun Google tersambung${sapaan}`, pesan: "Lengkapi nomor HP dan alamat supaya pesanan bisa kami antar." }
+      : { nada: "sukses", judul: "Berhasil masuk dengan Google", pesan: `Selamat datang kembali${sapaan}.` },
   );
   redirect(hasil.perluLengkapi ? `/akun?lengkapi=1&next=${encodeURIComponent(next)}` : next);
 }

@@ -56,13 +56,13 @@ export default async function UlasanPage({ searchParams }: Props) {
       <Breadcrumb items={[{ label: "Beranda", href: "/" }, { label: "Ulasan" }]} />
       <h1 className="h-page">Ulasan pelanggan</h1>
       <p className="mt-2 max-w-2xl text-stone-600">
-        Ulasan ditulis oleh pelanggan setelah pesanan mereka selesai, sehingga mencerminkan pengalaman belanja yang nyata.
+        Rating dan cerita dari pembeli kusen, pintu, dan mebel Jati Kembang. Setiap ulasan ditulis setelah pesanannya selesai.
       </p>
 
       {jumlah === 0 ? (
         <div className="mt-8">
           <EmptyState title="Belum ada ulasan." icon="bintang">
-            <p className="mt-1 text-sm text-stone-600">Jadilah yang pertama memberi ulasan setelah pesanan Anda selesai.</p>
+            <p className="mt-1 text-sm text-stone-600">Anda bisa menulis ulasan setelah pesanan Anda selesai.</p>
             <Link href="/katalog" className="btn-accent mt-4">Lihat produk</Link>
           </EmptyState>
         </div>

@@ -139,7 +139,7 @@ export function SeoEditorForm({
             <label htmlFor="alt_image" className="label">Alt image {idProduk ? "*" : ""}</label>
             <input id="alt_image" name="alt_image" value={alt} onChange={(e) => setAlt(e.target.value)} maxLength={255} className="input" />
             <FieldError name="alt_image" />
-            <p className="hint">Deskripsikan gambar secara bermakna, bukan pengulangan keyword.</p>
+            <p className="hint">Tulis apa yang terlihat di foto, misalnya jenis kayu dan modelnya. Jangan hanya mengulang keyword.</p>
           </div>
           <div>
             <label htmlFor="internal_link" className="label">Internal link</label>

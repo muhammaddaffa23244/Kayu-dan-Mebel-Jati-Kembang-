@@ -33,7 +33,7 @@ export function kunciGatewayLengkap(): boolean {
   return true;
 }
 
-const GATEWAY_BELUM_SIAP = "Pembayaran online sedang tidak bisa dipakai. Coba lagi sebentar lagi, atau hubungi kami.";
+const GATEWAY_BELUM_SIAP = "Pembayaran online sedang tidak bisa dipakai. Coba beberapa menit lagi, atau hubungi kami.";
 
 /** Lama tagihan QRIS/VA/E-Wallet boleh dibayar sejak dibuat: 1 hari. */
 export const BATAS_BAYAR_MENIT = 24 * 60;

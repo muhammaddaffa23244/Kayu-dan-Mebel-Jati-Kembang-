@@ -335,7 +335,7 @@ export async function kirimUlasan(_prev: FormState, fd: FormData): Promise<FormS
   }
   revalidatePath("/", "layout");
   // Form ulasan produk ini langsung diganti tampilan "sudah diulas", jadi notifikasinya dititipkan lewat server.
-  await kirimNotif({ nada: "sukses", judul: "Ulasan berhasil dikirim", pesan: "Terima kasih, ulasan Anda sudah tersimpan dan akan membantu pembeli lain memilih." });
+  await kirimNotif({ nada: "sukses", judul: "Ulasan berhasil dikirim", pesan: "Terima kasih. Ulasan Anda sudah tampil di halaman produk." });
   return null;
 }
 
