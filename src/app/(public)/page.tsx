@@ -18,6 +18,7 @@ import { TutorialOrder } from "@/components/TutorialOrder";
 import { TabBelanja } from "@/components/TabBelanja";
 import { HeroTumpuk } from "@/components/HeroTumpuk";
 import { buildMetadata, getSeoByUrl } from "@/lib/seo";
+import { getSession } from "@/lib/auth";
 
 /*
  * Wireframe P01 (Gambar 3.24) — halaman utama.
@@ -196,7 +197,7 @@ function BlokPilihan({ produk, lebar }: { produk: Produk; lebar: boolean }) {
 }
 
 export default async function BerandaPage() {
-  const [seo, { items: produk, total }, perusahaan, layanan, etalase, { berfoto, termurah, semua }, ringkasUlasan, ulasan, pengaturan] = await Promise.all([
+  const [seo, { items: produk, total }, perusahaan, layanan, etalase, { berfoto, termurah, semua }, ringkasUlasan, ulasan, pengaturan, pelanggan] = await Promise.all([
     getSeoByUrl("/"),
     cariProduk({ urut: "terbaru", limit: 8 }),
     getPerusahaan(),
@@ -224,6 +225,7 @@ export default async function BerandaPage() {
        ORDER BY u.tanggal_ulasan DESC LIMIT 3`,
     ),
     getPengaturan(),
+    getSession("user"),
   ]);
 
   const nama = perusahaan?.nama_perusahaan ?? "Jati Kembang";
@@ -284,7 +286,7 @@ export default async function BerandaPage() {
               <Link href="/katalog" className="btn-accent btn-lg">Lihat katalog</Link>
               <Link href="/tentang-kontak#tanya" className="btn-light btn-lg">Pesan ukuran khusus</Link>
             </div>
-            <Link href="#cara-belanja" className="muncul mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-madu-300 transition-colors hover:text-white" style={{ "--urut": 3 } as React.CSSProperties}>
+            <Link href="#cara-belanja" className="muncul mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-madu-300 transition-colors hover:text-white" style={{ "--urut": 3 } as React.CSSProperties}>
               Baru pertama belanja di sini? Lihat cara order <Icon name="panah" className="h-4 w-4 rotate-90" />
             </Link>
             {total > 0 && (
@@ -517,7 +519,7 @@ export default async function BerandaPage() {
                 Masih bingung? Tanya admin <Icon name="panah" className="h-4 w-4" />
               </Link>
             </div>
-            <TutorialOrder layanan={layanan.map((l) => l.nama_layanan)} adaTransfer={Boolean(pengaturan.info_transfer_manual)} />
+            <TutorialOrder layanan={layanan.map((l) => l.nama_layanan)} adaTransfer={Boolean(pengaturan.info_transfer_manual)} sudahMasuk={Boolean(pelanggan)} />
           </section>
 
           {/* 7. Ulasan: hanya tampil bila ada ulasan asli */}

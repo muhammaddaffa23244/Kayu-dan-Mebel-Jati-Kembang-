@@ -14,6 +14,8 @@ type Langkah = {
   catatan?: { nada: "info" | "awas"; teks: ReactNode };
   tautan: { href: string; label: string }[];
   gambar: ReactNode;
+  /** Gambaran layar bisa diklik dan membuka halaman aslinya. */
+  gambarKe: { href: string; nama: string };
 };
 
 /** Nama tombol dan menu ditulis sama persis dengan yang tampil di website. */
@@ -24,7 +26,7 @@ const Tombol = ({ children }: { children: ReactNode }) => <strong className="fon
  * yang tidak dipilih disembunyikan. Tautan #langkah-3 dari menu langsung membuka langkah itu.
  * Keyboard: panah atas/bawah/kiri/kanan, Home, End (pola tab WAI-ARIA).
  */
-export function TutorialOrder({ layanan, adaTransfer }: { layanan: string[]; adaTransfer: boolean }) {
+export function TutorialOrder({ layanan, adaTransfer, sudahMasuk = false }: { layanan: string[]; adaTransfer: boolean; sudahMasuk?: boolean }) {
   const [aktif, setAktif] = useState(0);
   const tombol = useRef<(HTMLButtonElement | null)[]>([]);
   const bagian = useRef<HTMLDivElement>(null);
@@ -41,11 +43,18 @@ export function TutorialOrder({ layanan, adaTransfer }: { layanan: string[]; ada
         <>Sudah punya akun? Tekan <Tombol>Masuk</Tombol>.</>,
       ],
       catatan: { nada: "info", teks: <>Masuk dengan Google? Lengkapi nomor HP dan alamat di <Tombol>Akun saya</Tombol> sebelum checkout.</> },
-      tautan: [
-        { href: "/daftar", label: "Buat akun" },
-        { href: "/masuk", label: "Masuk" },
-      ],
+      // Pelanggan yang sudah masuk tidak perlu daftar lagi: tombolnya langsung ke Akun saya dan katalog.
+      tautan: sudahMasuk
+        ? [
+            { href: "/akun", label: "Buka Akun saya" },
+            { href: "/katalog", label: "Lanjut pilih produk" },
+          ]
+        : [
+            { href: "/daftar", label: "Buat akun" },
+            { href: "/masuk", label: "Masuk" },
+          ],
       gambar: <GambarDaftar />,
+      gambarKe: sudahMasuk ? { href: "/akun", nama: "Akun saya" } : { href: "/daftar", nama: "halaman Daftar" },
     },
     {
       ikon: "cari",
@@ -63,6 +72,7 @@ export function TutorialOrder({ layanan, adaTransfer }: { layanan: string[]; ada
         { href: "/tentang-kontak#tanya", label: "Pesan ukuran khusus" },
       ],
       gambar: <GambarProduk />,
+      gambarKe: { href: "/katalog", nama: "katalog" },
     },
     {
       ikon: "keranjang",
@@ -76,6 +86,7 @@ export function TutorialOrder({ layanan, adaTransfer }: { layanan: string[]; ada
       ],
       tautan: [{ href: "/keranjang", label: "Lihat keranjang" }],
       gambar: <GambarKeranjang />,
+      gambarKe: { href: "/keranjang", nama: "Keranjang" },
     },
     {
       ikon: "truk",
@@ -92,6 +103,7 @@ export function TutorialOrder({ layanan, adaTransfer }: { layanan: string[]; ada
       catatan: { nada: "awas", teks: "Isi pesanan tidak bisa diubah setelah dibuat. Periksa produk, jumlah, dan alamat sebelum lanjut." },
       tautan: [{ href: "/tentang-kontak#lokasi", label: "Lihat lokasi pickup" }],
       gambar: <GambarCheckout />,
+      gambarKe: { href: "/keranjang", nama: "Keranjang, lalu tekan Lanjut checkout" },
     },
     {
       ikon: "qr",
@@ -108,6 +120,7 @@ export function TutorialOrder({ layanan, adaTransfer }: { layanan: string[]; ada
       catatan: { nada: "info", teks: "Berubah pikiran? Pesanan bisa dibatalkan selama belum dibayar." },
       tautan: [{ href: "/pesanan-saya", label: "Buka Pesanan saya" }],
       gambar: <GambarBayar adaTransfer={adaTransfer} />,
+      gambarKe: { href: "/pesanan-saya", nama: "Pesanan saya" },
     },
     {
       ikon: "paket",
@@ -124,6 +137,7 @@ export function TutorialOrder({ layanan, adaTransfer }: { layanan: string[]; ada
         { href: "/ulasan", label: "Baca ulasan pembeli" },
       ],
       gambar: <GambarStatus />,
+      gambarKe: { href: "/pesanan-saya", nama: "Pesanan saya" },
     },
   ];
   const n = langkah.length;
@@ -155,11 +169,25 @@ export function TutorialOrder({ layanan, adaTransfer }: { layanan: string[]; ada
     };
   }, [n]);
 
-  const pindah = (i: number, fokus = true) => {
+  // Pindah langkah. Fokus tidak boleh menggeser halaman sendiri; yang digeser hanya deret tombol langkah
+  // (di HP deretnya mendatar). Dari tombol Berikutnya/Sebelumnya/titik, awal tutorial dijaga tetap terlihat
+  // di bawah menu atas agar judul langkah baru tidak tertutup.
+  const pindah = (i: number, fokus = true, jagaAwal = false) => {
     setAktif(i);
     const el = tombol.current[i];
-    if (fokus) el?.focus();
-    el?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (fokus) el?.focus({ preventScroll: true });
+    const deret = el?.parentElement;
+    if (el && deret && deret.scrollWidth > deret.clientWidth) {
+      const kiri = el.offsetLeft - deret.offsetLeft;
+      if (kiri < deret.scrollLeft || kiri + el.offsetWidth > deret.scrollLeft + deret.clientWidth) deret.scrollTo({ left: kiri - 4, behavior: "smooth" });
+    }
+    if (jagaAwal) {
+      requestAnimationFrame(() => {
+        const atas = bagian.current?.getBoundingClientRect().top ?? 0;
+        const batas = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 88;
+        if (atas < batas) bagian.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      });
+    }
   };
   const tekan = (e: KeyboardEvent, i: number) => {
     const maju = e.key === "ArrowDown" || e.key === "ArrowRight";
@@ -245,28 +273,50 @@ export function TutorialOrder({ layanan, adaTransfer }: { layanan: string[]; ada
                 ))}
               </div>
               <div className="mt-6 flex items-center justify-between gap-3 border-t border-kayu-100 pt-4 text-sm">
-                <button type="button" onClick={() => pindah(i - 1)} disabled={i === 0} className="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-kayu-800 transition-colors hover:text-madu-700 disabled:invisible">
+                <button type="button" onClick={() => pindah(i - 1, true, true)} disabled={i === 0} className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap font-semibold text-kayu-800 transition-colors hover:text-madu-700 disabled:invisible">
                   <Icon name="panah" className="h-4 w-4 rotate-180" aria-hidden /> Sebelumnya
                 </button>
-                <span className="hidden gap-1.5 min-[400px]:flex" aria-hidden>
-                  {langkah.map((_, j) => (
-                    <span key={j} className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${j === i ? "w-5 bg-madu-500" : "w-1.5 bg-kayu-200"}`} />
+                {/* Titik penanda langkah bisa diklik; area ketuknya 24 px walau titiknya kecil. */}
+                <span className="hidden items-center min-[400px]:flex">
+                  {langkah.map((lj, j) => (
+                    <button
+                      key={j}
+                      type="button"
+                      onClick={() => pindah(j, true, true)}
+                      aria-label={`Langkah ${j + 1}: ${lj.judul}`}
+                      aria-current={j === i ? "step" : undefined}
+                      tabIndex={-1}
+                      className="group/titik grid h-6 min-w-6 place-items-center"
+                    >
+                      <span className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${j === i ? "w-5 bg-madu-500" : "w-1.5 bg-kayu-200 group-hover/titik:bg-kayu-400"}`} />
+                    </button>
                   ))}
                 </span>
                 {i < n - 1 ? (
-                  <button type="button" onClick={() => pindah(i + 1)} className="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-kayu-800 transition-colors hover:text-madu-700">
+                  <button type="button" onClick={() => pindah(i + 1, true, true)} className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap font-semibold text-kayu-800 transition-colors hover:text-madu-700">
                     Berikutnya <Icon name="panah" className="h-4 w-4" aria-hidden />
                   </button>
                 ) : (
-                  <Link href="/katalog" className="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-madu-700 hover:text-madu-800">
+                  <Link href="/katalog" className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap font-semibold text-madu-700 hover:text-madu-800">
                     Mulai belanja <Icon name="panah" className="h-4 w-4" aria-hidden />
                   </Link>
                 )}
               </div>
             </div>
-            <div aria-hidden className="tutorial-gambar flex items-center justify-center border-t border-kayu-100 p-6 md:border-l md:border-t-0">
-              {l.gambar}
-            </div>
+            {/* Gambaran layar bisa diklik dan membuka halaman aslinya. Tombol yang sama sudah ada di kiri,
+                jadi tautan ini dilewati pembaca layar dan tombol Tab. */}
+            <Link
+              href={l.gambarKe.href}
+              aria-hidden
+              tabIndex={-1}
+              className="tutorial-gambar group/gambar flex flex-col items-center justify-center gap-3 border-t border-kayu-100 p-6 md:border-l md:border-t-0"
+            >
+              <span className="w-full max-w-[16rem] transition-transform duration-200 group-hover/gambar:-translate-y-0.5">{l.gambar}</span>
+              <span className="inline-flex items-center gap-1 text-xs text-stone-500 transition-colors group-hover/gambar:text-kayu-900">
+                Contoh layar. Klik untuk membuka {l.gambarKe.nama}
+                <Icon name="panah" className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              </span>
+            </Link>
           </div>
         </div>
       ))}

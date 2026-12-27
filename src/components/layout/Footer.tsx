@@ -4,7 +4,8 @@ import { getKategoriList, getPengaturan } from "@/lib/data";
 
 export default async function Footer() {
   const [pengaturan, kategori] = await Promise.all([getPengaturan(), getKategoriList()]);
-  const tautan = "garis-tumbuh text-kayu-200 hover:text-white";
+  // Di HP dan tablet tiap tautan diberi tinggi minimal agar mudah diketuk; jarak antarbaris tetap sama.
+  const tautan = "garis-tumbuh inline-block min-w-6 py-1 text-kayu-200 hover:text-white lg:py-0";
   return (
     <footer className="no-print wood-grain mt-16 bg-kayu-950 text-kayu-100">
       <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
@@ -23,7 +24,7 @@ export default async function Footer() {
         </div>
         <nav aria-label="Kategori produk">
           <p className="font-display font-bold text-madu-300">Kategori</p>
-          <ul className="mt-3 space-y-2 text-sm">
+          <ul className="mt-2 text-sm lg:mt-3 lg:space-y-2">
             {kategori.map((k) => (
               <li key={k.id_kategori}>
                 <Link href={`/kategori/${k.slug}`} className={tautan}>{k.nama_kategori}</Link>
@@ -33,7 +34,7 @@ export default async function Footer() {
         </nav>
         <nav aria-label="Belanja">
           <p className="font-display font-bold text-madu-300">Belanja</p>
-          <ul className="mt-3 space-y-2 text-sm">
+          <ul className="mt-2 text-sm lg:mt-3 lg:space-y-2">
             <li><Link href="/katalog" className={tautan}>Katalog produk</Link></li>
             <li><Link href="/keranjang" className={tautan}>Keranjang</Link></li>
             <li><Link href="/pesanan-saya" className={tautan}>Pesanan saya</Link></li>
@@ -42,7 +43,7 @@ export default async function Footer() {
         </nav>
         <nav aria-label="Bantuan">
           <p className="font-display font-bold text-madu-300">Bantuan</p>
-          <ul className="mt-3 space-y-2 text-sm">
+          <ul className="mt-2 text-sm lg:mt-3 lg:space-y-2">
             <li><Link href="/tentang-kontak" className={tautan}>Tentang &amp; kontak</Link></li>
             <li><Link href="/tentang-kontak#tanya" className={tautan}>Pesanan khusus / job order</Link></li>
             <li><Link href="/#cara-belanja" className={tautan}>Cara belanja</Link></li>

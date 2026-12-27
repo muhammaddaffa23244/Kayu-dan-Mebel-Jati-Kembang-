@@ -74,10 +74,10 @@ export function GrafikPendapatan({ data, judul, keterangan }: { data: TitikPenda
                     aria-label={`${label}: ${formatRupiah(d.total)}, ${d.jumlah} pesanan lunas`}
                     className="group relative flex h-full flex-1 cursor-default items-end justify-center px-px outline-none"
                   >
-                    <span aria-hidden className="absolute inset-0 rounded-md transition-colors group-hover:bg-kayu-50 group-focus-visible:bg-kayu-50" />
+                    <span aria-hidden className="absolute inset-0 rounded-md transition-colors group-hover:bg-kayu-50 group-focus:bg-kayu-50" />
                     <span
                       aria-hidden
-                      className="batang relative w-full max-w-6 rounded-t-[4px] bg-[#a86f1d] transition-colors group-hover:bg-kayu-800 group-focus-visible:bg-kayu-800"
+                      className="batang relative w-full max-w-6 rounded-t-[4px] bg-[#a86f1d] transition-colors group-hover:bg-kayu-800 group-focus:bg-kayu-800"
                       style={{ height: `${tinggi}%`, "--i": Math.min(i, 16) } as CSSProperties}
                     />
                     {i === iMaks && (
@@ -87,7 +87,7 @@ export function GrafikPendapatan({ data, judul, keterangan }: { data: TitikPenda
                     )}
                     <span
                       role="tooltip"
-                      className="pointer-events-none absolute z-10 w-max max-w-48 translate-y-1 rounded-lg bg-kayu-950 px-2.5 py-1.5 text-xs text-white opacity-0 shadow-lg transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+                      className="pointer-events-none absolute z-10 w-max max-w-48 translate-y-1 rounded-lg bg-kayu-950 px-2.5 py-1.5 text-xs text-white opacity-0 shadow-lg transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus:translate-y-0 group-focus:opacity-100"
                       style={{ bottom: `calc(${Math.min(tinggi, 70)}% + 10px)` }}
                     >
                       <span className="block font-semibold">{label}</span>

@@ -117,7 +117,7 @@ export default async function ProdukPage({ params, searchParams }: Props) {
             <Icon name={ikonKategori(produk.slug_kategori)} className="h-3.5 w-3.5" /> {produk.nama_kategori}
           </Link>
           <h1 className="mt-3 font-display text-4xl leading-[1.05] text-kayu-950 md:text-5xl">{seo?.heading ?? produk.nama_produk}</h1>
-          <a href="#ulasan" className="mt-2 inline-flex items-center gap-2 text-sm text-stone-600 hover:underline">
+          <a href="#ulasan" className="mt-1 inline-flex min-h-10 items-center gap-2 text-sm text-stone-600 hover:underline">
             {ringkasan.jumlah > 0 && ringkasan.rata !== null ? (
               <>
                 <Stars value={ringkasan.rata} /> <strong className="text-kayu-950">{ringkasan.rata.toFixed(1)}</strong> • {ringkasan.jumlah} ulasan
