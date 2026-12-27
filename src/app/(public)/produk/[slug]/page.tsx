@@ -152,11 +152,11 @@ export default async function ProdukPage({ params, searchParams }: Props) {
       </nav>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
-        <section id="deskripsi" className="card scroll-mt-32 p-6" aria-labelledby="judul-deskripsi">
+        <section id="deskripsi" className="card scroll-mt-12 p-6" aria-labelledby="judul-deskripsi">
           <h2 id="judul-deskripsi" className="h-section">Deskripsi</h2>
           <div className="mt-3 whitespace-pre-line leading-relaxed text-stone-700">{produk.deskripsi}</div>
         </section>
-        <section id="spesifikasi" className="card scroll-mt-32 p-6" aria-labelledby="judul-spesifikasi">
+        <section id="spesifikasi" className="card scroll-mt-12 p-6" aria-labelledby="judul-spesifikasi">
           <h2 id="judul-spesifikasi" className="h-section">Spesifikasi</h2>
           <dl className="mt-3 divide-y divide-kayu-100 text-sm">
             <div className="flex gap-4 py-2"><dt className="w-28 shrink-0 text-stone-500">Kategori</dt><dd className="font-medium">{produk.nama_kategori}</dd></div>
@@ -166,7 +166,7 @@ export default async function ProdukPage({ params, searchParams }: Props) {
         </section>
       </div>
 
-      <section id="ulasan" className="mt-6 scroll-mt-32" aria-labelledby="judul-ulasan">
+      <section id="ulasan" className="mt-6 scroll-mt-12" aria-labelledby="judul-ulasan">
         <div className="card p-6">
           <h2 id="judul-ulasan" className="h-section">Ulasan pelanggan</h2>
           {ulasan.length === 0 ? (

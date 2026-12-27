@@ -4,6 +4,7 @@ import { GoogleAnalytics } from "@/components/Analytics";
 import { cookies } from "next/headers";
 import { Notifikasi } from "@/components/ui/Notifikasi";
 import { TombolWhatsApp } from "@/components/TombolWhatsApp";
+import { GulirKeAnchor } from "@/components/GulirKeAnchor";
 import { getPengaturan } from "@/lib/data";
 import { COOKIE_NOTIF } from "@/lib/notif";
 
@@ -23,6 +24,7 @@ export default async function PublicLayout({ children }: { children: React.React
         </main>
         <Footer />
         <TombolWhatsApp />
+        <GulirKeAnchor />
         {pengaturan.ga_measurement_id && <GoogleAnalytics measurementId={pengaturan.ga_measurement_id} />}
       </div>
     </Notifikasi>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { Icon, ikonKategori, type IconName } from "@/components/ui/Icon";
 
 export type KategoriMenu = { nama_kategori: string; slug: string; jumlah: number };
@@ -47,9 +47,28 @@ const Panah = () => (
 );
 
 /** Panel turun saat menu disorot atau difokus. pt-3 menjembatani celah agar menu tidak tertutup saat kursor turun. */
+/**
+ * Panel turun dibuka lewat CSS (hover/fokus). Setelah salah satu tautannya diklik, panel ditutup
+ * (fokus dilepas, dan li diberi data-tutup) supaya tidak menutupi bagian yang dituju. Panel bisa
+ * terbuka lagi setelah kursor keluar dari menu atau menu difokus ulang.
+ */
+function tutupSetelahKlik(e: MouseEvent<HTMLDivElement>) {
+  if (!(e.target as HTMLElement).closest("a")) return;
+  const li = e.currentTarget.closest("li");
+  if (!li) return;
+  li.setAttribute("data-tutup", "");
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  const buka = () => li.removeAttribute("data-tutup");
+  li.addEventListener("mouseleave", buka, { once: true });
+  li.addEventListener("focusin", buka, { once: true });
+}
+
 function PanelTurun({ children, lebar = "w-80" }: { children: ReactNode; lebar?: string }) {
   return (
-    <div className={`invisible absolute left-1/2 top-full z-50 ${lebar} -translate-x-1/2 translate-y-2 pt-3 opacity-0 transition duration-300 ease-lentur group-focus-within:visible group-focus-within:translate-y-0 group-hover:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100`}>
+    <div
+      onClick={tutupSetelahKlik}
+      className={`invisible absolute left-1/2 top-full z-50 ${lebar} -translate-x-1/2 translate-y-2 pt-3 opacity-0 transition duration-300 ease-lentur group-focus-within:visible group-focus-within:translate-y-0 group-hover:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 group-data-[tutup]:invisible! group-data-[tutup]:opacity-0!`}
+    >
       <div className="panel-melayang p-2">{children}</div>
     </div>
   );

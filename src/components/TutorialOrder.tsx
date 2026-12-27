@@ -171,7 +171,7 @@ export function TutorialOrder({ layanan, adaTransfer }: { layanan: string[]; ada
   };
 
   return (
-    <div ref={bagian} className="mt-8 grid scroll-mt-24 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:gap-6">
+    <div ref={bagian} className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:gap-6">
       <div role="tablist" aria-label="Langkah cara order" aria-orientation="vertical" className="baris-tab -mx-1 flex gap-2 overflow-x-auto px-1 pb-2 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
         {langkah.map((l, i) => (
           <button

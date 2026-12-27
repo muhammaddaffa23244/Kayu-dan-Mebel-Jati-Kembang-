@@ -837,7 +837,7 @@ html::-webkit-scrollbar-track {
     @apply grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem] 2xl:grid-cols-[minmax(0,1fr)_23rem];
   }
   .kartu-samping {
-    @apply scroll-mt-24 xl:sticky xl:top-24;
+    @apply xl:sticky xl:top-24;
   }
   /* Kartu angka (KPI) panel. */
   .kpi-ikon {

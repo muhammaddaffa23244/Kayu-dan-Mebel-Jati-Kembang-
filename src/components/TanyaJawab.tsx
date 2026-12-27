@@ -85,7 +85,7 @@ export async function TanyaJawab({ id = "tanya-jawab", className = "" }: { id?: 
   ];
 
   return (
-    <section id={id} aria-labelledby={`${id}-judul`} className={`scroll-mt-32 ${className}`}>
+    <section id={id} aria-labelledby={`${id}-judul`} className={` ${className}`}>
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)]">
         <div>
           <h2 id={`${id}-judul`} className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Pertanyaan yang sering ditanyakan</h2>

@@ -1,5 +1,6 @@
 "use client";
 
+import { GulirKeAnchor } from "@/components/GulirKeAnchor";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -258,6 +259,7 @@ export function PanelFrame({
             yang sedang dibuka di sisi kanan isi. Dashboard tidak memakainya karena sudah punya spanduk kayu gelap. */}
         <div className="relative isolate">
           {adaKop && <div aria-hidden className="kop-panel" />}
+          <GulirKeAnchor />
           <main className="relative isolate mx-auto w-full max-w-[1600px] min-w-0 min-[137.5rem]:max-w-[min(88%,2400px)] p-4 sm:p-6 lg:p-8 2xl:px-10">
             {adaKop && <Icon name={sekarang!.ikon!} className="kop-panel-ikon" aria-hidden />}
             {children}

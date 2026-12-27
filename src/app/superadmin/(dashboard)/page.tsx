@@ -245,7 +245,7 @@ export default async function DashboardSuperadminPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <AktivitasTerbaru data={aktivitas} />
         {/* Kesiapan website */}
-        <section id="kesiapan" aria-labelledby="judul-kesiapan" className="card-pad scroll-mt-24">
+        <section id="kesiapan" aria-labelledby="judul-kesiapan" className="card-pad">
           <div className="flex items-baseline justify-between gap-2">
             <h2 id="judul-kesiapan" className="h-section">Kesiapan website</h2>
             <span className="text-xs text-stone-500">{kelengkapan.length - belumSiap.length} dari {kelengkapan.length} siap</span>

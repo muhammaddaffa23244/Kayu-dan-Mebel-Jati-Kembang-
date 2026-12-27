@@ -71,7 +71,7 @@ export default async function PengaturanWebsitePage({ searchParams }: Props) {
             </div>
           </section>
 
-          <section id="integrasi-google" className="card-pad grid scroll-mt-24 items-start gap-x-5 gap-y-4 xl:grid-cols-2">
+          <section id="integrasi-google" className="card-pad grid items-start gap-x-5 gap-y-4 xl:grid-cols-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2 xl:col-span-2">
               <h2 className="h-section">Integrasi Google (evaluasi SEO)</h2>
               <Link href="/superadmin/monitoring-seo" className="link text-sm">Cek status koneksi</Link>

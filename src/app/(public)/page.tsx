@@ -462,7 +462,7 @@ export default async function BerandaPage() {
 
           {/* 4b. Sesuai budget: rentang harga dari data asli, dengan tautan ke katalog bertapis harga */}
           {tabBudget.length > 1 && (
-            <section id="budget" aria-labelledby="judul-budget" className="scroll-mt-24 rounded-[1.75rem] bg-kayu-100 px-4 py-8 sm:px-8 sm:py-10">
+            <section id="budget" aria-labelledby="judul-budget" className=" rounded-[1.75rem] bg-kayu-100 px-4 py-8 sm:px-8 sm:py-10">
               <h2 id="judul-budget" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Sesuaikan dengan budget</h2>
               <p className="mt-1 text-stone-700">Mulai dari yang paling terjangkau di setiap rentang harga.</p>
               <TabBelanja
@@ -507,7 +507,7 @@ export default async function BerandaPage() {
           </section>
 
           {/* 6. Cara order: tutorial langkah demi langkah dengan nama tombol yang sama seperti di website */}
-          <section id="cara-belanja" aria-labelledby="judul-cara" className="scroll-mt-24">
+          <section id="cara-belanja" aria-labelledby="judul-cara">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-2xl">
                 <h2 id="judul-cara" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Cara order</h2>

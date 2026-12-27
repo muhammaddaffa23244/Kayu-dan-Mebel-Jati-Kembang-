@@ -85,7 +85,7 @@ const TAHAP = [
 export async function InfoBelanjaLengkap({ id = "info-belanja" }: { id?: string }) {
   const { layanan, metode, alamat } = await dataBelanja();
   return (
-    <section id={id} aria-labelledby={`${id}-judul`} className="scroll-mt-32">
+    <section id={id} aria-labelledby={`${id}-judul`} className="">
       <h2 id={`${id}-judul`} className="font-display text-3xl font-semibold text-kayu-950">Sebelum Anda membeli</h2>
       <p className="mt-1 max-w-2xl text-stone-600">Biaya, cara bayar, dan apa yang terjadi setelah Anda memesan.</p>
       <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">

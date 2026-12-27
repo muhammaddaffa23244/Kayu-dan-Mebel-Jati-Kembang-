@@ -214,7 +214,7 @@ export default async function PesananSayaPage({ searchParams }: Props) {
       {sp.kode && !detail && <div className="mt-6"><Notice tone="bahaya">Pesanan tidak ditemukan.</Notice></div>}
 
       {detail && (
-        <section id="detail" className="card mt-8 scroll-mt-36 p-6" aria-labelledby="judul-detail">
+        <section id="detail" className="card mt-8 p-6" aria-labelledby="judul-detail">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <h2 id="judul-detail" className="font-display text-xl font-bold">Detail {detail.kode_pesanan}</h2>
@@ -285,7 +285,7 @@ export default async function PesananSayaPage({ searchParams }: Props) {
           </div>
 
           {detail.status_pesanan === "dikirim" && detail.metode_pengiriman === "pengantaran" && (
-            <form id="konfirmasi" action={konfirmasiDiterima} className="mt-4 flex scroll-mt-36 flex-wrap items-center gap-3 rounded-xl border-2 border-madu-300 bg-madu-100/40 p-4">
+            <form id="konfirmasi" action={konfirmasiDiterima} className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border-2 border-madu-300 bg-madu-100/40 p-4">
               <input type="hidden" name="kode" value={detail.kode_pesanan} />
               <p className="flex-1 text-sm">
                 Barang sudah sampai di alamat Anda? Konfirmasi agar pesanan selesai dan Anda dapat memberi ulasan.
@@ -343,7 +343,7 @@ export default async function PesananSayaPage({ searchParams }: Props) {
             </div>
           </div>
 
-          <div id="ulasan" className="mt-6 scroll-mt-36 border-t border-kayu-100 pt-5">
+          <div id="ulasan" className="mt-6 border-t border-kayu-100 pt-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="h-section">Beri ulasan produk</h3>
               {detail.status_pesanan === "selesai" && (
