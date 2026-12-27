@@ -2,6 +2,7 @@ import "server-only";
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+import sharp from "sharp";
 import { execute, queryOne } from "./db";
 import { slugify } from "./format";
 
@@ -58,12 +59,36 @@ export async function saveUpload(
   const type = TYPES.find((t) => t.check(buf) && (allowPdf || t.ext !== "pdf"));
   if (!type) return { error: allowPdf ? "Format file harus JPG, PNG, WEBP, atau PDF." : "Format gambar harus JPG, PNG, atau WEBP." };
 
+  let data: Buffer = buf;
+  if (type.ext !== "pdf") {
+    const bersih = await hapusMetadataGambar(buf, type.ext);
+    if (!bersih) return { error: "Gambar tidak dapat dibaca. Coba simpan ulang fotonya, lalu unggah lagi." };
+    data = bersih;
+  }
+
   const base = slugify(preferredName.replace(/\.[a-z0-9]+$/i, "")) || "file";
   let fileName = `${base}.${type.ext}`;
   const dipakai = await queryOne<{ ada: number }>("SELECT 1 AS ada FROM berkas WHERE folder = ? AND nama = ?", [folder, fileName]);
   if (dipakai) fileName = `${base}-${crypto.randomBytes(3).toString("hex")}.${type.ext}`;
-  await execute("INSERT INTO berkas (folder, nama, mime, data) VALUES (?,?,?,?)", [folder, fileName, type.mime, buf]);
+  await execute("INSERT INTO berkas (folder, nama, mime, data) VALUES (?,?,?,?)", [folder, fileName, type.mime, data]);
   return { fileName };
+}
+
+/**
+ * Foto dari HP biasanya membawa EXIF: lokasi GPS, merek & tipe HP, dan waktu pemotretan.
+ * Gambar disimpan ulang tanpa metadata itu (format tetap sama). Arah foto dari EXIF
+ * diterapkan dulu supaya foto tidak terbalik setelah metadatanya dibuang.
+ * failOn "none": foto yang sedikit rusak tetap diterima, seperti browser tetap menampilkannya.
+ */
+async function hapusMetadataGambar(buf: Buffer, ext: string): Promise<Buffer | null> {
+  try {
+    const img = sharp(buf, { failOn: "none" }).rotate();
+    if (ext === "jpg") return await img.jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+    if (ext === "png") return await img.png({ compressionLevel: 9 }).toBuffer();
+    return await img.webp({ quality: 90 }).toBuffer();
+  } catch {
+    return null;
+  }
 }
 
 export async function deleteUpload(folder: UploadFolder, fileName: string | null | undefined) {

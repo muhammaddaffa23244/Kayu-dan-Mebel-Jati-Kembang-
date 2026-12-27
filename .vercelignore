@@ -5,4 +5,7 @@
 *.local.md
 uploads/
 cadangan/
-.claude/
+# Folder tersembunyi (alat bantu dan cache lokal), catatan .md, dan dokumen kerja tidak dipakai saat build.
+/.*/
+/*.md
+dokumen-doku/

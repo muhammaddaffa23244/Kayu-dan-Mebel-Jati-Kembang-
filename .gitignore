@@ -15,15 +15,9 @@ next-env.d.ts
 uploads/
 
 # Pengaturan lokal editor / alat
-.claude/settings.local.json
 .vercel
 .DS_Store
 Thumbs.db
-
-# File alat bantu pengembangan lokal (tidak perlu di repo)
-.claude/
-AGENTS.md
-CLAUDE.md
 
 # Cadangan database (berisi data pribadi pelanggan)
 /cadangan/
