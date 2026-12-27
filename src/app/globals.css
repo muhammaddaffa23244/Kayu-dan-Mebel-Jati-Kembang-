@@ -1216,6 +1216,79 @@ html::-webkit-scrollbar-track {
   }
 }
 
+/* Tutorial cara order di beranda: daftar langkah (vertikal di laptop, geser di HP) + panel isi. */
+.tab-langkah {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 15rem;
+  border-radius: 1rem;
+  border: 1px solid var(--color-kayu-200);
+  background-color: #fff;
+  padding: 0.75rem 0.875rem;
+  text-align: left;
+  color: var(--color-kayu-950);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+@media (min-width: 64rem) {
+  .tab-langkah {
+    width: auto;
+  }
+}
+.tab-langkah > span + span > span + span {
+  margin-top: 0.125rem;
+  color: #78716c;
+}
+.tab-langkah:hover {
+  border-color: var(--color-kayu-400);
+}
+.tab-langkah-nomor {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background-color: var(--color-kayu-100);
+  font-weight: 700;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-kayu-900);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.tab-langkah[aria-selected="true"] {
+  border-color: var(--color-kayu-900);
+  background-color: var(--color-kayu-900);
+  color: #fff;
+}
+.tab-langkah[aria-selected="true"] > span + span > span + span {
+  color: var(--color-madu-300);
+}
+.tab-langkah[aria-selected="true"] .tab-langkah-nomor {
+  background-color: var(--color-madu-500);
+  color: var(--color-kayu-950);
+}
+.tab-langkah:focus-visible {
+  outline: 3px solid var(--color-madu-400);
+  outline-offset: 2px;
+}
+/* Sisi gambar: latar serat kayu tipis agar gambaran layar terlihat seperti diletakkan di meja. */
+.tutorial-gambar {
+  background-color: var(--color-kayu-50);
+  background-image: repeating-linear-gradient(97deg, rgb(120 80 40 / 0.05) 0 1px, transparent 1px 18px);
+}
+/* Tombol yang perlu ditekan di gambaran layar diberi cincin madu. */
+.tutorial-sorot {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--color-madu-400);
+}
+
 /*
  * Panel admin & superadmin: pencarian cepat (Ctrl+K) dan tanda muat di menu.
  * Semua gerak hanya menanggapi tindakan pengguna (buka dialog, klik menu), singkat, dan memakai transform/opacity.

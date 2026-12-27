@@ -14,6 +14,7 @@ import { formatRupiah, namaSingkat, rentangHarga, truncate } from "@/lib/format"
 import { jsonLdToko } from "@/lib/json-ld";
 import { PERJALANAN, TAHUN_MULAI, lamaUsaha } from "@/lib/sejarah";
 import { TanyaJawab } from "@/components/TanyaJawab";
+import { TutorialOrder } from "@/components/TutorialOrder";
 import { TabBelanja } from "@/components/TabBelanja";
 import { HeroTumpuk } from "@/components/HeroTumpuk";
 import { buildMetadata, getSeoByUrl } from "@/lib/seo";
@@ -259,21 +260,6 @@ export default async function BerandaPage() {
     if (p.gambar && !dek.some((d) => d.id_kategori === p.id_kategori)) dek.push(p);
   }
 
-  const langkah = [
-    { ikon: "cari" as IconName, href: "/katalog", aksi: "Buka katalog", judul: "Pilih model", isi: "Buka katalog per kategori, cek ukuran, spesifikasi, dan harga tiap produk." },
-    { ikon: "keranjang" as IconName, href: "/keranjang", aksi: "Lihat keranjang", judul: "Masukkan keranjang", isi: "Atur jumlah, lalu lanjut ke checkout. Data alamat cukup diisi sekali di akun Anda." },
-    {
-      ikon: "truk" as IconName,
-      href: "/tentang-kontak#lokasi",
-      aksi: "Lihat lokasi kami",
-      judul: "Diantar atau ambil sendiri",
-      isi: layanan.length
-        ? `Diantar lewat ${layanan.map((l) => l.nama_layanan).join(" atau ")}, biayanya tampil saat checkout. Bisa juga ambil sendiri di lokasi kami tanpa biaya kirim.`
-        : "Pilih diantar ke alamat Anda, atau ambil sendiri di lokasi kami tanpa biaya kirim.",
-    },
-    { ikon: "qr" as IconName, href: "/pesanan-saya", aksi: "Buka Pesanan saya", judul: "Bayar dan pantau", isi: "Bayar lewat QRIS, Virtual Account, atau E-Wallet. Status pesanan dan invoice ada di Pesanan saya." },
-  ];
-
   return (
     <>
       {perusahaan && <JsonLd data={jsonLdToko(perusahaan, pengaturan)} />}
@@ -298,6 +284,9 @@ export default async function BerandaPage() {
               <Link href="/katalog" className="btn-accent btn-lg">Lihat katalog</Link>
               <Link href="/tentang-kontak#tanya" className="btn-light btn-lg">Pesan ukuran khusus</Link>
             </div>
+            <Link href="#cara-belanja" className="muncul mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-madu-300 transition-colors hover:text-white" style={{ "--urut": 3 } as React.CSSProperties}>
+              Baru pertama belanja di sini? Lihat cara order <Icon name="panah" className="h-4 w-4 rotate-90" />
+            </Link>
             {total > 0 && (
               <p className="muncul mt-8 border-t border-white/10 pt-5 text-sm font-normal leading-relaxed text-kayu-300 tabular-nums" style={{ "--urut": 4 } as React.CSSProperties}>
                 {total} model dalam {barisHarga.length} kategori
@@ -473,7 +462,7 @@ export default async function BerandaPage() {
 
           {/* 4b. Sesuai budget: rentang harga dari data asli, dengan tautan ke katalog bertapis harga */}
           {tabBudget.length > 1 && (
-            <section aria-labelledby="judul-budget" className="rounded-[1.75rem] bg-kayu-100 px-4 py-8 sm:px-8 sm:py-10">
+            <section id="budget" aria-labelledby="judul-budget" className="scroll-mt-24 rounded-[1.75rem] bg-kayu-100 px-4 py-8 sm:px-8 sm:py-10">
               <h2 id="judul-budget" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Sesuaikan dengan budget</h2>
               <p className="mt-1 text-stone-700">Mulai dari yang paling terjangkau di setiap rentang harga.</p>
               <TabBelanja
@@ -517,33 +506,18 @@ export default async function BerandaPage() {
             <LingkarTahun tahunIni={tahunIni} className="mx-auto w-full max-w-sm" />
           </section>
 
-          {/* 6. Cara belanja: urutan nyata, jadi diberi nomor; tiap langkah punya ikon dan tautan ke halamannya */}
+          {/* 6. Cara order: tutorial langkah demi langkah dengan nama tombol yang sama seperti di website */}
           <section id="cara-belanja" aria-labelledby="judul-cara" className="scroll-mt-24">
-            <div className="max-w-2xl">
-              <h2 id="judul-cara" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Cara belanja</h2>
-              <p className="mt-1 text-stone-600">Empat langkah dari memilih model sampai barang di tangan Anda.</p>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <h2 id="judul-cara" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Cara order</h2>
+                <p className="mt-1 text-stone-600">Enam langkah dari membuat akun sampai barang di tangan Anda. Pilih langkah untuk melihat rinciannya.</p>
+              </div>
+              <Link href="/tentang-kontak#tanya" className="link inline-flex items-center gap-1.5 text-sm font-semibold">
+                Masih bingung? Tanya admin <Icon name="panah" className="h-4 w-4" />
+              </Link>
             </div>
-            <ol className="langkah-belanja mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-              {langkah.map((l, i) => (
-                <li key={l.judul} className="langkah-kartu group relative flex flex-col rounded-[1.5rem] border border-kayu-100 bg-white p-6 shadow-serat-sm transition-[transform,box-shadow,border-color] duration-300 ease-lentur hover:-translate-y-1 hover:border-madu-300 hover:shadow-serat">
-                  <div className="flex items-center justify-between">
-                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-kayu-900 text-madu-300 ring-4 ring-madu-100 transition-colors duration-300 group-hover:bg-madu-500 group-hover:text-kayu-950">
-                      <Icon name={l.ikon} className="h-6 w-6" />
-                    </span>
-                    <span className="font-display text-4xl leading-none tabular-nums text-kayu-100 transition-colors duration-300 group-hover:text-madu-300" aria-hidden>
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                  </div>
-                  <p className="mt-5 text-xs font-semibold text-madu-600">Langkah {i + 1}</p>
-                  <h3 className="mt-1 text-lg font-semibold text-kayu-950">{l.judul}</h3>
-                  <p className="mt-1.5 flex-1 leading-relaxed text-stone-600">{l.isi}</p>
-                  <Link href={l.href} className="link mt-5 inline-flex w-fit items-center gap-1.5 text-sm font-semibold">
-                    {l.aksi}
-                    <Icon name="panah" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                  </Link>
-                </li>
-              ))}
-            </ol>
+            <TutorialOrder layanan={layanan.map((l) => l.nama_layanan)} adaTransfer={Boolean(pengaturan.info_transfer_manual)} />
           </section>
 
           {/* 7. Ulasan: hanya tampil bila ada ulasan asli */}
