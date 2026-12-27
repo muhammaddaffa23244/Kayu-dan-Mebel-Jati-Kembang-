@@ -60,8 +60,8 @@ function DaftarInfo({ ket, tautan }: { ket: string; tautan: TautanInfo[] }) {
     <>
       <p className="px-2.5 pb-2 pt-1.5 text-xs leading-relaxed text-stone-500">{ket}</p>
       {tautan.map((t) => (
-        <Link key={t.href} href={t.href} className="group/item flex items-center gap-3 rounded-xl p-2.5 transition duration-200 hover:translate-x-1 hover:bg-kayu-50">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-kayu-50 to-kayu-100 text-kayu-800 ring-1 ring-kayu-200/70 transition duration-300 ease-lentur group-hover/item:-rotate-6 group-hover/item:scale-110 group-hover/item:from-madu-100 group-hover/item:to-madu-300/60">
+        <Link key={t.href} href={t.href} className="group/item flex items-center gap-3 rounded-xl p-2.5 transition-colors duration-200 hover:bg-kayu-50">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-kayu-50 text-kayu-800 ring-1 ring-kayu-200/70 transition-colors duration-200 group-hover/item:bg-madu-100 group-hover/item:text-kayu-900">
             <Icon name={t.ikon} className="h-5 w-5" />
           </span>
           <span className="min-w-0">
@@ -100,8 +100,8 @@ export function NavMenu({ kategori }: { kategori: KategoriMenu[] }) {
           <PanelTurun>
               <p className="px-2.5 pb-2 pt-1.5 text-xs leading-relaxed text-stone-500">{INFO.produk.ket}</p>
               {kategori.map((k) => (
-                <Link key={k.slug} href={`/kategori/${k.slug}`} className="group/item flex items-center gap-3 rounded-xl p-2.5 transition duration-200 hover:translate-x-1 hover:bg-kayu-50">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-kayu-50 to-kayu-100 text-kayu-800 ring-1 ring-kayu-200/70 transition duration-300 ease-lentur group-hover/item:-rotate-6 group-hover/item:scale-110 group-hover/item:from-madu-100 group-hover/item:to-madu-300/60">
+                <Link key={k.slug} href={`/kategori/${k.slug}`} className="group/item flex items-center gap-3 rounded-xl p-2.5 transition-colors duration-200 hover:bg-kayu-50">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-kayu-50 text-kayu-800 ring-1 ring-kayu-200/70 transition-colors duration-200 group-hover/item:bg-madu-100 group-hover/item:text-kayu-900">
                     <Icon name={ikonKategori(k.slug)} className="h-5 w-5" />
                   </span>
                   <span className="flex-1 text-sm font-semibold">{k.nama_kategori}</span>
@@ -109,7 +109,7 @@ export function NavMenu({ kategori }: { kategori: KategoriMenu[] }) {
                 </Link>
               ))}
               <Link href="/katalog" className="group/semua mt-1 flex items-center justify-between rounded-xl bg-kayu-50 px-3 py-2.5 text-sm font-semibold text-kayu-800 transition hover:bg-kayu-100">
-                Lihat semua produk <Icon name="panah" className="h-4 w-4 transition duration-300 ease-lentur group-hover/semua:translate-x-1" />
+                Lihat semua produk <Icon name="panah" className="h-4 w-4 transition-transform duration-200 group-hover/semua:translate-x-0.5" />
               </Link>
           </PanelTurun>
         </li>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FieldError } from "@/components/ui/ActionForm";
+import { Icon } from "@/components/ui/Icon";
 
 const TIPE = ["image/jpeg", "image/png", "image/webp"];
 const MAKS = 2 * 1024 * 1024;
@@ -87,7 +88,7 @@ export function PilihGambar({
         />
         {galat && (
           <p role="alert" className="mt-1 flex items-start gap-1 text-xs font-medium text-red-700">
-            <span aria-hidden>⚠</span> {galat}
+            <Icon name="peringatan" className="mt-px h-3.5 w-3.5 shrink-0" /> {galat}
           </p>
         )}
         <FieldError name={name} />

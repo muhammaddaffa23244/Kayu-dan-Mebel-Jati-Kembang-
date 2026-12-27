@@ -3,6 +3,7 @@
 import { createContext, useActionState, useContext, useEffect, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import type { FormState } from "@/lib/form";
 import { notif, useAdaNotifikasi } from "./Notifikasi";
+import { Icon } from "./Icon";
 
 const PendingContext = createContext(false);
 const StateContext = createContext<FormState>(null);
@@ -137,7 +138,7 @@ export function FieldError({ name }: { name: string }) {
   if (!state?.error || state.field !== name) return null;
   return (
     <p data-galat-untuk={name} role="alert" className="mt-1 flex items-start gap-1 text-xs font-medium text-red-700">
-      <span aria-hidden>⚠</span> {state.error}
+      <Icon name="peringatan" className="mt-px h-3.5 w-3.5 shrink-0" /> {state.error}
     </p>
   );
 }

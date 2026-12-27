@@ -58,7 +58,7 @@ export default async function Navbar() {
               className="h-9 w-9 shrink-0 rounded-lg bg-white object-contain"
             />
           ) : (
-            <Image src="/brand/logo-terang.png" alt="" width={36} height={36} priority className="h-9 w-9 shrink-0 transition-transform duration-300 ease-lentur group-hover:-rotate-12 group-hover:scale-110" />
+            <Image src="/brand/logo-terang.png" alt="" width={36} height={36} priority className="h-9 w-9 shrink-0" />
           )}
           <span className="min-w-0 truncate font-display text-base font-semibold min-[360px]:text-lg transition-colors group-hover:text-madu-300 sm:text-xl">{pengaturan.nama_website}</span>
         </Link>
@@ -146,7 +146,7 @@ export default async function Navbar() {
           )}
 
           <Link href="/keranjang" aria-label={`Keranjang, ${jumlah} barang`} className={`${tombolIkon} group/keranjang relative sm:ml-1`}>
-            <Icon name="keranjang" className="h-6 w-6 transition duration-300 ease-lentur group-hover/keranjang:-rotate-6 group-hover/keranjang:scale-110" />
+            <Icon name="keranjang" className="h-6 w-6" />
             <span
               data-jumlah-keranjang={jumlah}
               className={`absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold ${jumlah > 0 ? "bg-madu-500 text-kayu-950" : "bg-kayu-700 text-kayu-100"}`}

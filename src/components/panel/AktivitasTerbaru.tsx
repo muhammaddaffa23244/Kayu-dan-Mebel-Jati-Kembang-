@@ -54,7 +54,7 @@ export function AktivitasTerbaru({ data }: { data: Aktivitas[] }) {
             return (
               <li key={`${a.jenis}-${a.id}-${i}`}>
                 <Link href={j.href(a)} className="group flex items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-kayu-50 focus-visible:bg-kayu-50">
-                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-110 ${j.warna}`}>
+                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${j.warna}`}>
                     <Icon name={j.ikon} className="h-4 w-4" />
                   </span>
                   <span className="line-clamp-2 min-w-0 flex-1 text-kayu-950">{j.teks(a)}</span>
