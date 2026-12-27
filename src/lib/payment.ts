@@ -4,6 +4,11 @@ import { execute, queryOne } from "./db";
 import type { MetodePembayaran } from "./pesanan";
 import { siteUrl } from "./seo";
 
+/** Nilai env DOKU tanpa spasi/baris baru di tepi (sering ikut saat menempel kunci di dashboard Vercel). */
+function dokuEnv(nama: string): string {
+  return (process.env[nama] ?? "").trim();
+}
+
 /*
  * Payment gateway (Batasan Masalah no. 2, Wireframe P09).
  * Mode dipilih lewat PAYMENT_MODE:
@@ -28,7 +33,7 @@ export function paymentMode(): PaymentMode {
 /** Kunci payment gateway yang dipilih sudah lengkap di environment. */
 export function kunciGatewayLengkap(): boolean {
   const m = paymentMode();
-  if (m === "doku") return Boolean(process.env.DOKU_CLIENT_ID && process.env.DOKU_SECRET_KEY);
+  if (m === "doku") return Boolean(dokuEnv("DOKU_CLIENT_ID") && dokuEnv("DOKU_SECRET_KEY"));
   if (m === "midtrans") return Boolean(process.env.MIDTRANS_SERVER_KEY);
   return true;
 }
@@ -168,7 +173,7 @@ export function verifyMidtransNotification(body: Record<string, string | undefin
 // ---------------------------------------------------------------------------
 export const DOKU_NOTIFIKASI_PATH = "/api/pembayaran/doku";
 
-const dokuBase = () => (process.env.DOKU_IS_PRODUCTION === "true" ? "https://api.doku.com" : "https://api-sandbox.doku.com");
+const dokuBase = () => (dokuEnv("DOKU_IS_PRODUCTION").toLowerCase() === "true" ? "https://api.doku.com" : "https://api-sandbox.doku.com");
 
 const METODE_DOKU: Record<Exclude<MetodePembayaran, "transfer_manual">, string[]> = {
   qris: ["QRIS"],
@@ -190,11 +195,11 @@ const waktuDoku = () => new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
 export function tandaTanganDoku(p: { clientId: string; requestId: string; timestamp: string; target: string; body?: string }): string {
   let komponen = `Client-Id:${p.clientId}\nRequest-Id:${p.requestId}\nRequest-Timestamp:${p.timestamp}\nRequest-Target:${p.target}`;
   if (p.body !== undefined) komponen += `\nDigest:${crypto.createHash("sha256").update(p.body, "utf8").digest("base64")}`;
-  return "HMACSHA256=" + crypto.createHmac("sha256", process.env.DOKU_SECRET_KEY ?? "").update(komponen).digest("base64");
+  return "HMACSHA256=" + crypto.createHmac("sha256", dokuEnv("DOKU_SECRET_KEY") ?? "").update(komponen).digest("base64");
 }
 
 function headerDoku(target: string, body?: string): Record<string, string> {
-  const clientId = process.env.DOKU_CLIENT_ID ?? "";
+  const clientId = dokuEnv("DOKU_CLIENT_ID") ?? "";
   const requestId = crypto.randomUUID();
   const timestamp = waktuDoku();
   return {
@@ -220,7 +225,7 @@ function statusDoku(status?: string): GatewayStatus["status"] {
 }
 
 export async function createDokuPayment(input: InputTransaksi): Promise<HasilTransaksi> {
-  if (!process.env.DOKU_CLIENT_ID || !process.env.DOKU_SECRET_KEY) return { error: GATEWAY_BELUM_SIAP };
+  if (!dokuEnv("DOKU_CLIENT_ID") || !dokuEnv("DOKU_SECRET_KEY")) return { error: GATEWAY_BELUM_SIAP };
   const amount = Math.round(input.grossAmount);
   const lineItems = input.items.map((i) => ({
     id: i.id.slice(0, 50),
@@ -278,7 +283,7 @@ export async function createDokuPayment(input: InputTransaksi): Promise<HasilTra
 }
 
 export async function getDokuStatus(invoice: string): Promise<GatewayStatus | null> {
-  if (!process.env.DOKU_CLIENT_ID || !process.env.DOKU_SECRET_KEY) return null;
+  if (!dokuEnv("DOKU_CLIENT_ID") || !dokuEnv("DOKU_SECRET_KEY")) return null;
   const target = `/orders/v1/status/${encodeURIComponent(invoice)}`;
   try {
     const res = await fetch(dokuBase() + target, { headers: headerDoku(target), cache: "no-store" });
@@ -305,8 +310,8 @@ export function verifyDokuNotification(
   const requestId = headers.get("request-id");
   const timestamp = headers.get("request-timestamp");
   const signature = headers.get("signature");
-  if (!process.env.DOKU_SECRET_KEY || !clientId || !requestId || !timestamp || !signature) return null;
-  if (clientId !== process.env.DOKU_CLIENT_ID) return null;
+  if (!dokuEnv("DOKU_SECRET_KEY") || !clientId || !requestId || !timestamp || !signature) return null;
+  if (clientId !== dokuEnv("DOKU_CLIENT_ID")) return null;
   const expected = tandaTanganDoku({ clientId, requestId, timestamp, target: DOKU_NOTIFIKASI_PATH, body: rawBody });
   if (expected.length !== signature.length) return null;
   if (!crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signature))) return null;
