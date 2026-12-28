@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { bacaFilter, CatalogView } from "@/components/CatalogView";
 import { JsonLd } from "@/components/JsonLd";
+import { SeoInternalLink } from "@/components/SeoInternalLink";
 import { Breadcrumb } from "@/components/ui/Ui";
 import { getKategoriList } from "@/lib/data";
 import { jsonLdBreadcrumb } from "@/lib/json-ld";
@@ -49,6 +50,7 @@ export default async function KatalogPage({ searchParams }: Props) {
       <JsonLd data={jsonLdBreadcrumb(JEJAK)} />
       <h1 className="h-page">{filter.q ? <>Hasil pencarian “{filter.q}”</> : (seo?.heading ?? "Katalog & pencarian")}</h1>
       <p className="mt-1 text-stone-600">Kusen, pintu, jendela, dan mebel berbahan kayu jati.</p>
+      {!filter.q && <SeoInternalLink href={seo?.internal_link} />}
       <div className="mt-6">
         <CatalogView filter={filter} kategori={null} basePath="/katalog" />
       </div>

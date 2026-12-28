@@ -1,12 +1,13 @@
 ﻿import { Suspense } from "react";
 import { StatusGoogle, StatusGoogleMemuat } from "@/components/panel/StatusGoogle";
 import Link from "next/link";
-import { hapusSeo } from "@/actions/admin";
-import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { buatDrafSeoOtomatis, hapusSeo, publikasikanSemuaDrafSeo } from "@/actions/admin";
+import { ConfirmButton, PendingButton } from "@/components/ui/ConfirmButton";
 import { EmptyState, FlashMessage } from "@/components/ui/Ui";
 import { query } from "@/lib/db";
 import { formatTanggal } from "@/lib/format";
 import { getHalamanStatis } from "@/lib/seo";
+import { susunDrafSeoBaru } from "@/lib/seo-draf";
 
 type Props = { searchParams: Promise<{ q?: string; target?: string; pesan?: string; galat?: string }> };
 
@@ -50,6 +51,11 @@ export default async function DaftarSeoPage({ searchParams }: Props) {
   const tanpaSeoPerKategori = Map.groupBy(tanpaSeo, (p) => p.nama_kategori);
   const disaring = Boolean(q || sp.target);
   const halaman = await getHalamanStatis();
+  const [drafBaru, menunggu] = await Promise.all([
+    susunDrafSeoBaru(),
+    query<{ n: number }>("SELECT COUNT(*)::int AS n FROM konten_seo WHERE status = 'draf'"),
+  ]);
+  const jumlahDraf = menunggu[0]?.n ?? 0;
   const label = (url: string, nama: string | null) => nama ?? halaman.find((h) => h.url === url)?.label ?? url;
 
   return (
@@ -71,6 +77,41 @@ export default async function DaftarSeoPage({ searchParams }: Props) {
           <StatusGoogle ringkas />
         </Suspense>
       </div>
+
+      <section className="card-pad mb-6" aria-labelledby="judul-draf-otomatis">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="max-w-2xl min-w-0 flex-1 basis-80">
+            <h2 id="judul-draf-otomatis" className="h-section">Draf SEO otomatis</h2>
+            <p className="mt-1 text-sm text-stone-600">
+              Website menyusun keyword, title, meta description, heading, alt image, dan internal link dari nama, kategori, harga,
+              dan foto produk. Draf belum tampil di Google sampai dipublikasikan, dan setiap draf tetap bisa diubah satu per satu.
+            </p>
+            <p className="mt-2 text-sm font-semibold text-kayu-950 tabular-nums">
+              {drafBaru.length > 0 ? `${drafBaru.length} halaman belum punya konten SEO` : "Semua halaman sudah punya konten SEO"}
+              {jumlahDraf > 0 && <span className="font-normal text-stone-600">, {jumlahDraf} draf menunggu publikasi</span>}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:*:grow">
+            {drafBaru.length > 0 && (
+              <form action={buatDrafSeoOtomatis} className="max-sm:flex max-sm:*:grow">
+                <PendingButton className="btn-outline">Buat draf otomatis ({drafBaru.length})</PendingButton>
+              </form>
+            )}
+            {jumlahDraf > 0 && (
+              <form action={publikasikanSemuaDrafSeo} className="max-sm:flex max-sm:*:grow">
+                <ConfirmButton
+                  nada="sukses"
+                  className="btn-dark"
+                  labelYa="Ya, publikasikan"
+                  message={`Publikasikan ${jumlahDraf} draf SEO? Judul dan deskripsi baru langsung tampil di website dan mulai dibaca Google. Catat tanggal hari ini sebagai awal periode sesudah optimasi.`}
+                >
+                  Publikasikan semua draf ({jumlahDraf})
+                </ConfirmButton>
+              </form>
+            )}
+          </div>
+        </div>
+      </section>
 
       <form method="get" className="card flex flex-wrap items-end gap-3 p-4">
         <div className="min-w-0 flex-1 basis-56">
@@ -96,7 +137,7 @@ export default async function DaftarSeoPage({ searchParams }: Props) {
           ) : (
             <EmptyState title="Belum ada konten SEO" icon="cari">
               Konten SEO mengatur judul, meta description, dan kata kunci yang dibaca Google untuk tiap produk atau halaman.
-              Mulai dari salah satu produk di bawah.
+              Klik Buat draf otomatis di atas, atau mulai dari salah satu produk di bawah.
             </EmptyState>
           )}
         </div>

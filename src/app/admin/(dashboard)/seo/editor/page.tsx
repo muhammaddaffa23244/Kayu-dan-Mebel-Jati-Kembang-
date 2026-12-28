@@ -1,6 +1,7 @@
 ﻿import { notFound } from "next/navigation";
 import { query, queryOne } from "@/lib/db";
 import { getHalamanStatis, siteUrl, type KontenSEO } from "@/lib/seo";
+import { susunSemuaDrafSeo } from "@/lib/seo-draf";
 import { SeoEditorForm } from "./SeoEditorForm";
 
 type Props = { searchParams: Promise<{ id?: string; produk?: string }> };
@@ -19,6 +20,8 @@ export default async function EditorSeoPage({ searchParams }: Props) {
   const halaman = (await getHalamanStatis()).map((h) => ({ ...h, terpakai: urlTerpakai.has(h.url) }));
 
   const prefill = !ada && sp.produk ? produk.find((p) => p.id_produk === Number(sp.produk)) : undefined;
+  // Dari daftar "Produk belum memiliki konten SEO": form langsung berisi draf otomatis (tetap bisa diubah).
+  const saran = prefill ? (await susunSemuaDrafSeo()).find((d) => d.id_produk === prefill.id_produk) : undefined;
 
   return (
     <div>
@@ -29,12 +32,12 @@ export default async function EditorSeoPage({ searchParams }: Props) {
           id_seo: ada?.id_seo ?? null,
           id_produk: ada?.id_produk ?? prefill?.id_produk ?? null,
           url: ada?.url ?? (prefill ? `/produk/${prefill.slug}` : ""),
-          keyword: ada?.keyword ?? "",
-          title: ada?.title ?? "",
-          meta_description: ada?.meta_description ?? "",
-          heading: ada?.heading ?? prefill?.nama_produk ?? "",
-          alt_image: ada?.alt_image ?? prefill?.alt_gambar ?? "",
-          internal_link: ada?.internal_link ?? "",
+          keyword: ada?.keyword ?? saran?.keyword ?? "",
+          title: ada?.title ?? saran?.title ?? "",
+          meta_description: ada?.meta_description ?? saran?.meta_description ?? "",
+          heading: ada?.heading ?? saran?.heading ?? prefill?.nama_produk ?? "",
+          alt_image: ada?.alt_image ?? saran?.alt_image ?? prefill?.alt_gambar ?? "",
+          internal_link: ada?.internal_link ?? saran?.internal_link ?? "",
           status: ada?.status ?? "draf",
         }}
         produk={produk.map((p) => ({ ...p, terpakai: Boolean(p.terpakai) }))}

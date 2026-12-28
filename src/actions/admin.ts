@@ -9,6 +9,7 @@ import { type FormState, int, isEmail, isSlug, str, wajib } from "@/lib/form";
 import { gagalPanel, selesaiPanel } from "@/lib/notif-server";
 import { terapkanHasilPembayaran } from "@/lib/payment";
 import { getHalamanStatis } from "@/lib/seo";
+import { susunDrafSeoBaru } from "@/lib/seo-draf";
 import { deleteUpload, isUploadedFile, saveUpload } from "@/lib/upload";
 
 /*
@@ -348,6 +349,46 @@ export async function hapusSeo(fd: FormData) {
   await requireStaff();
   await execute("DELETE FROM konten_seo WHERE id_seo = ?", [int(fd, "id_seo")]);
   return selesai("/admin/seo", "Konten SEO dihapus", { nada: "bahaya", ikon: "hapus", pesan: "Halaman kembali memakai metadata bawaan." });
+}
+
+/**
+ * [TAMBAHAN] Draf SEO otomatis: semua halaman yang belum punya konten SEO diberi draf sekaligus.
+ * Status "draf", jadi halaman publik belum berubah sampai admin mempublikasikannya.
+ */
+export async function buatDrafSeoOtomatis() {
+  await requireStaff();
+  const draf = await susunDrafSeoBaru();
+  if (draf.length === 0) return gagal("/admin/seo", "Semua halaman sudah punya konten SEO. Tidak ada draf baru yang perlu dibuat.");
+  let dibuat = 0;
+  await transaction(async (tx) => {
+    for (const d of draf) {
+      const r = await tx.execute(
+        `INSERT INTO konten_seo (id_produk, keyword, title, meta_description, heading, url, alt_image, internal_link, status)
+         VALUES (?,?,?,?,?,?,?,?, 'draf') ON CONFLICT DO NOTHING`,
+        [d.id_produk, d.keyword, d.title, d.meta_description, d.heading, d.url, d.alt_image, d.internal_link],
+      );
+      dibuat += r.affectedRows;
+    }
+  });
+  return selesai("/admin/seo", `${dibuat} draf SEO dibuat`, {
+    pesan: "Halaman publik belum berubah. Periksa drafnya, lalu publikasikan saat periode optimasi dimulai.",
+  });
+}
+
+/** [TAMBAHAN] Publikasikan semua konten SEO berstatus draf sekaligus (alt gambar produk ikut diperbarui, seperti simpanSeo). */
+export async function publikasikanSemuaDrafSeo() {
+  await requireStaff();
+  const n = await transaction(async (tx) => {
+    await tx.execute(
+      `UPDATE produk p SET alt_gambar = s.alt_image FROM konten_seo s
+       WHERE s.id_produk = p.id_produk AND s.status = 'draf' AND s.alt_image IS NOT NULL`,
+    );
+    return (await tx.execute("UPDATE konten_seo SET status = 'publikasi', diperbarui_pada = NOW() WHERE status = 'draf'")).affectedRows;
+  });
+  if (n === 0) return gagal("/admin/seo", "Tidak ada draf SEO yang menunggu publikasi.");
+  return selesai("/admin/seo", `${n} konten SEO dipublikasikan`, {
+    pesan: "Judul dan deskripsi baru sudah tampil di website. Catat tanggal hari ini sebagai awal periode sesudah optimasi.",
+  });
 }
 
 // ---------------------------------------------------------------------------
