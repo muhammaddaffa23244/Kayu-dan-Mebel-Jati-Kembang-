@@ -19,6 +19,21 @@ const HEADER_INTERNAL = [
   { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
 ];
 
+/**
+ * Alamat lama di Vercel dialihkan permanen ke domain utama (SITE_URL), agar pengunjung, login,
+ * dan mesin pencari hanya memakai satu alamat. Jalur /api/pembayaran/ tidak dialihkan: notifikasi pembayaran
+ * DOKU untuk transaksi lama masih dikirim ke alamat lama dan tidak boleh dibelokkan.
+ */
+const HOST_LAMA = "jati-kembang.vercel.app";
+const domainUtama = (() => {
+  try {
+    return new URL(process.env.SITE_URL ?? "").origin;
+  } catch {
+    return "";
+  }
+})();
+const alihkanHostLama = domainUtama !== "" && new URL(domainUtama).host !== HOST_LAMA;
+
 const nextConfig: NextConfig = {
   // Jangan umumkan teknologi server di header respons.
   poweredByHeader: false,
@@ -30,6 +45,17 @@ const nextConfig: NextConfig = {
       { source: "/superadmin/:path*", headers: HEADER_INTERNAL },
       { source: "/superadmin", headers: HEADER_INTERNAL },
       { source: "/staf/:path*", headers: HEADER_INTERNAL },
+    ];
+  },
+  async redirects() {
+    if (!alihkanHostLama) return [];
+    return [
+      {
+        source: "/:path((?!api/pembayaran/).*)",
+        has: [{ type: "host", value: HOST_LAMA }],
+        destination: `${domainUtama}/:path`,
+        permanent: true,
+      },
     ];
   },
   // browser dan crawler selalu meminta /favicon.ico; arahkan ke ikon yang sudah ada
