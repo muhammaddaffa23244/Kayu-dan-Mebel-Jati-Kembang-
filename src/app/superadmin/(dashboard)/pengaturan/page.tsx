@@ -109,7 +109,7 @@ export default async function PengaturanWebsitePage({ searchParams }: Props) {
               }
             />
             {p.logo && (
-              <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="hapus_logo" className="accent-kayu-800" /> Hapus logo</label>
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" name="hapus_logo" className="size-5 accent-kayu-800" /> Hapus logo</label>
             )}
           </section>
           <section className="card-pad text-sm">
@@ -184,8 +184,8 @@ export default async function PengaturanWebsitePage({ searchParams }: Props) {
             </div>
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="aktif" defaultChecked={diubah ? Boolean(diubah.aktif) : true} className="accent-kayu-800" /> Aktif (tampil saat checkout)
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+              <input type="checkbox" name="aktif" defaultChecked={diubah ? Boolean(diubah.aktif) : true} className="size-5 accent-kayu-800" /> Aktif (tampil saat checkout)
             </label>
             <div className="flex gap-2">
               <SubmitButton className="btn-dark">{diubah ? "Simpan perubahan" : "Tambah layanan"}</SubmitButton>

@@ -53,7 +53,10 @@ export default async function Footer() {
       </div>
       <div className="border-t border-white/10 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-xs text-kayu-300">
         <div className="container-page flex justify-center sm:justify-start">
-          <p>© {new Date().getFullYear()} {pengaturan.nama_website}</p>
+          <p>
+            © {new Date().getFullYear()} {pengaturan.nama_website} ·{" "}
+            <Link href="/kebijakan-privasi" className="underline-offset-2 hover:text-white hover:underline">Kebijakan privasi</Link>
+          </p>
         </div>
       </div>
     </footer>
