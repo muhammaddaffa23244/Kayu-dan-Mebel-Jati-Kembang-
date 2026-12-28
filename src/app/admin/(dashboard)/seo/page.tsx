@@ -1,4 +1,5 @@
 ﻿import { Suspense } from "react";
+import { CatatanHarian } from "@/components/panel/CatatanHarian";
 import { DataGoogleLengkap, DataGoogleMemuat } from "@/components/panel/DataGoogle";
 import { StatusGoogle, StatusGoogleMemuat } from "@/components/panel/StatusGoogle";
 import Link from "next/link";
@@ -76,6 +77,12 @@ export default async function DaftarSeoPage({ searchParams }: Props) {
       <div className="mb-6">
         <Suspense key={sp.periode ?? "28h"} fallback={<DataGoogleMemuat />}>
           <DataGoogleLengkap periode={sp.periode} basePath="/admin/seo" />
+        </Suspense>
+      </div>
+
+      <div className="mb-6">
+        <Suspense fallback={<DataGoogleMemuat />}>
+          <CatatanHarian />
         </Suspense>
       </div>
 

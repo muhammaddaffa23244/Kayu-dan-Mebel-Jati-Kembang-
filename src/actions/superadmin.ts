@@ -4,6 +4,7 @@ import { hashPassword, requireSuperadmin } from "@/lib/auth";
 import { execute, isDuplicateError, queryOne } from "@/lib/db";
 import { type FormState, int, isEmail, isKodePos, isPhone, str, wajib } from "@/lib/form";
 import { ambilDataGoogle } from "@/lib/data-google";
+import { simpanCatatanHarian } from "@/lib/catatan-harian";
 import { gagalPanel, selesaiPanel } from "@/lib/notif-server";
 import { deleteUpload, isUploadedFile, saveUpload } from "@/lib/upload";
 
@@ -199,6 +200,14 @@ export async function simpanCatatanSeo(_prev: FormState, fd: FormData): Promise<
     [fase, mulai, akhir, impressions, clicks, posisi, str(fd, "catatan") || null],
   );
   return selesai("/superadmin/monitoring-seo", "Data Search Console dicatat.");
+}
+
+/** [TAMBAHAN] Mengambil ulang catatan harian Google sekarang juga (selain jadwal otomatis pukul 09.00 WIB). */
+export async function ambilCatatanHarianSekarang() {
+  await requireSuperadmin();
+  const hasil = await simpanCatatanHarian();
+  if (!hasil.ok) return gagal("/superadmin/monitoring-seo", hasil.pesan);
+  return selesai("/superadmin/monitoring-seo", `Catatan harian diperbarui (${hasil.jumlah} hari)`);
 }
 
 /** [TAMBAHAN] Menyimpan angka asli Search Console (dari API Google) untuk periode terpilih ke catatan_seo. */

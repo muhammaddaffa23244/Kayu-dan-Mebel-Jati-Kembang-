@@ -316,3 +316,20 @@ CREATE TABLE IF NOT EXISTS percobaan_login (
 );
 CREATE INDEX IF NOT EXISTS idx_percobaan_login_kunci ON percobaan_login (kunci, waktu);
 ALTER TABLE percobaan_login ENABLE ROW LEVEL SECURITY;
+
+-- [TAMBAHAN] Catatan harian otomatis Google Search Console & Google Analytics 4 untuk pengujian SEO
+-- (periode sebelum 29 Des 2026 - 11 Jan 2027, sesudah 12 - 25 Jan 2027). Diisi jadwal harian Vercel.
+CREATE TABLE IF NOT EXISTS catatan_google_harian (
+  tanggal       DATE         PRIMARY KEY,
+  fase          TEXT         NOT NULL CHECK (fase IN ('sebelum','sesudah')),
+  klik          INTEGER      NOT NULL DEFAULT 0,
+  tayangan      INTEGER      NOT NULL DEFAULT 0,
+  posisi        NUMERIC(6,2) NOT NULL DEFAULT 0,
+  pengguna      INTEGER      NOT NULL DEFAULT 0,
+  sesi          INTEGER      NOT NULL DEFAULT 0,
+  sesi_organik  INTEGER      NOT NULL DEFAULT 0,
+  event         JSONB        NOT NULL DEFAULT '{}'::jsonb,
+  final         BOOLEAN      NOT NULL DEFAULT false,
+  diambil_pada  TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+ALTER TABLE catatan_google_harian ENABLE ROW LEVEL SECURITY;

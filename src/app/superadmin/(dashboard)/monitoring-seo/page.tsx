@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { StatusGoogle, StatusGoogleMemuat } from "@/components/panel/StatusGoogle";
-import { hapusCatatanSeo, simpanCatatanDariGoogle, simpanCatatanSeo } from "@/actions/superadmin";
+import { ambilCatatanHarianSekarang, hapusCatatanSeo, simpanCatatanDariGoogle, simpanCatatanSeo } from "@/actions/superadmin";
+import { CatatanHarian } from "@/components/panel/CatatanHarian";
 import { DataGoogleLengkap, DataGoogleMemuat } from "@/components/panel/DataGoogle";
 import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
@@ -93,6 +94,19 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
           }
         />
       </Suspense>
+
+      <div className="mt-6">
+        <Suspense fallback={<DataGoogleMemuat />}>
+          <CatatanHarian
+            hrefCsv="/superadmin/monitoring-seo/harian-csv"
+            aksiAmbil={
+              <form action={ambilCatatanHarianSekarang}>
+                <SubmitButton className="btn-dark btn-sm">Ambil sekarang</SubmitButton>
+              </form>
+            }
+          />
+        </Suspense>
+      </div>
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <Suspense fallback={<StatusGoogleMemuat />}>

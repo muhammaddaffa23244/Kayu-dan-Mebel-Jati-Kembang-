@@ -118,3 +118,92 @@ export function uraiGa4(umum: unknown, organik: unknown, event: unknown): Ringka
     event: hitung,
   };
 }
+
+/* ---------- Catatan harian otomatis (periode penelitian) ---------- */
+
+export type FaseSeo = "sebelum" | "sesudah";
+export type BarisHarian = {
+  tanggal: string;
+  fase: FaseSeo;
+  klik: number;
+  tayangan: number;
+  posisi: number;
+  pengguna: number;
+  sesi: number;
+  sesiOrganik: number;
+  event: Record<EventGa4, number>;
+  /** Search Console baru final sekitar 3 hari setelah tanggalnya. */
+  final: boolean;
+};
+
+export function faseTanggal(tgl: string): FaseSeo | null {
+  if (tgl >= PENELITIAN.sebelum.dari && tgl <= PENELITIAN.sebelum.sampai) return "sebelum";
+  if (tgl >= PENELITIAN.sesudah.dari && tgl <= PENELITIAN.sesudah.sampai) return "sesudah";
+  return null;
+}
+
+/** Hari yang dicatat: dari awal periode sebelum sampai kemarin, paling lambat akhir periode sesudah. */
+export function rentangPencatatan(hariIni: string): { dari: string; sampai: string } | null {
+  const kemarin = geserTanggal(hariIni, -1);
+  if (kemarin < PENELITIAN.sebelum.dari) return null;
+  return { dari: PENELITIAN.sebelum.dari, sampai: kemarin < PENELITIAN.sesudah.sampai ? kemarin : PENELITIAN.sesudah.sampai };
+}
+
+const tglGa4 = (v: string | undefined) => (v && /^\d{8}$/.test(v) ? `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6, 8)}` : "");
+
+export function susunHarian(gsc: unknown, umum: unknown, organik: unknown, event: unknown, dari: string, sampai: string, hariIni: string): BarisHarian[] {
+  const batasFinal = geserTanggal(hariIni, -3);
+  const peta = new Map<string, BarisHarian>();
+  for (let t = dari; t <= sampai; t = geserTanggal(t, 1)) {
+    const fase = faseTanggal(t);
+    if (!fase) continue;
+    peta.set(t, {
+      tanggal: t, fase, klik: 0, tayangan: 0, posisi: 0, pengguna: 0, sesi: 0, sesiOrganik: 0,
+      event: Object.fromEntries(EVENT_GA4.map((e) => [e, 0])) as Record<EventGa4, number>,
+      final: t <= batasFinal,
+    });
+  }
+  for (const r of barisGsc(gsc)) {
+    const b = peta.get(r.keys?.[0] ?? "");
+    if (b) Object.assign(b, { klik: n(r.clicks), tayangan: n(r.impressions), posisi: n(r.position) });
+  }
+  for (const r of barisGa4(umum)) {
+    const b = peta.get(tglGa4(r.dimensionValues?.[0]?.value));
+    if (b) Object.assign(b, { pengguna: n(r.metricValues?.[0]?.value), sesi: n(r.metricValues?.[1]?.value) });
+  }
+  for (const r of barisGa4(organik)) {
+    const b = peta.get(tglGa4(r.dimensionValues?.[0]?.value));
+    if (b) b.sesiOrganik = n(r.metricValues?.[0]?.value);
+  }
+  for (const r of barisGa4(event)) {
+    const b = peta.get(tglGa4(r.dimensionValues?.[0]?.value));
+    const nama = r.dimensionValues?.[1]?.value as EventGa4 | undefined;
+    if (b && nama && nama in b.event) b.event[nama] = n(r.metricValues?.[0]?.value);
+  }
+  return [...peta.values()];
+}
+
+export type RingkasFase = {
+  hari: number; klik: number; tayangan: number; ctr: number; posisi: number;
+  pengguna: number; sesi: number; sesiOrganik: number; event: Record<EventGa4, number>;
+};
+
+/** Jumlah per fase. Posisi rata-rata ditimbang dengan tayangan, sama seperti cara Search Console menghitungnya. */
+export function ringkasFase(baris: BarisHarian[], fase: FaseSeo): RingkasFase {
+  const b = baris.filter((x) => x.fase === fase);
+  const jumlah = (f: (x: BarisHarian) => number) => b.reduce((s, x) => s + f(x), 0);
+  const klik = jumlah((x) => x.klik);
+  const tayangan = jumlah((x) => x.tayangan);
+  const bobot = jumlah((x) => x.posisi * x.tayangan);
+  return {
+    hari: b.length,
+    klik,
+    tayangan,
+    ctr: tayangan > 0 ? klik / tayangan : 0,
+    posisi: tayangan > 0 ? Math.round((bobot / tayangan) * 100) / 100 : 0,
+    pengguna: jumlah((x) => x.pengguna),
+    sesi: jumlah((x) => x.sesi),
+    sesiOrganik: jumlah((x) => x.sesiOrganik),
+    event: Object.fromEntries(EVENT_GA4.map((e) => [e, jumlah((x) => x.event[e])])) as Record<EventGa4, number>,
+  };
+}

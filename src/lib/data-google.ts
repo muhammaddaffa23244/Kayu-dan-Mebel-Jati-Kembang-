@@ -4,10 +4,13 @@ import {
   bacaAkunLayanan,
   buatJwt,
   EVENT_GA4,
+  rentangPencatatan,
   rentangPeriode,
+  susunHarian,
   uraiGa4,
   uraiGsc,
   type AkunLayanan,
+  type BarisHarian,
   type Periode,
   type RingkasGa4,
   type RingkasGsc,
@@ -165,4 +168,61 @@ export async function ambilDataGoogle(kunciPeriode?: string): Promise<DataGoogle
     bungkus(ambilGa4(propertiGa4(), periode.dari, periode.sampai)),
   ]);
   return { periode, gsc, ga4, emailAkun: sa.client_email, diambil };
+}
+
+export type HasilHarian =
+  | { status: "ok"; baris: BarisHarian[]; dari: string; sampai: string }
+  | { status: "belum_mulai" }
+  | { status: "belum_terhubung" }
+  | { status: "gagal"; pesan: string };
+
+/**
+ * Angka per tanggal sejak awal periode penelitian sampai kemarin, langsung dari Google (tanpa cache),
+ * untuk disimpan ke tabel catatan_google_harian oleh jadwal harian atau tombol "Ambil sekarang".
+ */
+export async function ambilHarianDariGoogle(): Promise<HasilHarian> {
+  const hariIni = hariIniJakarta();
+  const rentang = rentangPencatatan(hariIni);
+  if (!rentang) return { status: "belum_mulai" };
+  const sa = bacaAkunLayanan(process.env.GOOGLE_SA_JSON_B64);
+  if (!sa) return { status: "belum_terhubung" };
+  try {
+    const token = await ambilToken(sa);
+    const { dari, sampai } = rentang;
+    const urlGsc = `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(propertiGsc())}/searchAnalytics/query`;
+    const urlGa4 = `https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(propertiGa4())}:runReport`;
+    const dateRanges = [{ startDate: dari, endDate: sampai }];
+    const tanggal = { name: "date" };
+    const [gsc, umum, organik, event] = await Promise.all([
+      kirim(urlGsc, token, { startDate: dari, endDate: sampai, dataState: "all", dimensions: ["date"], rowLimit: 100 }, "Search Console"),
+      kirim(urlGa4, token, { dateRanges, dimensions: [tanggal], metrics: [{ name: "activeUsers" }, { name: "sessions" }], limit: 100 }, "Google Analytics"),
+      kirim(
+        urlGa4,
+        token,
+        {
+          dateRanges,
+          dimensions: [tanggal],
+          metrics: [{ name: "sessions" }],
+          dimensionFilter: { filter: { fieldName: "sessionDefaultChannelGroup", stringFilter: { value: "Organic Search" } } },
+          limit: 100,
+        },
+        "Google Analytics",
+      ),
+      kirim(
+        urlGa4,
+        token,
+        {
+          dateRanges,
+          dimensions: [tanggal, { name: "eventName" }],
+          metrics: [{ name: "eventCount" }],
+          dimensionFilter: { filter: { fieldName: "eventName", inListFilter: { values: [...EVENT_GA4] } } },
+          limit: 1000,
+        },
+        "Google Analytics",
+      ),
+    ]);
+    return { status: "ok", baris: susunHarian(gsc, umum, organik, event, dari, sampai, hariIni), dari, sampai };
+  } catch (e) {
+    return { status: "gagal", pesan: e instanceof GalatGoogle ? e.message : "Data Google gagal dimuat. Coba lagi nanti." };
+  }
 }
