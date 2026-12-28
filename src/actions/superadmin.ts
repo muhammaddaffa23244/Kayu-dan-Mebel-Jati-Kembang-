@@ -5,6 +5,7 @@ import { execute, isDuplicateError, queryOne } from "@/lib/db";
 import { type FormState, int, isEmail, isKodePos, isPhone, str, wajib } from "@/lib/form";
 import { ambilDataGoogle } from "@/lib/data-google";
 import { simpanCatatanHarian } from "@/lib/catatan-harian";
+import { putuskanAkunGoogle } from "@/lib/google-hubung";
 import { gagalPanel, selesaiPanel } from "@/lib/notif-server";
 import { deleteUpload, isUploadedFile, saveUpload } from "@/lib/upload";
 
@@ -200,6 +201,13 @@ export async function simpanCatatanSeo(_prev: FormState, fd: FormData): Promise<
     [fase, mulai, akhir, impressions, clicks, posisi, str(fd, "catatan") || null],
   );
   return selesai("/superadmin/monitoring-seo", "Data Search Console dicatat.");
+}
+
+/** [TAMBAHAN] Memutus akun Google yang dipakai membaca Search Console & Analytics (izinnya juga dicabut di Google). */
+export async function putuskanGoogle() {
+  await requireSuperadmin();
+  await putuskanAkunGoogle();
+  return selesai("/superadmin/monitoring-seo", "Akun Google diputuskan", { nada: "bahaya", pesan: "Panel berhenti membaca data Google sampai akun dihubungkan lagi." });
 }
 
 /** [TAMBAHAN] Mengambil ulang catatan harian Google sekarang juga (selain jadwal otomatis pukul 09.00 WIB). */

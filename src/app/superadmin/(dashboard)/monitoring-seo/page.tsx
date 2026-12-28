@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { StatusGoogle, StatusGoogleMemuat } from "@/components/panel/StatusGoogle";
 import { ambilCatatanHarianSekarang, hapusCatatanSeo, simpanCatatanDariGoogle, simpanCatatanSeo } from "@/actions/superadmin";
 import { CatatanHarian } from "@/components/panel/CatatanHarian";
+import { KoneksiAkunGoogle } from "@/components/panel/KoneksiAkunGoogle";
 import { DataGoogleLengkap, DataGoogleMemuat } from "@/components/panel/DataGoogle";
 import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
@@ -65,6 +66,12 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
         </p>
       </div>
       <FlashMessage pesan={sp.pesan} />
+
+      <div className="mb-6">
+        <Suspense fallback={null}>
+          <KoneksiAkunGoogle />
+        </Suspense>
+      </div>
 
       <Suspense key={sp.periode ?? "28h"} fallback={<DataGoogleMemuat />}>
         <DataGoogleLengkap

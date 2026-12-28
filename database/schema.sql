@@ -333,3 +333,13 @@ CREATE TABLE IF NOT EXISTS catatan_google_harian (
   diambil_pada  TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 ALTER TABLE catatan_google_harian ENABLE ROW LEVEL SECURITY;
+
+-- [TAMBAHAN] Akun Google yang dihubungkan Superadmin untuk membaca Search Console & Analytics di panel.
+-- Hanya satu baris (id = 1). refresh_token disimpan terenkripsi (AES-256-GCM) oleh aplikasi.
+CREATE TABLE IF NOT EXISTS akun_google_data (
+  id               SMALLINT     PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  refresh_token    TEXT         NOT NULL,
+  email            VARCHAR(255) NOT NULL DEFAULT '',
+  dihubungkan_pada TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+ALTER TABLE akun_google_data ENABLE ROW LEVEL SECURITY;

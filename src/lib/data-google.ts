@@ -15,6 +15,7 @@ import {
   type RingkasGa4,
   type RingkasGsc,
 } from "./google-inti";
+import { bacaAkunTerhubung } from "./google-hubung";
 import { siteUrl } from "./seo";
 
 /*
@@ -52,20 +53,57 @@ const propertiGa4 = () => (process.env.GA4_PROPERTY_ID || "569459823").trim();
 
 class GalatGoogle extends Error {}
 
-let tokenTersimpan: { nilai: string; habis: number } | null = null;
-async function ambilToken(sa: AkunLayanan): Promise<string> {
+/**
+ * Sumber izin baca: akun Google yang dihubungkan Superadmin (diutamakan), atau kunci akun layanan.
+ * Akun layanan baru saat ini tidak bisa ditambahkan ke Search Console/GA4 (bug Google), jadi jalur
+ * "Hubungkan akun Google" menjadi cara utama.
+ */
+type Sumber = { jenis: "akun"; email: string; refreshToken: string } | { jenis: "layanan"; email: string; sa: AkunLayanan };
+
+async function sumberIzin(): Promise<Sumber | null> {
+  const akun = await bacaAkunTerhubung();
+  if (akun && process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+    return { jenis: "akun", email: akun.email, refreshToken: akun.refreshToken };
+  }
+  const sa = bacaAkunLayanan(process.env.GOOGLE_SA_JSON_B64);
+  return sa ? { jenis: "layanan", email: sa.client_email, sa } : null;
+}
+
+let tokenTersimpan: { kunci: string; nilai: string; habis: number } | null = null;
+async function ambilToken(sumber: Sumber): Promise<string> {
   const kini = Math.floor(Date.now() / 1000);
-  if (tokenTersimpan && tokenTersimpan.habis - 60 > kini) return tokenTersimpan.nilai;
-  const res = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: buatJwt(sa, SCOPE, kini) }),
-    cache: "no-store",
-    signal: AbortSignal.timeout(BATAS_WAKTU),
-  });
-  if (!res.ok) throw new GalatGoogle("Kunci akun layanan ditolak Google. Pasang ulang kuncinya.");
+  const kunci = `${sumber.jenis}:${sumber.email}:${sumber.jenis === "akun" ? sumber.refreshToken.slice(-12) : ""}`;
+  if (tokenTersimpan && tokenTersimpan.kunci === kunci && tokenTersimpan.habis - 60 > kini) return tokenTersimpan.nilai;
+  const body =
+    sumber.jenis === "akun"
+      ? new URLSearchParams({
+          grant_type: "refresh_token",
+          refresh_token: sumber.refreshToken,
+          client_id: process.env.GOOGLE_CLIENT_ID!,
+          client_secret: process.env.GOOGLE_CLIENT_SECRET!,
+        })
+      : new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: buatJwt(sumber.sa, SCOPE, kini) });
+  let res: Response;
+  try {
+    res = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+      cache: "no-store",
+      signal: AbortSignal.timeout(BATAS_WAKTU),
+    });
+  } catch {
+    throw new GalatGoogle("Google tidak menjawab. Coba lagi nanti.");
+  }
+  if (!res.ok) {
+    throw new GalatGoogle(
+      sumber.jenis === "akun"
+        ? "Izin akun Google sudah dicabut atau kedaluwarsa. Superadmin perlu menekan Hubungkan akun Google lagi."
+        : "Kunci akun layanan ditolak Google. Pasang ulang kuncinya.",
+    );
+  }
   const j = (await res.json()) as { access_token: string; expires_in: number };
-  tokenTersimpan = { nilai: j.access_token, habis: kini + j.expires_in };
+  tokenTersimpan = { kunci, nilai: j.access_token, habis: kini + j.expires_in };
   return j.access_token;
 }
 
@@ -82,7 +120,7 @@ async function kirim(url: string, token: string, body: object, layanan: string):
   } catch {
     throw new GalatGoogle(`${layanan} tidak menjawab. Coba lagi nanti.`);
   }
-  if (res.status === 401 || res.status === 403) throw new GalatGoogle(`Akun layanan belum diberi akses di ${layanan}.`);
+  if (res.status === 401 || res.status === 403) throw new GalatGoogle(`Akun yang terhubung belum punya akses ke ${layanan}. Hubungkan akun Google pemilik properti.`);
   if (res.status === 404) throw new GalatGoogle(`Properti ${layanan} tidak ditemukan. Periksa pengaturan properti.`);
   if (!res.ok) throw new GalatGoogle(`${layanan} sedang bermasalah (kode ${res.status}). Coba lagi nanti.`);
   return res.json();
@@ -90,9 +128,9 @@ async function kirim(url: string, token: string, body: object, layanan: string):
 
 const ambilGsc = unstable_cache(
   async (situs: string, dari: string, sampai: string): Promise<RingkasGsc> => {
-    const sa = bacaAkunLayanan(process.env.GOOGLE_SA_JSON_B64);
-    if (!sa) throw new GalatGoogle("Akun layanan belum dipasang.");
-    const token = await ambilToken(sa);
+    const sumber = await sumberIzin();
+    if (!sumber) throw new GalatGoogle("Akun Google belum dihubungkan.");
+    const token = await ambilToken(sumber);
     const url = `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(situs)}/searchAnalytics/query`;
     const dasar = { startDate: dari, endDate: sampai, dataState: "all" };
     const [total, harian, kueri, halaman] = await Promise.all([
@@ -109,9 +147,9 @@ const ambilGsc = unstable_cache(
 
 const ambilGa4 = unstable_cache(
   async (properti: string, dari: string, sampai: string): Promise<RingkasGa4> => {
-    const sa = bacaAkunLayanan(process.env.GOOGLE_SA_JSON_B64);
-    if (!sa) throw new GalatGoogle("Akun layanan belum dipasang.");
-    const token = await ambilToken(sa);
+    const sumber = await sumberIzin();
+    if (!sumber) throw new GalatGoogle("Akun Google belum dihubungkan.");
+    const token = await ambilToken(sumber);
     const url = `https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(properti)}:runReport`;
     const dateRanges = [{ startDate: dari, endDate: sampai }];
     const [umum, organik, event] = await Promise.all([
@@ -158,16 +196,16 @@ const GA4_KOSONG: RingkasGa4 = uraiGa4(null, null, null);
 export async function ambilDataGoogle(kunciPeriode?: string): Promise<DataGoogle> {
   const periode = rentangPeriode(kunciPeriode, hariIniJakarta());
   const diambil = new Date().toISOString();
-  const sa = bacaAkunLayanan(process.env.GOOGLE_SA_JSON_B64);
-  if (!sa) return { periode, gsc: { status: "belum_terhubung" }, ga4: { status: "belum_terhubung" }, emailAkun: null, diambil };
+  const sumber = await sumberIzin();
+  if (!sumber) return { periode, gsc: { status: "belum_terhubung" }, ga4: { status: "belum_terhubung" }, emailAkun: null, diambil };
   if (periode.belumMulai) {
-    return { periode, gsc: { status: "ok", data: GSC_KOSONG }, ga4: { status: "ok", data: GA4_KOSONG }, emailAkun: sa.client_email, diambil };
+    return { periode, gsc: { status: "ok", data: GSC_KOSONG }, ga4: { status: "ok", data: GA4_KOSONG }, emailAkun: sumber.email, diambil };
   }
   const [gsc, ga4] = await Promise.all([
     bungkus(ambilGsc(propertiGsc(), periode.dari, periode.sampai)),
     bungkus(ambilGa4(propertiGa4(), periode.dari, periode.sampai)),
   ]);
-  return { periode, gsc, ga4, emailAkun: sa.client_email, diambil };
+  return { periode, gsc, ga4, emailAkun: sumber.email, diambil };
 }
 
 export type HasilHarian =
@@ -184,10 +222,10 @@ export async function ambilHarianDariGoogle(): Promise<HasilHarian> {
   const hariIni = hariIniJakarta();
   const rentang = rentangPencatatan(hariIni);
   if (!rentang) return { status: "belum_mulai" };
-  const sa = bacaAkunLayanan(process.env.GOOGLE_SA_JSON_B64);
-  if (!sa) return { status: "belum_terhubung" };
+  const sumber = await sumberIzin();
+  if (!sumber) return { status: "belum_terhubung" };
   try {
-    const token = await ambilToken(sa);
+    const token = await ambilToken(sumber);
     const { dari, sampai } = rentang;
     const urlGsc = `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(propertiGsc())}/searchAnalytics/query`;
     const urlGa4 = `https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(propertiGa4())}:runReport`;

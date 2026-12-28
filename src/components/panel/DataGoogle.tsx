@@ -47,7 +47,7 @@ function KotakStatus({ hasil, nama }: { hasil: Exclude<HasilLayanan<unknown>, { 
       <p className="flex items-start gap-2 rounded-xl bg-madu-100/60 px-4 py-3 text-sm text-kayu-900 ring-1 ring-madu-300/60">
         <Icon name="kunci" className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
         <span>
-          <b>{nama} belum terhubung.</b> Owner perlu memasang kunci akun layanan Google sekali, lalu angka tampil otomatis di sini.
+          <b>{nama} belum terhubung.</b> Superadmin perlu menekan <b>Hubungkan akun Google</b> di menu Monitoring SEO sekali, lalu angka tampil otomatis di sini.
         </span>
       </p>
     );
