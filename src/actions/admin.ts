@@ -287,6 +287,7 @@ export async function simpanSeo(_prev: FormState, fd: FormData): Promise<FormSta
     const bentrok = await queryOne<{ id_produk: number }>("SELECT id_produk FROM produk WHERE slug = ? AND id_produk <> ?", [slugBaru, idProduk]);
     if (bentrok) return { error: "Slug sudah dipakai produk lain.", field: "slug" };
     if (!str(fd, "alt_image")) return { error: "Alt image wajib diisi untuk halaman produk.", field: "alt_image" };
+    if (fd.has("deskripsi_produk") && !str(fd, "deskripsi_produk")) return { error: "Deskripsi produk wajib diisi.", field: "deskripsi_produk" };
     url = `/produk/${slugBaru}`;
   } else {
     url = str(fd, "url_halaman");
@@ -318,6 +319,10 @@ export async function simpanSeo(_prev: FormState, fd: FormData): Promise<FormSta
       if (idProduk && slugBaru) {
         const lama = await tx.queryOne<{ slug: string }>("SELECT slug FROM produk WHERE id_produk = ?", [idProduk]);
         await tx.execute("UPDATE produk SET slug = ?, alt_gambar = ? WHERE id_produk = ?", [slugBaru, str(fd, "alt_image"), idProduk]);
+        // Tabel 3.9 no. 4: deskripsi produk ikut dikelola dari dashboard SEO.
+        if (str(fd, "deskripsi_produk")) {
+          await tx.execute("UPDATE produk SET deskripsi = ? WHERE id_produk = ?", [str(fd, "deskripsi_produk").slice(0, 5000), idProduk]);
+        }
         if (lama && lama.slug !== slugBaru) {
           // Internal link yang menunjuk URL lama ikut diperbarui.
           await tx.execute("UPDATE konten_seo SET internal_link = ? WHERE internal_link = ?", [url, `/produk/${lama.slug}`]);

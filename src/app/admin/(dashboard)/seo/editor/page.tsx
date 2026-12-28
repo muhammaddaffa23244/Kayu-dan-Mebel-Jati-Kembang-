@@ -12,8 +12,8 @@ export default async function EditorSeoPage({ searchParams }: Props) {
   const ada = sp.id ? await queryOne<KontenSEO>("SELECT * FROM konten_seo WHERE id_seo = ?", [Number(sp.id) || 0]) : null;
   if (sp.id && !ada) notFound();
 
-  const produk = await query<{ id_produk: number; nama_produk: string; slug: string; alt_gambar: string | null; terpakai: number }>(
-    `SELECT p.id_produk, p.nama_produk, p.slug, p.alt_gambar, (s.id_seo IS NOT NULL) AS terpakai
+  const produk = await query<{ id_produk: number; nama_produk: string; slug: string; alt_gambar: string | null; deskripsi: string; terpakai: number }>(
+    `SELECT p.id_produk, p.nama_produk, p.slug, p.alt_gambar, p.deskripsi, (s.id_seo IS NOT NULL) AS terpakai
      FROM produk p LEFT JOIN konten_seo s ON s.id_produk = p.id_produk ORDER BY p.nama_produk`,
   );
   const urlTerpakai = new Set((await query<{ url: string }>("SELECT url FROM konten_seo")).map((r) => r.url));

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { simpanSeo } from "@/actions/admin";
 import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 
-type ProdukOpsi = { id_produk: number; nama_produk: string; slug: string; alt_gambar: string | null; terpakai: boolean };
+type ProdukOpsi = { id_produk: number; nama_produk: string; slug: string; alt_gambar: string | null; deskripsi: string; terpakai: boolean };
 type Awal = {
   id_seo: number | null;
   id_produk: number | null;
@@ -47,6 +47,7 @@ export function SeoEditorForm({
   const [title, setTitle] = useState(awal.title);
   const [desc, setDesc] = useState(awal.meta_description);
   const [alt, setAlt] = useState(awal.alt_image);
+  const [deskripsi, setDeskripsi] = useState(produk.find((p) => p.id_produk === awal.id_produk)?.deskripsi ?? "");
 
   const urlAkhir = idProduk ? `/produk/${slug}` : urlHalaman;
 
@@ -69,6 +70,7 @@ export function SeoEditorForm({
                 const p = produk.find((x) => x.id_produk === id);
                 if (p) {
                   setSlug(p.slug);
+                  setDeskripsi(p.deskripsi);
                   if (!alt) setAlt(p.alt_gambar ?? "");
                 }
               }}
@@ -134,6 +136,17 @@ export function SeoEditorForm({
           <FieldError name="meta_description" />
           <Counter n={desc.length} min={120} max={160} />
         </div>
+        {idProduk ? (
+          <div>
+            <label htmlFor="deskripsi_produk" className="label">Deskripsi produk *</label>
+            <textarea id="deskripsi_produk" name="deskripsi_produk" rows={4} value={deskripsi} onChange={(e) => setDeskripsi(e.target.value)} maxLength={5000} required className="input" />
+            <FieldError name="deskripsi_produk" />
+            <p className="hint">
+              Teks yang tampil di halaman produk. Tulis keunggulan nyata produk ini, misalnya hasil tanya pelanggan. Disimpan langsung ke data
+              produk (sama dengan kolom Deskripsi di menu Produk), juga saat konten SEO masih draf.
+            </p>
+          </div>
+        ) : null}
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <label htmlFor="alt_image" className="label">Alt image {idProduk ? "*" : ""}</label>
