@@ -233,7 +233,7 @@ export async function ambilHarianDariGoogle(): Promise<HasilHarian> {
     const tanggal = { name: "date" };
     const [gsc, umum, organik, event] = await Promise.all([
       kirim(urlGsc, token, { startDate: dari, endDate: sampai, dataState: "all", dimensions: ["date"], rowLimit: 100 }, "Search Console"),
-      kirim(urlGa4, token, { dateRanges, dimensions: [tanggal], metrics: [{ name: "activeUsers" }, { name: "sessions" }], limit: 100 }, "Google Analytics"),
+      kirim(urlGa4, token, { dateRanges, dimensions: [tanggal], metrics: [{ name: "activeUsers" }, { name: "sessions" }, { name: "userEngagementDuration" }, { name: "engagedSessions" }], limit: 100 }, "Google Analytics"),
       kirim(
         urlGa4,
         token,

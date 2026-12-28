@@ -7,11 +7,15 @@ import { TombolWhatsApp } from "@/components/TombolWhatsApp";
 import { GulirKeAnchor } from "@/components/GulirKeAnchor";
 import { getPengaturan } from "@/lib/data";
 import { COOKIE_NOTIF } from "@/lib/notif";
+import { COOKIE_PERANGKAT_STAF } from "@/lib/sesi-token";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const pengaturan = await getPengaturan();
   // Notifikasi titipan server action (mis. "Berhasil masuk") untuk ditampilkan di halaman ini.
-  const notif = (await cookies()).get(COOKIE_NOTIF)?.value;
+  const store = await cookies();
+  const notif = store.get(COOKIE_NOTIF)?.value;
+  // Perangkat yang pernah dipakai login Admin/Superadmin tidak dihitung Google Analytics (data pengujian SEO tetap bersih).
+  const perangkatStaf = store.get(COOKIE_PERANGKAT_STAF)?.value === "1";
   return (
     <Notifikasi dariServer={notif}>
       <div className="flex min-h-dvh flex-col bg-kayu-50">
@@ -25,7 +29,7 @@ export default async function PublicLayout({ children }: { children: React.React
         <Footer />
         <TombolWhatsApp />
         <GulirKeAnchor />
-        {pengaturan.ga_measurement_id && <GoogleAnalytics measurementId={pengaturan.ga_measurement_id} />}
+        {pengaturan.ga_measurement_id && !perangkatStaf && <GoogleAnalytics measurementId={pengaturan.ga_measurement_id} />}
       </div>
     </Notifikasi>
   );

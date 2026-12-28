@@ -333,6 +333,9 @@ CREATE TABLE IF NOT EXISTS catatan_google_harian (
   diambil_pada  TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 ALTER TABLE catatan_google_harian ENABLE ROW LEVEL SECURITY;
+-- Lama kunjungan (detik aktif, total per hari) dan sesi yang benar-benar dipakai, dari Google Analytics.
+ALTER TABLE catatan_google_harian ADD COLUMN IF NOT EXISTS durasi INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE catatan_google_harian ADD COLUMN IF NOT EXISTS sesi_aktif INTEGER NOT NULL DEFAULT 0;
 
 -- [TAMBAHAN] Akun Google yang dihubungkan Superadmin untuk membaca Search Console & Analytics di panel.
 -- Hanya satu baris (id = 1). refresh_token disimpan terenkripsi (AES-256-GCM) oleh aplikasi.

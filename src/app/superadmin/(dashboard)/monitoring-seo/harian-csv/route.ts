@@ -16,7 +16,7 @@ export async function GET() {
   const { baris } = await bacaCatatanHarian();
   const rows: (string | number)[][] = [
     ["Tanggal", "Fase", "Klik", "Tayangan", "CTR (%)", "Posisi rata-rata", "Pengguna", "Sesi", "Sesi dari pencarian Google",
-      "Halaman dilihat", "Produk dilihat", "Masuk keranjang", "Mulai checkout", "Pembelian", "Status data"],
+      "Halaman dilihat", "Lama kunjungan rata-rata (detik)", "Sesi aktif", "Rasio sesi aktif (%)", "Produk dilihat", "Masuk keranjang", "Mulai checkout", "Pembelian", "Status data"],
     ...baris.map((b) => [
       b.tanggal,
       b.fase === "sebelum" ? "Sebelum SEO" : "Sesudah SEO",
@@ -28,6 +28,9 @@ export async function GET() {
       b.sesi,
       b.sesiOrganik,
       b.event.page_view,
+      b.sesi > 0 ? Math.round(b.durasi / b.sesi) : 0,
+      b.sesiAktif,
+      koma(b.sesi > 0 ? (b.sesiAktif / b.sesi) * 100 : 0),
       b.event.view_item,
       b.event.add_to_cart,
       b.event.begin_checkout,

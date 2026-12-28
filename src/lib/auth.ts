@@ -4,7 +4,7 @@ import { promisify } from "node:util";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { queryOne } from "./db";
-import { COOKIE_SESI, bacaToken, buatToken, opsiCookie, type Role } from "./sesi-token";
+import { COOKIE_PERANGKAT_STAF, COOKIE_SESI, bacaToken, buatToken, opsiCookie, type Role } from "./sesi-token";
 
 /*
  * Autentikasi tiga aktor (Tabel 2.1): User (Pelanggan), Admin (Karyawan),
@@ -34,6 +34,9 @@ export async function verifyPassword(password: string, stored: string): Promise<
 export async function createSession(role: Role, id: number) {
   const store = await cookies();
   store.set(COOKIE_SESI[role], buatToken(role, id), opsiCookie(role));
+  if (role !== "user") {
+    store.set(COOKIE_PERANGKAT_STAF, "1", { ...opsiCookie("user"), maxAge: 365 * 86400 });
+  }
 }
 
 export async function destroySession(role: Role) {

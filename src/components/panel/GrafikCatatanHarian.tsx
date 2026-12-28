@@ -8,11 +8,12 @@ import type { BarisHarian } from "@/lib/google-inti";
  * sumbu tanggal 29 Des 2026 – 25 Jan 2027, area "sesudah SEO" diberi latar & garis pemisah 12 Jan.
  */
 
-type Metrik = "tayangan" | "klik" | "sesiOrganik" | "pengguna";
+type Metrik = "tayangan" | "klik" | "sesiOrganik" | "sesi" | "pengguna";
 const METRIK: { kunci: Metrik; label: string; satuan: string }[] = [
   { kunci: "tayangan", label: "Tayangan", satuan: "tayangan" },
   { kunci: "klik", label: "Klik", satuan: "klik" },
   { kunci: "sesiOrganik", label: "Sesi dari Google", satuan: "sesi dari pencarian Google" },
+  { kunci: "sesi", label: "Semua kunjungan", satuan: "sesi" },
   { kunci: "pengguna", label: "Pengguna", satuan: "pengguna" },
 ];
 

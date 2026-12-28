@@ -131,6 +131,10 @@ export type BarisHarian = {
   pengguna: number;
   sesi: number;
   sesiOrganik: number;
+  /** Total detik pengunjung aktif di halaman (GA4 userEngagementDuration); dibagi sesi = lama kunjungan rata-rata. */
+  durasi: number;
+  /** Sesi yang benar-benar dipakai: lebih dari 10 detik, membuka 2+ halaman, atau ada konversi (GA4 engagedSessions). */
+  sesiAktif: number;
   event: Record<EventGa4, number>;
   /** Search Console baru final sekitar 3 hari setelah tanggalnya. */
   final: boolean;
@@ -158,7 +162,7 @@ export function susunHarian(gsc: unknown, umum: unknown, organik: unknown, event
     const fase = faseTanggal(t);
     if (!fase) continue;
     peta.set(t, {
-      tanggal: t, fase, klik: 0, tayangan: 0, posisi: 0, pengguna: 0, sesi: 0, sesiOrganik: 0,
+      tanggal: t, fase, klik: 0, tayangan: 0, posisi: 0, pengguna: 0, sesi: 0, sesiOrganik: 0, durasi: 0, sesiAktif: 0,
       event: Object.fromEntries(EVENT_GA4.map((e) => [e, 0])) as Record<EventGa4, number>,
       final: t <= batasFinal,
     });
@@ -169,7 +173,13 @@ export function susunHarian(gsc: unknown, umum: unknown, organik: unknown, event
   }
   for (const r of barisGa4(umum)) {
     const b = peta.get(tglGa4(r.dimensionValues?.[0]?.value));
-    if (b) Object.assign(b, { pengguna: n(r.metricValues?.[0]?.value), sesi: n(r.metricValues?.[1]?.value) });
+    if (b)
+      Object.assign(b, {
+        pengguna: n(r.metricValues?.[0]?.value),
+        sesi: n(r.metricValues?.[1]?.value),
+        durasi: Math.round(n(r.metricValues?.[2]?.value)),
+        sesiAktif: n(r.metricValues?.[3]?.value),
+      });
   }
   for (const r of barisGa4(organik)) {
     const b = peta.get(tglGa4(r.dimensionValues?.[0]?.value));
@@ -185,7 +195,7 @@ export function susunHarian(gsc: unknown, umum: unknown, organik: unknown, event
 
 export type RingkasFase = {
   hari: number; klik: number; tayangan: number; ctr: number; posisi: number;
-  pengguna: number; sesi: number; sesiOrganik: number; event: Record<EventGa4, number>;
+  pengguna: number; sesi: number; sesiOrganik: number; durasi: number; sesiAktif: number; event: Record<EventGa4, number>;
 };
 
 /** Jumlah per fase. Posisi rata-rata ditimbang dengan tayangan, sama seperti cara Search Console menghitungnya. */
@@ -204,6 +214,8 @@ export function ringkasFase(baris: BarisHarian[], fase: FaseSeo): RingkasFase {
     pengguna: jumlah((x) => x.pengguna),
     sesi: jumlah((x) => x.sesi),
     sesiOrganik: jumlah((x) => x.sesiOrganik),
+    durasi: jumlah((x) => x.durasi),
+    sesiAktif: jumlah((x) => x.sesiAktif),
     event: Object.fromEntries(EVENT_GA4.map((e) => [e, jumlah((x) => x.event[e])])) as Record<EventGa4, number>,
   };
 }

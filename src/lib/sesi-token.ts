@@ -17,6 +17,13 @@ export { SESI_PELANGGAN_HARI, STAF_IDLE_MENIT, STAF_MAKS_JAM, STAF_SEGARKAN_DETI
 
 export type Role = "user" | "admin" | "superadmin";
 
+/**
+ * [TAMBAHAN] Penanda perangkat staf: dipasang saat Admin/Superadmin login dan bertahan 1 tahun.
+ * Di perangkat bertanda, Google Analytics tidak dimuat agar kunjungan pengelola saat menguji
+ * website tidak ikut terhitung di data pengujian SEO.
+ */
+export const COOKIE_PERANGKAT_STAF = "jk_perangkat_staf";
+
 export const COOKIE_SESI: Record<Role, string> = {
   user: "jk_user",
   admin: "jk_admin",

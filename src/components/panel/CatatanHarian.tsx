@@ -11,6 +11,11 @@ import { GrafikCatatanHarian } from "./GrafikCatatanHarian";
 const bil = (n: number) => n.toLocaleString("id-ID");
 const desimal = (n: number) => n.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const tglPanjang = (t: string) => new Date(`${t}T00:00:00Z`).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+/** Detik menjadi "1 mnt 05 dtk" (lama kunjungan). */
+const lama = (detik: number) => {
+  const d = Math.round(detik);
+  return d >= 60 ? `${Math.floor(d / 60)} mnt ${String(d % 60).padStart(2, "0")} dtk` : `${d} dtk`;
+};
 const waktu = (d: Date) =>
   d.toLocaleString("id-ID", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }) + " WIB";
 
@@ -24,6 +29,9 @@ const BANDING: BarisBanding[] = [
   { label: "Posisi rata-rata", ambil: (r) => r.posisi, tampil: desimal, turunLebihBaik: true, adaNilai: (r) => r.tayangan > 0 },
   { label: "Sesi dari Google per hari", ambil: perHari((r) => r.sesiOrganik), tampil: desimal },
   { label: "Pengguna per hari", ambil: perHari((r) => r.pengguna), tampil: desimal },
+  { label: "Halaman dibuka per hari", ambil: perHari((r) => r.event.page_view), tampil: desimal },
+  { label: "Lama kunjungan rata-rata", ambil: (r) => (r.sesi > 0 ? r.durasi / r.sesi : 0), tampil: lama, adaNilai: (r) => r.sesi > 0 },
+  { label: "Sesi aktif (bukan langsung keluar)", ambil: (r) => (r.sesi > 0 ? (r.sesiAktif / r.sesi) * 100 : 0), tampil: (n) => `${desimal(n)}%`, adaNilai: (r) => r.sesi > 0 },
   { label: "Produk dilihat per hari", ambil: perHari((r) => r.event.view_item), tampil: desimal },
   { label: "Pembelian (jumlah)", ambil: (r) => r.event.purchase, tampil: bil },
 ];
@@ -105,7 +113,7 @@ export async function CatatanHarian({ aksiAmbil, hrefCsv }: { aksiAmbil?: React.
       <div className="space-y-6 p-5 md:p-6">
         {baris.length === 0 && (
           <p className="rounded-xl bg-kayu-50 px-4 py-3 text-sm text-stone-700 ring-1 ring-kayu-100">
-            Belum ada hari yang tercatat. Hari pertama (29 Des) tercatat pada 30 Des pukul 09.00 WIB, setelah kunci akun layanan Google dipasang.
+            Belum ada hari yang tercatat. Hari pertama (29 Des) tercatat otomatis pada 30 Des pukul 09.00 WIB, selama akun Google terhubung.
             Tanggal yang terlewat akan diisi otomatis.
           </p>
         )}
@@ -128,7 +136,8 @@ export async function CatatanHarian({ aksiAmbil, hrefCsv }: { aksiAmbil?: React.
                 <thead>
                   <tr>
                     <th>Tanggal</th><th>Fase</th><th className="text-right">Tayangan</th><th className="text-right">Klik</th>
-                    <th className="text-right">Posisi</th><th className="text-right">Sesi Google</th><th className="text-right">Pengguna</th><th>Data</th>
+                    <th className="text-right">Posisi</th><th className="text-right">Sesi Google</th><th className="text-right">Pengguna</th>
+                    <th className="text-right">Halaman dibuka</th><th className="text-right">Lama kunjungan</th><th>Data</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -141,6 +150,8 @@ export async function CatatanHarian({ aksiAmbil, hrefCsv }: { aksiAmbil?: React.
                       <td className="text-right tabular-nums">{b.tayangan > 0 ? desimal(b.posisi) : "-"}</td>
                       <td className="text-right tabular-nums">{bil(b.sesiOrganik)}</td>
                       <td className="text-right tabular-nums">{bil(b.pengguna)}</td>
+                      <td className="text-right tabular-nums">{bil(b.event.page_view)}</td>
+                      <td className="whitespace-nowrap text-right tabular-nums">{b.sesi > 0 ? lama(b.durasi / b.sesi) : "-"}</td>
                       <td>{b.final ? "Final" : <span className="text-amber-700">Sementara</span>}</td>
                     </tr>
                   ))}

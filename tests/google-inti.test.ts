@@ -102,24 +102,25 @@ test("faseTanggal membagi periode sebelum dan sesudah", () => {
 
 test("susunHarian menggabungkan GSC dan GA4 per tanggal, tanggal kosong jadi 0", () => {
   const gsc = { rows: [{ keys: ["2026-12-29"], clicks: 2, impressions: 40, position: 12.5 }] };
-  const umum = { rows: [{ dimensionValues: [{ value: "20261229" }], metricValues: [{ value: "5" }, { value: "7" }] },
+  const umum = { rows: [{ dimensionValues: [{ value: "20261229" }], metricValues: [{ value: "5" }, { value: "7" }, { value: "420.6" }, { value: "4" }] },
                         { dimensionValues: [{ value: "20261230" }], metricValues: [{ value: "3" }, { value: "3" }] }] };
   const organik = { rows: [{ dimensionValues: [{ value: "20261229" }], metricValues: [{ value: "2" }] }] };
   const event = { rows: [{ dimensionValues: [{ value: "20261230" }, { value: "view_item" }], metricValues: [{ value: "4" }] },
                          { dimensionValues: [{ value: "20261230" }, { value: "lain" }], metricValues: [{ value: "9" }] }] };
   const b = susunHarian(gsc, umum, organik, event, "2026-12-29", "2026-12-31", "2027-01-01");
   assert.equal(b.length, 3);
-  assert.deepEqual(b[0], { tanggal: "2026-12-29", fase: "sebelum", klik: 2, tayangan: 40, posisi: 12.5, pengguna: 5, sesi: 7, sesiOrganik: 2,
+  assert.deepEqual(b[0], { tanggal: "2026-12-29", fase: "sebelum", klik: 2, tayangan: 40, posisi: 12.5, pengguna: 5, sesi: 7, sesiOrganik: 2, durasi: 421, sesiAktif: 4,
     event: { page_view: 0, view_item: 0, add_to_cart: 0, begin_checkout: 0, purchase: 0 }, final: true });
   assert.equal(b[1].event.view_item, 4);
   assert.equal(b[1].klik, 0);
   assert.equal(b[1].final, false);
   assert.equal(b[2].pengguna, 0);
+  assert.equal(b[1].durasi, 0, "GA4 tanpa kolom durasi tetap 0");
   assert.equal(susunHarian(null, null, null, null, "2026-12-29", "2026-12-29", "2027-01-05")[0].tayangan, 0);
 });
 
 test("ringkasFase menjumlahkan dan menimbang posisi dengan tayangan", () => {
-  const dasar = { pengguna: 1, sesi: 2, sesiOrganik: 1, event: { page_view: 1, view_item: 0, add_to_cart: 0, begin_checkout: 0, purchase: 1 }, final: true };
+  const dasar = { pengguna: 1, sesi: 2, sesiOrganik: 1, durasi: 90, sesiAktif: 1, event: { page_view: 1, view_item: 0, add_to_cart: 0, begin_checkout: 0, purchase: 1 }, final: true };
   const baris = [
     { ...dasar, tanggal: "2026-12-29", fase: "sebelum" as const, klik: 1, tayangan: 10, posisi: 10 },
     { ...dasar, tanggal: "2026-12-30", fase: "sebelum" as const, klik: 1, tayangan: 30, posisi: 20 },
@@ -132,6 +133,8 @@ test("ringkasFase menjumlahkan dan menimbang posisi dengan tayangan", () => {
   assert.equal(r.ctr, 0.05);
   assert.equal(r.posisi, 17.5);
   assert.equal(r.sesi, 4);
+  assert.equal(r.durasi, 180);
+  assert.equal(r.sesiAktif, 2);
   assert.equal(r.event.purchase, 2);
   assert.equal(ringkasFase([], "sesudah").posisi, 0);
 });

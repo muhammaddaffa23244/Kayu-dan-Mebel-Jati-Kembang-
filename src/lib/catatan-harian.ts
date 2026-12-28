@@ -22,12 +22,13 @@ export async function simpanCatatanHarian(): Promise<HasilSimpan> {
   await transaction(async (tx) => {
     for (const b of hasil.baris) {
       await tx.execute(
-        `INSERT INTO catatan_google_harian (tanggal, fase, klik, tayangan, posisi, pengguna, sesi, sesi_organik, event, final, diambil_pada)
-         VALUES (?,?,?,?,?,?,?,?,?::jsonb,?, now())
+        `INSERT INTO catatan_google_harian (tanggal, fase, klik, tayangan, posisi, pengguna, sesi, sesi_organik, durasi, sesi_aktif, event, final, diambil_pada)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?::jsonb,?, now())
          ON CONFLICT (tanggal) DO UPDATE SET fase = EXCLUDED.fase, klik = EXCLUDED.klik, tayangan = EXCLUDED.tayangan,
            posisi = EXCLUDED.posisi, pengguna = EXCLUDED.pengguna, sesi = EXCLUDED.sesi, sesi_organik = EXCLUDED.sesi_organik,
+           durasi = EXCLUDED.durasi, sesi_aktif = EXCLUDED.sesi_aktif,
            event = EXCLUDED.event, final = EXCLUDED.final, diambil_pada = now()`,
-        [b.tanggal, b.fase, b.klik, b.tayangan, Math.round(b.posisi * 100) / 100, b.pengguna, b.sesi, b.sesiOrganik, JSON.stringify(b.event), b.final],
+        [b.tanggal, b.fase, b.klik, b.tayangan, Math.round(b.posisi * 100) / 100, b.pengguna, b.sesi, b.sesiOrganik, b.durasi, b.sesiAktif, JSON.stringify(b.event), b.final],
       );
     }
   });
@@ -36,14 +37,14 @@ export async function simpanCatatanHarian(): Promise<HasilSimpan> {
 
 type BarisDb = {
   tanggal: string; fase: "sebelum" | "sesudah"; klik: number; tayangan: number; posisi: number;
-  pengguna: number; sesi: number; sesi_organik: number; event: Record<string, unknown> | null; final: boolean; diambil_pada: Date;
+  pengguna: number; sesi: number; sesi_organik: number; durasi: number; sesi_aktif: number; event: Record<string, unknown> | null; final: boolean; diambil_pada: Date;
 };
 
 export async function bacaCatatanHarian(): Promise<{ baris: BarisHarian[]; terakhir: Date | null }> {
   let rows: BarisDb[];
   try {
     rows = await query<BarisDb>(
-      `SELECT to_char(tanggal, 'YYYY-MM-DD') AS tanggal, fase, klik, tayangan, posisi, pengguna, sesi, sesi_organik, event, final, diambil_pada
+      `SELECT to_char(tanggal, 'YYYY-MM-DD') AS tanggal, fase, klik, tayangan, posisi, pengguna, sesi, sesi_organik, durasi, sesi_aktif, event, final, diambil_pada
        FROM catatan_google_harian ORDER BY tanggal`,
     );
   } catch {
@@ -59,6 +60,8 @@ export async function bacaCatatanHarian(): Promise<{ baris: BarisHarian[]; terak
     pengguna: r.pengguna,
     sesi: r.sesi,
     sesiOrganik: r.sesi_organik,
+    durasi: r.durasi,
+    sesiAktif: r.sesi_aktif,
     event: Object.fromEntries(EVENT_GA4.map((e) => [e, Number(r.event?.[e] ?? 0) || 0])) as Record<EventGa4, number>,
     final: r.final,
   }));
