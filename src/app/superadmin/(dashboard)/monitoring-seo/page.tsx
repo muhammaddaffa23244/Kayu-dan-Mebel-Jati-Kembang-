@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { StatusGoogle, StatusGoogleMemuat } from "@/components/panel/StatusGoogle";
-import { hapusCatatanSeo, simpanCatatanSeo } from "@/actions/superadmin";
+import { hapusCatatanSeo, simpanCatatanDariGoogle, simpanCatatanSeo } from "@/actions/superadmin";
+import { DataGoogleLengkap, DataGoogleMemuat } from "@/components/panel/DataGoogle";
 import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { PilihTanggal } from "@/components/ui/PilihTanggal";
@@ -11,9 +12,9 @@ import { formatTanggal } from "@/lib/format";
 
 /*
  * Monitoring & evaluasi SEO (Use Case Superadmin "Monitoring & Evaluasi SEO (GSC & Analytics)",
- * Subbab 3.8.2, Tabel 3.9). Data impressions, clicks, dan average position disalin MANUAL
- * dari laporan Performa Google Search Console; CTR dihitung = clicks / impressions × 100%.
- * Website tidak membuat atau memperkirakan angka sendiri.
+ * Subbab 3.8.2, Tabel 3.9). Data impressions, clicks, dan average position diambil langsung dari
+ * API Google Search Console (tombol "Simpan ke catatan") atau disalin manual dari laporan Performa;
+ * CTR dihitung = clicks / impressions × 100%. Website tidak membuat atau memperkirakan angka sendiri.
  */
 
 type Catatan = {
@@ -30,7 +31,7 @@ type Catatan = {
 const ctr = (clicks: number, imp: number) => (imp > 0 ? `${((clicks / imp) * 100).toFixed(1).replace(".", ",")}%` : "-");
 const angka = (n: number, d = 1) => n.toFixed(d).replace(".", ",");
 
-export default async function MonitoringSeoPage({ searchParams }: { searchParams: Promise<{ pesan?: string }> }) {
+export default async function MonitoringSeoPage({ searchParams }: { searchParams: Promise<{ pesan?: string; periode?: string }> }) {
   const sp = await searchParams;
   const [catatan, cakupan] = await Promise.all([
     query<Catatan>("SELECT * FROM catatan_seo ORDER BY periode_mulai, id_catatan"),
@@ -63,6 +64,35 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
         </p>
       </div>
       <FlashMessage pesan={sp.pesan} />
+
+      <Suspense key={sp.periode ?? "28h"} fallback={<DataGoogleMemuat />}>
+        <DataGoogleLengkap
+          periode={sp.periode}
+          basePath="/superadmin/monitoring-seo"
+          slotSimpan={(d) =>
+            d.gsc.status === "ok" && !d.periode.belumMulai ? (
+              <form action={simpanCatatanDariGoogle} className="flex flex-wrap items-end gap-3 rounded-xl bg-kayu-50/70 p-4 ring-1 ring-kayu-100">
+                <input type="hidden" name="periode" value={d.periode.kunci} />
+                <div>
+                  <label htmlFor="fase-google" className="label">Simpan angka Search Console periode ini sebagai</label>
+                  <select id="fase-google" name="fase" className="input" defaultValue={d.periode.kunci === "sesudah" ? "sesudah" : "sebelum"}>
+                    <option value="sebelum">Sebelum optimasi SEO On-Page</option>
+                    <option value="sesudah">Sesudah optimasi SEO On-Page</option>
+                  </select>
+                </div>
+                <ConfirmButton
+                  message={`Simpan ${d.gsc.data.tayangan} tayangan dan ${d.gsc.data.klik} klik (${d.periode.dari} s/d ${d.periode.sampai}) ke catatan?`}
+                  labelYa="Ya, simpan"
+                  nada="sukses"
+                  className="btn-dark"
+                >
+                  Simpan ke catatan
+                </ConfirmButton>
+              </form>
+            ) : null
+          }
+        />
+      </Suspense>
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <Suspense fallback={<StatusGoogleMemuat />}>
@@ -99,9 +129,9 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
       </div>
 
       <section className="card-pad">
-        <h2 className="h-section">Catat data Search Console</h2>
+        <h2 className="h-section">Catat data Search Console secara manual</h2>
         <p className="mt-1 max-w-3xl text-sm text-stone-600">
-          Salin angkanya dari menu Performa di Search Console. Data biasanya muncul beberapa hari setelah website terverifikasi.
+          Dipakai bila ingin mencatat periode lain atau data Google belum terhubung. Salin angkanya dari menu Performa di Search Console.
         </p>
         <ActionForm action={simpanCatatanSeo} className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-6">
           <div className="col-span-2">

@@ -1,4 +1,5 @@
 ﻿import { Suspense } from "react";
+import { DataGoogleLengkap, DataGoogleMemuat } from "@/components/panel/DataGoogle";
 import { StatusGoogle, StatusGoogleMemuat } from "@/components/panel/StatusGoogle";
 import Link from "next/link";
 import { buatDrafSeoOtomatis, hapusSeo, publikasikanSemuaDrafSeo } from "@/actions/admin";
@@ -9,7 +10,7 @@ import { formatTanggal } from "@/lib/format";
 import { getHalamanStatis } from "@/lib/seo";
 import { susunDrafSeoBaru } from "@/lib/seo-draf";
 
-type Props = { searchParams: Promise<{ q?: string; target?: string; pesan?: string; galat?: string }> };
+type Props = { searchParams: Promise<{ q?: string; target?: string; pesan?: string; galat?: string; periode?: string }> };
 
 // Panduan panjang (rekomendasi UX pada Wireframe A10, bukan batas mutlak Google).
 const panjangTitle = (n: number) => (n >= 30 && n <= 60 ? "text-green-700" : "text-amber-700");
@@ -71,6 +72,12 @@ export default async function DaftarSeoPage({ searchParams }: Props) {
         <Link href="/admin/seo/editor" className="btn-dark" data-kop-aksi>Buat konten SEO</Link>
       </div>
       <div className="mt-4"><FlashMessage pesan={sp.pesan} galat={sp.galat} /></div>
+
+      <div className="mb-6">
+        <Suspense key={sp.periode ?? "28h"} fallback={<DataGoogleMemuat />}>
+          <DataGoogleLengkap periode={sp.periode} basePath="/admin/seo" />
+        </Suspense>
+      </div>
 
       <div className="mb-6">
         <Suspense fallback={<StatusGoogleMemuat />}>

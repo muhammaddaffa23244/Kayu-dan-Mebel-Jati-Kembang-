@@ -3,6 +3,7 @@
 import { hashPassword, requireSuperadmin } from "@/lib/auth";
 import { execute, isDuplicateError, queryOne } from "@/lib/db";
 import { type FormState, int, isEmail, isKodePos, isPhone, str, wajib } from "@/lib/form";
+import { ambilDataGoogle } from "@/lib/data-google";
 import { gagalPanel, selesaiPanel } from "@/lib/notif-server";
 import { deleteUpload, isUploadedFile, saveUpload } from "@/lib/upload";
 
@@ -198,6 +199,25 @@ export async function simpanCatatanSeo(_prev: FormState, fd: FormData): Promise<
     [fase, mulai, akhir, impressions, clicks, posisi, str(fd, "catatan") || null],
   );
   return selesai("/superadmin/monitoring-seo", "Data Search Console dicatat.");
+}
+
+/** [TAMBAHAN] Menyimpan angka asli Search Console (dari API Google) untuk periode terpilih ke catatan_seo. */
+export async function simpanCatatanDariGoogle(fd: FormData) {
+  await requireSuperadmin();
+  const fase = str(fd, "fase");
+  if (fase !== "sebelum" && fase !== "sesudah") return gagal("/superadmin/monitoring-seo", "Pilih fase: sebelum atau sesudah optimasi.");
+  const data = await ambilDataGoogle(str(fd, "periode"));
+  if (data.periode.belumMulai) return gagal("/superadmin/monitoring-seo", "Periode ini belum dimulai, belum ada angka untuk disimpan.");
+  if (data.gsc.status !== "ok") {
+    return gagal("/superadmin/monitoring-seo", data.gsc.status === "gagal" ? data.gsc.pesan : "Search Console belum terhubung.");
+  }
+  const g = data.gsc.data;
+  const diambil = new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" }).format(new Date());
+  await execute(
+    "INSERT INTO catatan_seo (fase, periode_mulai, periode_selesai, impressions, clicks, average_position, catatan) VALUES (?,?,?,?,?,?,?)",
+    [fase, data.periode.dari, data.periode.sampai, g.tayangan, g.klik, Math.round(g.posisi * 100) / 100, `Otomatis dari Search Console, diambil ${diambil}`],
+  );
+  return selesai("/superadmin/monitoring-seo", "Angka Search Console disimpan ke catatan");
 }
 
 export async function hapusCatatanSeo(fd: FormData) {

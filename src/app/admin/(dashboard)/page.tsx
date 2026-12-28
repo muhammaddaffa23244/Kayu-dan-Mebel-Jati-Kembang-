@@ -1,4 +1,6 @@
 ﻿import Link from "next/link";
+import { Suspense } from "react";
+import { DataGoogleMemuat, DataGoogleRingkas } from "@/components/panel/DataGoogle";
 import { AktivitasTerbaru } from "@/components/panel/AktivitasTerbaru";
 import { PitaSapaan } from "@/components/panel/PitaSapaan";
 import { requireStaff } from "@/lib/auth";
@@ -141,6 +143,10 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
           ))}
         </ol>
       </section>
+
+      <Suspense fallback={<DataGoogleMemuat />}>
+        <DataGoogleRingkas hrefLengkap="/admin/seo" />
+      </Suspense>
 
       {/* Laptop/PC: pekerjaan di kiri, aktivitas di kanan. HP: berurutan ke bawah. */}
       <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] xl:gap-6">

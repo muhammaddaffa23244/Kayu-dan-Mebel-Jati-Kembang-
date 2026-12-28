@@ -1,4 +1,6 @@
 ﻿import Link from "next/link";
+import { Suspense } from "react";
+import { DataGoogleMemuat, DataGoogleRingkas } from "@/components/panel/DataGoogle";
 import { AktivitasTerbaru } from "@/components/panel/AktivitasTerbaru";
 import { GrafikPendapatan } from "@/components/panel/GrafikPendapatan";
 import { PitaSapaan } from "@/components/panel/PitaSapaan";
@@ -152,6 +154,10 @@ export default async function DashboardSuperadminPage() {
           <p className="mt-1 text-xs text-stone-500 group-hover:text-kayu-800">{ulasan.total} ulasan • lihat semua</p>
         </Link>
       </section>
+
+      <Suspense fallback={<DataGoogleMemuat />}>
+        <DataGoogleRingkas hrefLengkap="/superadmin/monitoring-seo" />
+      </Suspense>
 
       <GrafikPendapatan data={bulanan} judul="Pendapatan lunas 6 bulan terakhir" keterangan="Dihitung dari tanggal pembayaran dinyatakan lunas, termasuk biaya pengantaran." />
 
