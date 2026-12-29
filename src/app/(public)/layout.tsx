@@ -3,6 +3,7 @@ import Footer from "@/components/layout/Footer";
 import { GoogleAnalytics } from "@/components/Analytics";
 import { cookies } from "next/headers";
 import { Notifikasi } from "@/components/ui/Notifikasi";
+import { SorotTombol } from "@/components/ui/SorotTombol";
 import { TombolWhatsApp } from "@/components/TombolWhatsApp";
 import { GulirKeAnchor } from "@/components/GulirKeAnchor";
 import { getPengaturan } from "@/lib/data";
@@ -32,6 +33,7 @@ export default async function PublicLayout({ children }: { children: React.React
         <Footer />
         <TombolWhatsApp />
         <GulirKeAnchor />
+        {tombolBaru && <SorotTombol />}
         {pengaturan.ga_measurement_id && !perangkatStaf && <GoogleAnalytics measurementId={pengaturan.ga_measurement_id} />}
       </div>
     </Notifikasi>

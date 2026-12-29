@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { Notifikasi } from "@/components/ui/Notifikasi";
+import { SorotTombol } from "@/components/ui/SorotTombol";
 import { COOKIE_NOTIF } from "@/lib/notif";
 import { KELAS_GAYA_TOMBOL } from "@/lib/tampilan";
 import { type MenuPanel, PanelFrame } from "./PanelNav";
@@ -51,6 +52,7 @@ export async function PanelShell({
           {children}
         </PanelFrame>
         <PengingatSesi peran={peranSesi} />
+        <SorotTombol />
       </div>
     </Notifikasi>
   );

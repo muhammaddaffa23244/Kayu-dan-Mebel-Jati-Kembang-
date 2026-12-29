@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { StaffLogin } from "@/components/StaffLogin";
 import { Notifikasi } from "@/components/ui/Notifikasi";
+import { SorotTombol } from "@/components/ui/SorotTombol";
 import { Notice } from "@/components/ui/Ui";
 import { getSession } from "@/lib/auth";
 import { bacaNotif, COOKIE_NOTIF } from "@/lib/notif";
@@ -36,6 +37,7 @@ export default async function LoginStafPage({ searchParams }: Props) {
             ) : undefined
           }
         />
+        <SorotTombol />
       </div>
     </Notifikasi>
   );
