@@ -20,7 +20,10 @@ import {
 } from "@/lib/pesanan";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: { absolute: "Dashboard | Admin Jati Kembang" } };
+export async function generateMetadata(): Promise<Metadata> {
+  const staf = await requireStaff();
+  return { title: { absolute: staf.role === "superadmin" ? "Dashboard operasional | Superadmin Jati Kembang" : "Dashboard | Admin Jati Kembang" } };
+}
 
 // Wireframe A02 (Gambar 3.35) — ringkasan operasional dan pesanan yang perlu tindak lanjut.
 export default async function DashboardAdminPage({ searchParams }: { searchParams: Promise<{ akses?: string }> }) {

@@ -84,7 +84,7 @@ export default async function DashboardSuperadminPage() {
         keterangan={<>Bulan berjalan: {rentangTanggal(dari, sampai)}</>}
         aksi={
           <>
-            <Link href="/admin" className="btn-light">Panel operasional</Link>
+            <Link href="/admin/pesanan" className="btn-light">Kelola pesanan</Link>
             <Link href="/superadmin/laporan" className="btn-accent">
               <Icon name="grafik" className="h-4 w-4" /> Buka laporan
             </Link>

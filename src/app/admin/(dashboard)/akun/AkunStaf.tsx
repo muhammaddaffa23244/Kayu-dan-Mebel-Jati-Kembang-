@@ -32,7 +32,7 @@ const AKSES_OWNER: [IconName, string][] = [
   ["perisai", "Akun admin / karyawan"],
   ["grup", "Akun pelanggan"],
   ["gerigi", "Pengaturan website"],
-  ["struk", "Semua menu operasional admin"],
+  ["struk", "Semua pekerjaan admin: pesanan, produk, kategori, konten SEO, perusahaan"],
 ];
 
 const NAMA_MAKS = 100;
@@ -210,7 +210,7 @@ function PanduanKeamanan({ owner }: { owner: boolean }) {
         </h2>
         <p className="mt-1.5 text-xs leading-relaxed text-stone-600">
           {owner
-            ? "Menghapus akun admin atau pelanggan dan mengubah rekening transfer langsung berlaku di website. Baca dulu isi kotak konfirmasi sebelum melanjutkan."
+            ? "Menghapus akun admin atau pelanggan, mengubah rekening transfer, dan mengubah status pesanan langsung berlaku di website. Baca dulu isi kotak konfirmasi sebelum melanjutkan."
             : "Mengubah status pesanan, menandai lunas, dan menghapus produk langsung terlihat oleh pelanggan. Baca dulu isi kotak konfirmasi sebelum melanjutkan."}
         </p>
         {owner && (
