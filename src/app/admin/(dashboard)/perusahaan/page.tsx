@@ -3,6 +3,9 @@ import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { getPerusahaan } from "@/lib/data";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Informasi perusahaan" };
 
 /* Tempat data perusahaan dipakai di website pembeli, agar admin tahu dampak setiap isian. */
 const DIPAKAI: { ikon: IconName; tempat: string; isi: string; href: string }[] = [

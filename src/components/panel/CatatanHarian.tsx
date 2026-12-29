@@ -95,8 +95,8 @@ export async function CatatanHarian({ aksiAmbil, hrefCsv }: { aksiAmbil?: React.
           <div className="min-w-0">
             <h2 id="judul-catatan-harian" className="h-section">Catatan harian otomatis</h2>
             <p className="mt-0.5 text-xs text-stone-500">
-              Search Console & Analytics, dicatat setiap hari pukul 09.00 WIB · 29 Des 2026 – 25 Jan 2027
-              {terakhir && <> · terakhir diambil {waktu(terakhir)}</>}
+              Dicatat dari Search Console dan Analytics setiap hari pukul 09.00 WIB, untuk 29 Desember 2026 sampai 25 Januari 2027.
+              {terakhir && <> Terakhir diambil {waktu(terakhir)}.</>}
             </p>
           </div>
         </div>

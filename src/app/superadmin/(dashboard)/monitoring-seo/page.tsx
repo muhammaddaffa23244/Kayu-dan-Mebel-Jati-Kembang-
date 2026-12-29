@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
 import { Suspense } from "react";
 import { StatusGoogle, StatusGoogleMemuat } from "@/components/panel/StatusGoogle";
 import { ambilCatatanHarianSekarang, hapusCatatanSeo, simpanCatatanDariGoogle, simpanCatatanSeo } from "@/actions/superadmin";
@@ -11,6 +12,9 @@ import { PilihTanggal } from "@/components/ui/PilihTanggal";
 import { FlashMessage } from "@/components/ui/Ui";
 import { query, queryOne } from "@/lib/db";
 import { formatTanggal } from "@/lib/format";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Monitoring SEO" };
 
 /*
  * Monitoring & evaluasi SEO (Use Case Superadmin "Monitoring & Evaluasi SEO (GSC & Analytics)",
@@ -131,7 +135,7 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
             </div>
             <p className="mt-3">{cakupan?.seo ?? 0} dari {cakupan?.produk ?? 0} produk memiliki konten SEO.</p>
             <p className="text-stone-600">{cakupan?.publik ?? 0} konten berstatus publikasi.</p>
-            <Link href="/admin/seo" className="link mt-2 inline-block">Kelola konten SEO →</Link>
+            <Link href="/admin/seo" className="link mt-2 inline-flex items-center gap-1">Kelola konten SEO <Icon name="panah" className="h-4 w-4" aria-hidden /></Link>
           </section>
 
           <section className="card overflow-hidden">
@@ -139,10 +143,10 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
             <table className="table">
               <thead><tr><th>Indikator</th><th className="text-right">Sebelum</th><th className="text-right">Sesudah</th></tr></thead>
               <tbody>
-                <tr><td>Impressions</td><td className="text-right">{sebelum?.imp ?? "-"}</td><td className="text-right">{sesudah?.imp ?? "-"}</td></tr>
-                <tr><td>Clicks</td><td className="text-right">{sebelum?.clk ?? "-"}</td><td className="text-right">{sesudah?.clk ?? "-"}</td></tr>
+                <tr><td>Tayangan</td><td className="text-right">{sebelum?.imp ?? "-"}</td><td className="text-right">{sesudah?.imp ?? "-"}</td></tr>
+                <tr><td>Klik</td><td className="text-right">{sebelum?.clk ?? "-"}</td><td className="text-right">{sesudah?.clk ?? "-"}</td></tr>
                 <tr><td>CTR</td><td className="text-right">{sebelum ? ctr(sebelum.clk, sebelum.imp) : "-"}</td><td className="text-right">{sesudah ? ctr(sesudah.clk, sesudah.imp) : "-"}</td></tr>
-                <tr><td>Average position</td><td className="text-right">{sebelum ? angka(sebelum.pos) : "-"}</td><td className="text-right">{sesudah ? angka(sesudah.pos) : "-"}</td></tr>
+                <tr><td>Posisi rata-rata</td><td className="text-right">{sebelum ? angka(sebelum.pos) : "-"}</td><td className="text-right">{sesudah ? angka(sesudah.pos) : "-"}</td></tr>
               </tbody>
             </table>
           </section>
@@ -173,17 +177,17 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
             <FieldError name="periode_selesai" />
           </div>
           <div className="lg:col-span-2">
-            <label htmlFor="impressions" className="label">Impressions *</label>
+            <label htmlFor="impressions" className="label">Total tayangan (impressions) *</label>
             <input id="impressions" name="impressions" inputMode="numeric" required className="input" />
             <FieldError name="impressions" />
           </div>
           <div className="lg:col-span-2">
-            <label htmlFor="clicks" className="label">Clicks *</label>
+            <label htmlFor="clicks" className="label">Total klik (clicks) *</label>
             <input id="clicks" name="clicks" inputMode="numeric" required className="input" />
             <FieldError name="clicks" />
           </div>
           <div className="col-span-2">
-            <label htmlFor="average_position" className="label">Average position *</label>
+            <label htmlFor="average_position" className="label">Posisi rata-rata (average position) *</label>
             <input id="average_position" name="average_position" inputMode="decimal" placeholder="mis. 3,3" required className="input" />
             <FieldError name="average_position" />
           </div>
@@ -201,15 +205,15 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
         <h2 className="h-section">Catatan per periode</h2>
         <div className="table-wrap mt-3 bg-white">
           <table className="table tabel-hp">
-            <thead><tr><th>Fase</th><th>Periode</th><th className="text-right">Impr.</th><th className="text-right">Clicks</th><th className="text-right">CTR</th><th className="text-right">Posisi</th><th>Catatan</th><th className="text-right">Aksi</th></tr></thead>
+            <thead><tr><th>Fase</th><th>Periode</th><th className="text-right">Tayangan</th><th className="text-right">Klik</th><th className="text-right">CTR</th><th className="text-right">Posisi</th><th>Catatan</th><th className="text-right">Aksi</th></tr></thead>
             <tbody>
               {catatan.length === 0 && <tr><td colSpan={8} className="penuh text-stone-500">Belum ada catatan. Isi formulir di atas untuk mulai membandingkan.</td></tr>}
               {catatan.map((c) => (
                 <tr key={c.id_catatan}>
                   <td className="penuh font-semibold capitalize">{c.fase}</td>
                   <td className="penuh">{formatTanggal(c.periode_mulai)} – {formatTanggal(c.periode_selesai)}</td>
-                  <td data-label="Impressions" className="text-right">{c.impressions}</td>
-                  <td data-label="Clicks" className="ujung text-right">{c.clicks}</td>
+                  <td data-label="Tayangan" className="text-right">{c.impressions}</td>
+                  <td data-label="Klik" className="ujung text-right">{c.clicks}</td>
                   <td data-label="CTR" className="text-right">{ctr(c.clicks, c.impressions)}</td>
                   <td data-label="Posisi" className="ujung text-right">{angka(c.average_position)}</td>
                   <td className="penuh max-w-48 text-xs">{c.catatan}</td>
@@ -224,7 +228,7 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
             </tbody>
           </table>
         </div>
-        <p className="hint">Posisi rata-rata gabungan beberapa periode ditimbang dengan impressions. Untuk laporan, gunakan juga tangkapan layar Search Console.</p>
+        <p className="hint">Posisi rata-rata gabungan beberapa periode ditimbang dengan jumlah tayangan. Untuk laporan, gunakan juga tangkapan layar Search Console.</p>
       </section>
     </div>
   );

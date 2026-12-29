@@ -3,6 +3,9 @@ import { query, queryOne } from "@/lib/db";
 import { getHalamanStatis, siteUrl, type KontenSEO } from "@/lib/seo";
 import { susunSemuaDrafSeo } from "@/lib/seo-draf";
 import { SeoEditorForm } from "./SeoEditorForm";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Editor konten SEO" };
 
 type Props = { searchParams: Promise<{ id?: string; produk?: string }> };
 

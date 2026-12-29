@@ -8,6 +8,9 @@ import { Icon } from "@/components/ui/Icon";
 import { queryOne } from "@/lib/db";
 import { formatRupiah, formatTanggal } from "@/lib/format";
 import { getBalasan, getPesananKhususById, KET_ADMIN_PK, STATUS_PK, tautanStatusPK } from "@/lib/pesanan-khusus";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Detail pesanan khusus" };
 
 // [TAMBAHAN] Detail pesanan khusus: percakapan dengan pelanggan, balasan, penawaran harga, dan status.
 export default async function DetailPesananKhusus({ params }: { params: Promise<{ id: string }> }) {
@@ -28,7 +31,7 @@ export default async function DetailPesananKhusus({ params }: { params: Promise<
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin/pertanyaan" className="link text-sm">← Semua pesanan khusus</Link>
+        <Link href="/admin/pertanyaan" className="link inline-flex items-center gap-1 text-sm"><Icon name="panah" className="h-4 w-4 rotate-180" aria-hidden /> Semua pesanan khusus</Link>
         <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-sm text-stone-500">{pk.kode} · dikirim {formatTanggal(pk.dikirim_pada, true)}</p>

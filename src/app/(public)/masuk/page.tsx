@@ -59,7 +59,7 @@ export default async function MasukPage({ searchParams }: Props) {
       </div>
       <p className="mt-6 text-center text-sm text-stone-600">
         Belum memiliki akun?{" "}
-        <Link href={`/daftar${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`} className="link">Daftar →</Link>
+        <Link href={`/daftar${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`} className="link">Daftar</Link>
       </p>
 
     </AuthShell>

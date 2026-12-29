@@ -69,9 +69,9 @@ export default async function KebijakanPrivasiPage() {
         <Bagian judul="Kontak">
           <p>
             {nama}
-            {perusahaan?.alamat && <>, {perusahaan.alamat}</>}
-            {perusahaan?.email && <> · Email: <a href={`mailto:${perusahaan.email}`} className="font-semibold text-kayu-800 underline">{perusahaan.email}</a></>}
-            {perusahaan?.no_telepon && <> · Telepon/WhatsApp: {perusahaan.no_telepon}</>}
+            {perusahaan?.alamat && <>, {perusahaan.alamat}.</>}
+            {perusahaan?.email && <> Email: <a href={`mailto:${perusahaan.email}`} className="font-semibold text-kayu-800 underline">{perusahaan.email}</a>.</>}
+            {perusahaan?.no_telepon && <> Telepon/WhatsApp: {perusahaan.no_telepon}.</>}
           </p>
           <p>Kontak lengkap ada di halaman <Link href="/tentang-kontak" className="font-semibold text-kayu-800 underline">Tentang &amp; kontak</Link>.</p>
         </Bagian>

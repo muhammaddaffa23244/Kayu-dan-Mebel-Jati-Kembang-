@@ -18,11 +18,14 @@ import {
   type StatusPembayaran,
   type StatusPesanan,
 } from "@/lib/pesanan";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: { absolute: "Dashboard | Admin Jati Kembang" } };
 
 // Wireframe A02 (Gambar 3.35) — ringkasan operasional dan pesanan yang perlu tindak lanjut.
 export default async function DashboardAdminPage({ searchParams }: { searchParams: Promise<{ akses?: string }> }) {
   const { akses } = await searchParams;
-  const staf = await requireStaff();
+  await requireStaff();
   const ringkas = await queryOne<{
     menunggu_bayar: number;
     verifikasi: number;
@@ -118,10 +121,9 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
         </Notice>
       )}
       <PitaSapaan
-        nama={staf.nama}
         judul="Dashboard operasional"
         inti={inti}
-        keterangan={<>Ringkasan per {formatTanggal(new Date(), true)} WIB</>}
+        keterangan={<>Data per pukul {new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(new Date())} WIB</>}
         aksi={
           <>
             <Link href="/admin/produk/tambah" className="btn-light">Tambah produk</Link>

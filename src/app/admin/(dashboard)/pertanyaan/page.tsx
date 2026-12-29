@@ -3,6 +3,9 @@ import { EmptyState, FlashMessage } from "@/components/ui/Ui";
 import { query, queryOne } from "@/lib/db";
 import { formatRupiah, formatTanggal, truncate } from "@/lib/format";
 import { type PesananKhusus, STATUS_PK, type StatusPK } from "@/lib/pesanan-khusus";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Pesanan khusus" };
 
 // Pertanyaan produk / pesanan khusus (job order) dari halaman Tentang & kontak (Wireframe P12).
 // [TAMBAHAN] Setiap pertanyaan dibuka untuk dibalas, diberi penawaran harga, dan ditindaklanjuti sampai selesai.

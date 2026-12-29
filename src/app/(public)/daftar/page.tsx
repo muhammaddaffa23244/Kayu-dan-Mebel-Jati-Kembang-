@@ -56,7 +56,7 @@ export default async function DaftarPage({ searchParams }: { searchParams: Promi
       </ActionForm>
       <p className="mt-6 text-center text-sm text-stone-600">
         Sudah punya akun?{" "}
-        <Link href={`/masuk${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="link">Masuk →</Link>
+        <Link href={`/masuk${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="link">Masuk</Link>
       </p>
     </AuthShell>
   );

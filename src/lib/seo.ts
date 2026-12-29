@@ -30,6 +30,16 @@ export function siteUrl(): string {
   return (process.env.SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 }
 
+/** Properti Search Console: GSC_PROPERTY, atau properti domain (sc-domain:) dari SITE_URL. */
+export function propertiGsc(): string {
+  if (process.env.GSC_PROPERTY) return process.env.GSC_PROPERTY.trim();
+  try {
+    return `sc-domain:${new URL(siteUrl()).hostname.replace(/^www\./, "")}`;
+  } catch {
+    return "";
+  }
+}
+
 /** Dipanggil generateMetadata & halaman sekaligus: cache() menyatukannya, cachePublik menyimpannya antar-permintaan. */
 export const getSeoByUrl = cache(
   cachePublik(async (url: string): Promise<KontenSEO | null> => {

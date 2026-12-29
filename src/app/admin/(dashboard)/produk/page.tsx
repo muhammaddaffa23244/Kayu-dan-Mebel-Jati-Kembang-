@@ -6,6 +6,9 @@ import { EmptyState, FlashMessage } from "@/components/ui/Ui";
 import { query, queryOne } from "@/lib/db";
 import { getKategoriList, type Produk } from "@/lib/data";
 import { formatRupiah } from "@/lib/format";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Daftar produk" };
 
 type Props = { searchParams: Promise<{ q?: string; kategori?: string; halaman?: string; pesan?: string; galat?: string }> };
 const PER = 20;

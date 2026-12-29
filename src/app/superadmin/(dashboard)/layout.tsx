@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import { logoutSuperadmin } from "@/actions/auth";
 import { PanelShell } from "@/components/layout/PanelShell";
@@ -6,7 +7,7 @@ import type { MenuPanel } from "@/components/layout/PanelNav";
 import { requireSuperadmin } from "@/lib/auth";
 import { kelengkapanWebsite } from "@/lib/statistik";
 
-export const metadata: Metadata = { title: "Superadmin", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: { template: "%s | Superadmin Jati Kembang", default: "Superadmin Jati Kembang" }, robots: { index: false, follow: false } };
 
 // Menu Superadmin (Owner) sesuai Wireframe S02–S06, Tabel 3.5, dan Use Case Gambar 3.5, dikelompokkan menurut tugas.
 const MENU: MenuPanel[] = [
@@ -37,7 +38,7 @@ export default async function SuperadminLayout({ children }: { children: React.R
         <>
           <p className="text-kayu-300">Produk, kategori, pesanan, perusahaan, dan konten SEO dikelola di panel operasional.</p>
           <Link href="/admin" className="mt-2 inline-flex items-center gap-1 font-semibold text-madu-300 hover:text-madu-100">
-            Buka panel operasional →
+            Buka panel operasional <Icon name="panah" className="h-4 w-4" aria-hidden />
           </Link>
         </>
       }

@@ -1,6 +1,7 @@
 import "server-only";
 import { query, queryOne } from "./db";
 import { formatTanggal } from "./format";
+import { propertiGsc } from "./seo";
 import type { StatusPesanan } from "./pesanan";
 
 /*
@@ -144,14 +145,22 @@ export async function kelengkapanWebsite(): Promise<ItemKelengkapan[]> {
     queryOne<{ logo: string | null; kontak: string | null; info_transfer_manual: string | null; google_site_verification: string | null; ga_measurement_id: string | null }>(
       "SELECT logo, kontak, info_transfer_manual, google_site_verification, ga_measurement_id FROM pengaturan_website ORDER BY id_pengaturan LIMIT 1",
     ),
-    queryOne<{ n: number }>("SELECT COUNT(*) AS n FROM layanan_pengantaran WHERE aktif = 1"),
+    queryOne<{ n: number; contoh: number }>(
+      "SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE nama_layanan ILIKE '%(contoh)%' OR estimasi ILIKE '%(contoh)%') AS contoh FROM layanan_pengantaran WHERE aktif = 1",
+    ),
   ]);
   return [
     { label: "Kontak telepon / email", siap: Boolean(p?.kontak), keterangan: "Tampil di footer dan halaman Tentang kami." },
     { label: "Rekening transfer manual", siap: Boolean(p?.info_transfer_manual), keterangan: "Tanpa rekening, opsi transfer manual tidak muncul saat pembayaran." },
-    { label: "Layanan pengantaran aktif", siap: (layanan?.n ?? 0) > 0, keterangan: "Tanpa layanan aktif, pelanggan hanya dapat memilih pickup." },
+    Number(layanan?.contoh ?? 0) > 0
+      ? { label: "Layanan pengantaran aktif", siap: false, keterangan: "Masih memakai layanan contoh dari pemasangan awal. Ganti nama, biaya, dan estimasinya dengan data asli." }
+      : { label: "Layanan pengantaran aktif", siap: Number(layanan?.n ?? 0) > 0, keterangan: "Tanpa layanan aktif, pelanggan hanya dapat memilih pickup." },
     { label: "Logo website", siap: Boolean(p?.logo), keterangan: "Dipakai di header dan data terstruktur (SEO)." },
-    { label: "Verifikasi Google Search Console", siap: Boolean(p?.google_site_verification), keterangan: "Dibutuhkan untuk data impressions & clicks." },
+    {
+      label: "Verifikasi Google Search Console",
+      siap: Boolean(p?.google_site_verification) || propertiGsc().startsWith("sc-domain:"),
+      keterangan: "Dibutuhkan untuk data tayangan dan klik dari Google.",
+    },
     { label: "Google Analytics 4", siap: Boolean(p?.ga_measurement_id), keterangan: "Mencatat kunjungan dan konversi pelanggan." },
   ];
 }

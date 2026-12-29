@@ -8,7 +8,7 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { Stars } from "@/components/ui/Ui";
 import { requireSuperadmin } from "@/lib/auth";
 import { queryOne } from "@/lib/db";
-import { formatRupiah, formatTanggal, toDateInput } from "@/lib/format";
+import { angkaDesimal, formatRupiah, rentangTanggal, toDateInput } from "@/lib/format";
 import { getLaporan } from "@/lib/laporan";
 import { LABEL_STATUS_PESANAN, type StatusPesanan } from "@/lib/pesanan";
 import {
@@ -20,12 +20,15 @@ import {
   produkTerlaris,
   ringkasUlasan,
 } from "@/lib/statistik";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: { absolute: "Dashboard | Superadmin Jati Kembang" } };
 
 const ALUR: StatusPesanan[] = ["menunggu_pembayaran", "dibayar", "disiapkan", "dikirim", "siap_diambil", "selesai"];
 
 /** "naik 12% dari Nov 2026" / "turun 8% …" / "sama dengan …" — perbandingan dengan bulan sebelumnya. */
-function perbandingan(kini: number, lalu: number, bulanLalu: string): { teks: string; arah: "naik" | "turun" | "sama" } | null {
-  if (lalu === 0) return kini > 0 ? { teks: `${bulanLalu}: belum ada pendapatan`, arah: "naik" } : null;
+function perbandingan(kini: number, lalu: number, bulanLalu: string): { teks: string; arah: "naik" | "turun" | "sama" | "tanpa" } | null {
+  if (lalu === 0) return kini > 0 ? { teks: `Belum bisa dibandingkan, ${bulanLalu} belum ada pendapatan`, arah: "tanpa" } : null;
   const persen = Math.round(((kini - lalu) / lalu) * 100);
   if (persen === 0) return { teks: `sama dengan ${bulanLalu}`, arah: "sama" };
   return { teks: `${persen > 0 ? "naik" : "turun"} ${Math.abs(persen)}% dari ${bulanLalu}`, arah: persen > 0 ? "naik" : "turun" };
@@ -33,7 +36,7 @@ function perbandingan(kini: number, lalu: number, bulanLalu: string): { teks: st
 
 // Wireframe S02 (Gambar 3.45) — ikhtisar manajemen: pendapatan, alur pesanan, akun, dan kesiapan website.
 export default async function DashboardSuperadminPage() {
-  const owner = await requireSuperadmin();
+  await requireSuperadmin();
   const now = new Date();
   const sampai = toDateInput(now);
   const dari = sampai.slice(0, 8) + "01";
@@ -72,14 +75,13 @@ export default async function DashboardSuperadminPage() {
   return (
     <div className="space-y-8">
       <PitaSapaan
-        nama={owner.nama}
         judul="Dashboard manajemen"
         inti={
           perhatian.length
             ? `${perhatian.length} hal perlu perhatian Anda, rinciannya ada di bawah.`
             : "Semua berjalan normal. Tidak ada yang menunggu keputusan Anda."
         }
-        keterangan={<>Bulan berjalan: {formatTanggal(dari)} – {formatTanggal(sampai)}</>}
+        keterangan={<>Bulan berjalan: {rentangTanggal(dari, sampai)}</>}
         aksi={
           <>
             <Link href="/admin" className="btn-light">Panel operasional</Link>
@@ -126,9 +128,11 @@ export default async function DashboardSuperadminPage() {
           <p className="mt-1 font-display text-[1.7rem] font-bold leading-tight text-madu-300">{formatRupiah(r.totalDibayar)}</p>
           {banding ? (
             <p className="mt-1 flex items-center gap-1 text-xs text-kayu-100">
-              <span aria-hidden className={banding.arah === "naik" ? "text-green-300" : banding.arah === "turun" ? "text-red-300" : ""}>
-                {banding.arah === "naik" ? "▲" : banding.arah === "turun" ? "▼" : "■"}
-              </span>
+              {banding.arah !== "tanpa" && (
+                <span aria-hidden className={banding.arah === "naik" ? "text-green-300" : banding.arah === "turun" ? "text-red-300" : ""}>
+                  {banding.arah === "naik" ? "▲" : banding.arah === "turun" ? "▼" : "■"}
+                </span>
+              )}
               {banding.teks}
             </p>
           ) : (
@@ -138,7 +142,7 @@ export default async function DashboardSuperadminPage() {
         <div className="card-pad">
           <p className="flex items-center gap-2 text-xs text-stone-500"><span className="kpi-ikon h-7 w-7" data-nada="proses"><Icon name="paket" className="h-4 w-4" aria-hidden /></span>Pesanan lunas bulan ini</p>
           <p className="mt-1 font-display text-2xl font-bold text-kayu-950">{r.jumlahPesanan}</p>
-          <p className="mt-1 text-xs text-stone-500">{r.pengantaran} diantar • {r.pickup} pickup</p>
+          <p className="mt-1 text-xs text-stone-500">{r.pengantaran} diantar, {r.pickup} diambil sendiri</p>
         </div>
         <div className="card-pad">
           <p className="flex items-center gap-2 text-xs text-stone-500"><span className="kpi-ikon h-7 w-7" data-nada="info"><Icon name="grafik" className="h-4 w-4" aria-hidden /></span>Rata-rata nilai pesanan</p>
@@ -148,10 +152,10 @@ export default async function DashboardSuperadminPage() {
         <Link href="/admin/ulasan" className="card-pad group block transition hover:-translate-y-0.5 hover:shadow-md">
           <p className="flex items-center gap-2 text-xs text-stone-500"><span className="kpi-ikon h-7 w-7" data-nada="peringatan"><Icon name="bintang" className="h-4 w-4" aria-hidden /></span>Kepuasan pelanggan</p>
           <p className="mt-1 flex items-center gap-2 font-display text-2xl font-bold text-kayu-950">
-            {ulasan.rata ? ulasan.rata.toFixed(1) : "–"}
+            {ulasan.rata ? angkaDesimal(ulasan.rata) : "–"}
             {ulasan.rata ? <Stars value={ulasan.rata} /> : null}
           </p>
-          <p className="mt-1 text-xs text-stone-500 group-hover:text-kayu-800">{ulasan.total} ulasan • lihat semua</p>
+          <p className="mt-1 text-xs text-stone-500 group-hover:text-kayu-800">Dari {ulasan.total} ulasan. Lihat semua</p>
         </Link>
       </section>
 

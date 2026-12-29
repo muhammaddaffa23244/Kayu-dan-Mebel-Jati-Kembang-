@@ -15,6 +15,38 @@ export function formatTanggal(value: Date | string | null | undefined, withTime 
   }).format(d);
 }
 
+/** "Selasa, 29 Desember 2026" (WIB), untuk judul tanggal di panel. */
+export function hariTanggal(value: Date = new Date()): string {
+  return new Intl.DateTimeFormat("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  }).format(value);
+}
+
+/** Rentang tanggal ringkas (WIB): "1–29 Desember 2026", "28 November – 29 Desember 2026". */
+export function rentangTanggal(dari: Date | string, sampai: Date | string): string {
+  const bagian = (v: Date | string) => {
+    const d = typeof v === "string" ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v}T12:00:00+07:00` : v) : v;
+    const p = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).formatToParts(d);
+    const ambil = (t: string) => p.find((x) => x.type === t)?.value ?? "";
+    return { hari: ambil("day"), bulan: ambil("month"), tahun: ambil("year") };
+  };
+  const a = bagian(dari);
+  const b = bagian(sampai);
+  if (a.tahun !== b.tahun) return `${a.hari} ${a.bulan} ${a.tahun} – ${b.hari} ${b.bulan} ${b.tahun}`;
+  if (a.bulan !== b.bulan) return `${a.hari} ${a.bulan} – ${b.hari} ${b.bulan} ${b.tahun}`;
+  if (a.hari !== b.hari) return `${a.hari}–${b.hari} ${b.bulan} ${b.tahun}`;
+  return `${b.hari} ${b.bulan} ${b.tahun}`;
+}
+
+/** 4.5 → "4,5" (format angka Indonesia, satu angka di belakang koma). */
+export function angkaDesimal(n: number): string {
+  return n.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
 /** yyyy-mm-dd untuk input type="date" (zona waktu WIB). */
 export function toDateInput(value: Date | string | null | undefined): string {
   if (!value) return "";

@@ -1,6 +1,6 @@
 import "server-only";
 import { getPengaturan } from "./data";
-import { siteUrl } from "./seo";
+import { propertiGsc, siteUrl } from "./seo";
 
 /*
  * [TAMBAHAN] Pemeriksaan koneksi Google Search Console & Google Analytics 4 untuk panel Admin/Superadmin.
@@ -22,13 +22,15 @@ async function ambil(url: string): Promise<{ status: number; teks: string } | nu
 }
 
 export function tautanGoogle(base = siteUrl()) {
-  const properti = encodeURIComponent(`${base}/`);
+  // resource_id harus sama dengan properti yang diverifikasi (properti domain: sc-domain:jatikembang.my.id)
+  const properti = encodeURIComponent(propertiGsc() || `${base}/`);
+  const halaman = encodeURIComponent(`${base}/`);
   return {
     searchConsole: `https://search.google.com/search-console?resource_id=${properti}`,
     sitemapGsc: `https://search.google.com/search-console/sitemaps?resource_id=${properti}`,
     analytics: "https://analytics.google.com/analytics/web/",
-    richResults: `https://search.google.com/test/rich-results?url=${properti}`,
-    pageSpeed: `https://pagespeed.web.dev/analysis?url=${properti}`,
+    richResults: `https://search.google.com/test/rich-results?url=${halaman}`,
+    pageSpeed: `https://pagespeed.web.dev/analysis?url=${halaman}`,
     inspeksi: (url: string) => `https://search.google.com/search-console/inspect?resource_id=${properti}&id=${encodeURIComponent(url)}`,
   };
 }
@@ -55,8 +57,11 @@ export async function cekKoneksiGoogle(): Promise<{ base: string; publik: boolea
 
   const kode = p.google_site_verification;
   const tagAda = Boolean(kode) && html.includes('name="google-site-verification"') && html.includes(`content="${kode}"`);
+  const viaDns = propertiGsc().startsWith("sc-domain:");
   item.push(
-    !kode
+    !kode && viaDns
+      ? { kunci: "gsc", judul: "Verifikasi Search Console", nada: "ok", ket: `Properti domain ${propertiGsc().slice(10)} diverifikasi lewat data DNS, jadi tag HTML tidak diperlukan.`, tautan: { href: t.searchConsole, label: "Buka Search Console" } }
+      : !kode
       ? { kunci: "gsc", judul: "Tag verifikasi Search Console", nada: "perlu", ket: "Kode verifikasi belum diisi di Pengaturan website.", tautan: { href: t.searchConsole, label: "Buka Search Console" } }
       : tagAda
         ? { kunci: "gsc", judul: "Tag verifikasi Search Console", nada: "ok", ket: "Tag terpasang di beranda. Tekan Verifikasi di Search Console bila belum.", tautan: { href: t.searchConsole, label: "Buka Search Console" } }

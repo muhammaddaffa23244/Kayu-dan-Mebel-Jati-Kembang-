@@ -69,7 +69,7 @@ export function GrafikCatatanHarian({ baris }: { baris: BarisHarian[] }) {
           <div className="flex text-[11px] font-medium text-stone-600">
             <span style={{ width: `${100 - lebarSesudah}%` }} className="pl-1">Sebelum SEO</span>
             <span style={{ width: `${lebarSesudah}%` }} className="border-l-2 border-dashed border-kayu-400 pl-2 text-kayu-800">
-              Sesudah SEO<span className="hidden sm:inline"> · konten dipublikasikan 12 Jan</span>
+              Sesudah SEO<span className="hidden sm:inline"> (konten terbit 12 Jan)</span>
             </span>
           </div>
           <div className="relative mt-1 h-48 border-b border-kayu-300">

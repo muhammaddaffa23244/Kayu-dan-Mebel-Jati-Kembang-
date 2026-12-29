@@ -16,7 +16,7 @@ import {
   type RingkasGsc,
 } from "./google-inti";
 import { bacaAkunTerhubung } from "./google-hubung";
-import { siteUrl } from "./seo";
+import { propertiGsc, siteUrl } from "./seo";
 
 /*
  * [TAMBAHAN] Mengambil angka asli Google Search Console & Google Analytics 4 untuk panel Admin/Superadmin.
@@ -41,14 +41,6 @@ export function hariIniJakarta(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
 }
 
-function propertiGsc(): string {
-  if (process.env.GSC_PROPERTY) return process.env.GSC_PROPERTY.trim();
-  try {
-    return `sc-domain:${new URL(siteUrl()).hostname.replace(/^www\./, "")}`;
-  } catch {
-    return "";
-  }
-}
 const propertiGa4 = () => (process.env.GA4_PROPERTY_ID || "569459823").trim();
 
 class GalatGoogle extends Error {}
@@ -120,7 +112,7 @@ async function kirim(url: string, token: string, body: object, layanan: string):
   } catch {
     throw new GalatGoogle(`${layanan} tidak menjawab. Coba lagi nanti.`);
   }
-  if (res.status === 401 || res.status === 403) throw new GalatGoogle(`Akun yang terhubung belum punya akses ke ${layanan}. Hubungkan akun Google pemilik properti.`);
+  if (res.status === 401 || res.status === 403) throw new GalatGoogle(`Akun Google yang terhubung tidak punya akses ke properti ${layanan}. Hubungkan ulang memakai akun pemilik properti.`);
   if (res.status === 404) throw new GalatGoogle(`Properti ${layanan} tidak ditemukan. Periksa pengaturan properti.`);
   if (!res.ok) throw new GalatGoogle(`${layanan} sedang bermasalah (kode ${res.status}). Coba lagi nanti.`);
   return res.json();

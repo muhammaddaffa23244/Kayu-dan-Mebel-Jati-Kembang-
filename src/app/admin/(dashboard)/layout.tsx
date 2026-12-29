@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import { logoutAdmin, logoutSuperadmin } from "@/actions/auth";
 import { PanelShell } from "@/components/layout/PanelShell";
@@ -6,7 +7,7 @@ import type { MenuPanel } from "@/components/layout/PanelNav";
 import { requireStaff } from "@/lib/auth";
 import { queryOne } from "@/lib/db";
 
-export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: { template: "%s | Admin Jati Kembang", default: "Admin Jati Kembang" }, robots: { index: false, follow: false } };
 
 // Menu Admin (Karyawan) sesuai Wireframe A02–A10 dan Tabel 3.4, dikelompokkan menurut tugas.
 // "Akun saya" ada di kartu akun (bawah sidebar) dan avatar di bilah atas, bukan di daftar menu.
@@ -48,7 +49,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       extra={
         owner ? (
           <Link href="/superadmin" className="flex items-center justify-between gap-2 font-semibold text-madu-300 hover:text-madu-100">
-            ← Kembali ke Superadmin
+            <span className="inline-flex items-center gap-1"><Icon name="panah" className="h-4 w-4 rotate-180" aria-hidden /> Kembali ke Superadmin</span>
           </Link>
         ) : undefined
       }

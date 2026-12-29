@@ -21,6 +21,9 @@ import {
   LABEL_STATUS_PESANAN,
 } from "@/lib/pesanan";
 import { getPembayaranBermasalah, getPesananById, getUlasanPesanan } from "@/lib/pesanan-data";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Detail pesanan" };
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ pesan?: string; galat?: string }> };
 
@@ -67,7 +70,7 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin/pesanan" className="text-sm text-stone-500 hover:underline">← Daftar pesanan</Link>
+        <Link href="/admin/pesanan" className="inline-flex items-center gap-1 text-sm text-stone-500 hover:underline"><Icon name="panah" className="h-4 w-4 rotate-180" aria-hidden /> Daftar pesanan</Link>
         <h1 className="h-page mt-1">Detail pesanan &amp; pemenuhan</h1>
       </div>
       <FlashMessage pesan={sp.pesan} galat={sp.galat} />
@@ -142,11 +145,11 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
             </div>
           </div>
           <div className="md:text-right">
-            <p>Subtotal {formatRupiah(subtotal)} • biaya pengantaran {formatRupiah(p.biaya_pengiriman)}</p>
+            <p>Subtotal {formatRupiah(subtotal)}, biaya pengantaran {formatRupiah(p.biaya_pengiriman)}</p>
             <p className="font-bold">Total {formatRupiah(p.total_harga)}</p>
             {p.status_pembayaran === "lunas" && (
               <Link href={`/invoice/${p.kode_pesanan}`} target="_blank" className="btn-outline btn-sm mt-2">
-                <Icon name="struk" className="h-4 w-4" /> Invoice pelanggan ↗
+                <Icon name="struk" className="h-4 w-4" /> Invoice pelanggan
               </Link>
             )}
           </div>
@@ -189,7 +192,7 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
         )}
         {p.bukti_transfer && (
           <p className="mt-3 text-sm">
-            Bukti transfer: <a href={`/admin/bukti/${encodeURIComponent(p.bukti_transfer)}`} target="_blank" className="link">Lihat bukti ↗</a>
+            Bukti transfer: <a href={`/admin/bukti/${encodeURIComponent(p.bukti_transfer)}`} target="_blank" className="link">Lihat bukti<span className="sr-only"> (tab baru)</span></a>
           </p>
         )}
         {p.status_pembayaran === "menunggu_verifikasi" && (

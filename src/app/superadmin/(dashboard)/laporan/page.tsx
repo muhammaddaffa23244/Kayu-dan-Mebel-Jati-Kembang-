@@ -4,7 +4,7 @@ import { GrafikPendapatan } from "@/components/panel/GrafikPendapatan";
 import { PrintButton } from "@/components/ui/PrintButton";
 import { PilihTanggal } from "@/components/ui/PilihTanggal";
 import { Badge, Notice } from "@/components/ui/Ui";
-import { formatRupiah, formatTanggal, toDateInput } from "@/lib/format";
+import { formatRupiah, formatTanggal, rentangTanggal, toDateInput } from "@/lib/format";
 import { getLaporan, periodeValid } from "@/lib/laporan";
 import { LABEL_PENGIRIMAN, LABEL_STATUS_PENGIRIMAN, LABEL_STATUS_PESANAN } from "@/lib/pesanan";
 import { pendapatanHarian, pendapatanPerBulan, produkTerlaris } from "@/lib/statistik";
@@ -88,7 +88,7 @@ export default async function LaporanPage({ searchParams }: Props) {
             </div>
           </div>
 
-          <p className="text-sm text-stone-600">Periode tanggal bayar: {formatTanggal(periode.dari)} – {formatTanggal(periode.sampai)}</p>
+          <p className="text-sm text-stone-600">Periode tanggal bayar: {rentangTanggal(periode.dari, periode.sampai)}</p>
 
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {[
@@ -143,7 +143,7 @@ export default async function LaporanPage({ searchParams }: Props) {
                       </tr>
                     ))}
                     <tr className="font-bold">
-                      <td>TOTAL</td>
+                      <td>Total</td>
                       <td className="ujung">{data.ringkasan.jumlahPesanan} dibayar</td>
                       <td data-label="Produk" className="text-right">{formatRupiah(data.ringkasan.penjualanProduk)}</td>
                       <td data-label="Biaya antar" className="ujung text-right">{formatRupiah(data.ringkasan.totalOngkir)}</td>

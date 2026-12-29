@@ -1,5 +1,8 @@
 ﻿import { getKategoriList } from "@/lib/data";
 import { ProdukForm } from "../ProdukForm";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Tambah produk" };
 
 export default async function TambahProdukPage() {
   const kategori = await getKategoriList();

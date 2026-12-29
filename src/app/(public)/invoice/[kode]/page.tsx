@@ -42,14 +42,15 @@ export default async function InvoicePage({ params }: { params: Promise<{ kode: 
           <div className="flex items-start gap-3">
             <Image src="/brand/logo-gelap.png" alt="" width={48} height={48} className="h-12 w-12 shrink-0" />
             <div>
-              <p className="text-lg font-bold uppercase">{perusahaan?.nama_perusahaan ?? "Jati Kembang"} / Invoice</p>
+              <p className="text-lg font-bold">{perusahaan?.nama_perusahaan ?? "Jati Kembang"}</p>
               <p className="max-w-md text-xs text-stone-500">{perusahaan?.alamat}</p>
             </div>
           </div>
           <div className="text-right">
+            <p className="text-xs text-stone-500">Nomor invoice</p>
             <p className="text-xl font-bold">{kodeInvoice(p.kode_pesanan)}</p>
-            <p className="text-sm text-stone-600">Pesanan {p.kode_pesanan} • {formatTanggal(p.tanggal_pesanan)}</p>
-            <Badge status="lunas">Pembayaran berhasil / lunas</Badge>
+            <p className="text-sm text-stone-600">Pesanan {p.kode_pesanan}, {formatTanggal(p.tanggal_pesanan)}</p>
+            <Badge status="lunas">Lunas</Badge>
           </div>
         </header>
 

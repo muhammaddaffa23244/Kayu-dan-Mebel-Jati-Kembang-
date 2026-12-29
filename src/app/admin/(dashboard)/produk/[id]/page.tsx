@@ -2,6 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getKategoriList, getProdukById } from "@/lib/data";
 import { ProdukForm } from "../ProdukForm";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Ubah produk" };
 
 export default async function UbahProdukPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

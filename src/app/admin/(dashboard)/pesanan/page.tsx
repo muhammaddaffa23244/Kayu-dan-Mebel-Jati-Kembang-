@@ -11,6 +11,9 @@ import {
   type StatusPembayaran,
   type StatusPesanan,
 } from "@/lib/pesanan";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Daftar pesanan" };
 
 type Props = {
   searchParams: Promise<{ q?: string; status?: string; bayar?: string; terima?: string; dari?: string; sampai?: string }>;

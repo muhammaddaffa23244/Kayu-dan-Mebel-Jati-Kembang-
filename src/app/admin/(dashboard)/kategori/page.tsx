@@ -5,6 +5,9 @@ import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Icon } from "@/components/ui/Icon";
 import { FlashMessage } from "@/components/ui/Ui";
 import { query } from "@/lib/db";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Kategori produk" };
 
 type Props = { searchParams: Promise<{ q?: string; ubah?: string; pesan?: string; galat?: string }> };
 

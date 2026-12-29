@@ -68,7 +68,7 @@ export default async function KeranjangPage() {
                 </li>
               ))}
             </ul>
-            <Link href="/katalog" className="btn-outline mt-4">← Lanjut belanja</Link>
+            <Link href="/katalog" className="btn-outline mt-4"><Icon name="panah" className="h-4 w-4 rotate-180" aria-hidden /> Lanjut belanja</Link>
           </section>
 
           <aside className="card h-fit p-5 lg:sticky lg:top-36">

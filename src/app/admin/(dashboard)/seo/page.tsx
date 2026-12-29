@@ -10,6 +10,9 @@ import { query } from "@/lib/db";
 import { formatTanggal } from "@/lib/format";
 import { getHalamanStatis } from "@/lib/seo";
 import { susunDrafSeoBaru } from "@/lib/seo-draf";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Konten SEO" };
 
 type Props = { searchParams: Promise<{ q?: string; target?: string; pesan?: string; galat?: string; periode?: string }> };
 

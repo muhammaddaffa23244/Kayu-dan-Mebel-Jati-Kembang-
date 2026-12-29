@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { EmptyState, Stars } from "@/components/ui/Ui";
 import { query, queryOne } from "@/lib/db";
-import { formatTanggal } from "@/lib/format";
+import { angkaDesimal, formatTanggal } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Ulasan pelanggan" };
 
@@ -59,7 +59,7 @@ export default async function UlasanAdminPage({ searchParams }: Props) {
       <section className="grid gap-4 md:grid-cols-[220px_1fr]">
         <div className="card-pad flex flex-col items-center justify-center text-center">
           <p className="text-xs text-stone-500">Rata-rata rating</p>
-          <p className="mt-1 font-display text-4xl text-kayu-900">{ringkas?.rata ? ringkas.rata.toFixed(1) : "–"}</p>
+          <p className="mt-1 font-display text-4xl text-kayu-900">{ringkas?.rata ? angkaDesimal(ringkas.rata) : "–"}</p>
           {ringkas?.rata ? <Stars value={ringkas.rata} className="mt-1" /> : null}
           <p className="mt-1 text-xs text-stone-500">{total} ulasan</p>
         </div>
