@@ -1,6 +1,7 @@
 import { Icon } from "@/components/ui/Icon";
 import { bacaCatatanHarian } from "@/lib/catatan-harian";
 import { ringkasFase, type BarisHarian, type RingkasFase } from "@/lib/google-inti";
+import { FilterHarian } from "./FilterHarian";
 import { GrafikCatatanHarian } from "./GrafikCatatanHarian";
 
 /*
@@ -10,7 +11,6 @@ import { GrafikCatatanHarian } from "./GrafikCatatanHarian";
 
 const bil = (n: number) => n.toLocaleString("id-ID");
 const desimal = (n: number) => n.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const tglPanjang = (t: string) => new Date(`${t}T00:00:00Z`).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 /** Detik menjadi "1 mnt 05 dtk" (lama kunjungan). */
 const lama = (detik: number) => {
   const d = Math.round(detik);
@@ -122,44 +122,11 @@ export async function CatatanHarian({ aksiAmbil, hrefCsv }: { aksiAmbil?: React.
           <h3 className="text-sm font-semibold text-kayu-900">Sebelum vs sesudah (otomatis)</h3>
           <p className="mt-0.5 text-xs text-stone-500">
             Rata-rata per hari dari hari yang sudah tercatat, agar adil walau jumlah harinya belum sama. Posisi ditimbang dengan tayangan;
-            angka posisi yang turun berarti halaman naik di hasil Google. Jumlah total per hari ada di CSV.
+            angka posisi yang turun berarti halaman naik di hasil Google. Angka tiap hari ada di bagian Lihat per hari dan di CSV.
           </p>
           <div className="mt-2"><Banding baris={baris} /></div>
         </div>
-        {baris.length > 0 && (
-          <details className="text-sm">
-            <summary className="cursor-pointer select-none py-1 text-xs font-semibold text-kayu-800 hover:underline pointer-coarse:py-2.5">
-              Lihat tabel per hari ({baris.length} hari)
-            </summary>
-            <div className="table-wrap mt-2 max-h-96 overflow-y-auto overscroll-contain">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Tanggal</th><th>Fase</th><th className="text-right">Tayangan</th><th className="text-right">Klik</th>
-                    <th className="text-right">Posisi</th><th className="text-right">Sesi Google</th><th className="text-right">Pengguna</th>
-                    <th className="text-right">Halaman dibuka</th><th className="text-right">Lama kunjungan</th><th>Data</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {baris.map((b) => (
-                    <tr key={b.tanggal}>
-                      <td className="whitespace-nowrap">{tglPanjang(b.tanggal)}</td>
-                      <td>{b.fase === "sebelum" ? "Sebelum" : "Sesudah"}</td>
-                      <td className="text-right tabular-nums">{bil(b.tayangan)}</td>
-                      <td className="text-right tabular-nums">{bil(b.klik)}</td>
-                      <td className="text-right tabular-nums">{b.tayangan > 0 ? desimal(b.posisi) : "-"}</td>
-                      <td className="text-right tabular-nums">{bil(b.sesiOrganik)}</td>
-                      <td className="text-right tabular-nums">{bil(b.pengguna)}</td>
-                      <td className="text-right tabular-nums">{bil(b.event.page_view)}</td>
-                      <td className="whitespace-nowrap text-right tabular-nums">{b.sesi > 0 ? lama(b.durasi / b.sesi) : "-"}</td>
-                      <td>{b.final ? "Final" : <span className="text-amber-700">Sementara</span>}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </details>
-        )}
+        {baris.length > 0 && <FilterHarian baris={baris} />}
       </div>
     </section>
   );
