@@ -36,18 +36,20 @@ export default async function DaftarPage({ searchParams }: { searchParams: Promi
           <input id="no_hp" name="no_hp" type="tel" autoComplete="tel" required placeholder="08xxxxxxxxxx" className="input" />
           <FieldError name="no_hp" />
         </div>
-        <div className="sm:col-span-2">
-          <label htmlFor="alamat" className="label">Alamat lengkap *</label>
-          <textarea id="alamat" name="alamat" rows={3} autoComplete="street-address" required placeholder="Nama jalan, RT/RW, kelurahan, kecamatan, kota" className="input" />
-          <FieldError name="alamat" />
-          <p className="hint">Dipakai sebagai alamat pengantaran tersimpan; dapat diubah di Akun saya.</p>
+        {/* Alamat dan kode pos satu baris, supaya formulir tidak memanjang seperti sebelumnya. */}
+        <div className="grid gap-4 sm:col-span-2 sm:grid-cols-[1fr_7.5rem]">
+          <div>
+            <label htmlFor="alamat" className="label">Alamat lengkap *</label>
+            <textarea id="alamat" name="alamat" rows={2} autoComplete="street-address" required placeholder="Jalan, RT/RW, kelurahan, kecamatan, kota" className="input" />
+            <FieldError name="alamat" />
+          </div>
+          <div>
+            <label htmlFor="kode_pos" className="label">Kode pos *</label>
+            <input id="kode_pos" name="kode_pos" inputMode="numeric" pattern="[0-9]{5}" maxLength={5} autoComplete="postal-code" required placeholder="5 digit" className="input" />
+            <FieldError name="kode_pos" />
+          </div>
+          <p className="hint -mt-2 sm:col-span-2">Dipakai untuk pengantaran pesanan. Bisa diubah nanti di Akun saya.</p>
         </div>
-        <div>
-          <label htmlFor="kode_pos" className="label">Kode pos *</label>
-          <input id="kode_pos" name="kode_pos" inputMode="numeric" pattern="[0-9]{5}" maxLength={5} autoComplete="postal-code" required placeholder="5 digit" className="input" />
-          <FieldError name="kode_pos" />
-        </div>
-        <div className="hidden sm:block" />
         <PasswordBaru />
         <div className="sm:col-span-2">
           <SubmitButton className="btn-dark btn-lg w-full" pendingText="Membuat akun…">Buat akun</SubmitButton>

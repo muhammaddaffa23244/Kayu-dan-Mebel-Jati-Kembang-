@@ -37,7 +37,7 @@ export async function AuthShell({
 
   return (
     <div className="container-page py-6 md:py-12">
-      <div className={`mx-auto grid max-w-5xl overflow-clip rounded-[1.75rem] border border-kayu-100 bg-white shadow-serat-lg ${foto.length ? "md:grid-cols-[0.95fr_1.05fr]" : ""}`}>
+      <div className={`mx-auto grid max-w-5xl overflow-clip rounded-[1.75rem] border border-kayu-100 bg-white shadow-serat-lg ${foto.length ? "md:grid-cols-[1fr_1.05fr]" : ""}`}>
         {foto.length > 0 && (
           <>
             <aside className="relative hidden bg-kayu-950 text-kayu-50 md:block">

@@ -14,7 +14,7 @@ export function PanelFotoMasuk({ foto, ringkas = false, children }: { foto: Foto
   if (!kini) return null;
 
   return (
-    <div className={`panel-foto-masuk relative overflow-hidden bg-kayu-900 ${ringkas ? "h-36" : "h-full min-h-[34rem]"}`}>
+    <div className={`panel-foto-masuk relative overflow-hidden bg-kayu-900 ${ringkas ? "h-36" : "h-full min-h-[30rem]"}`}>
       {foto.map((f, i) => (
         <Image
           key={f.slug}

@@ -1089,6 +1089,22 @@ html::-webkit-scrollbar-track {
     transform: rotate(-16deg) translateY(-6px);
   }
 }
+/* Edge dan Chrome Windows menambah ikon mata bawaan: disembunyikan supaya hanya ada satu tombol mata milik kita. */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ganti-mata {
+    animation: ganti-mata 0.18s ease-out;
+  }
+}
+@keyframes ganti-mata {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
 /* Halaman masuk & daftar: label harga berayun sekali tiap kali pembeli memilih foto lain. */
 @media (prefers-reduced-motion: no-preference) {
   .ayun-label {

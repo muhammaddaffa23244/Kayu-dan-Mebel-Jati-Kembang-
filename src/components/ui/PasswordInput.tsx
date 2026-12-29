@@ -86,12 +86,24 @@ export function PasswordInput({
         />
         <button
           type="button"
-          onClick={() => setLihat((v) => !v)}
+          // Fokus dan posisi kursor tetap di kolom password, jadi pengguna bisa langsung lanjut mengetik.
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            setLihat((v) => !v);
+            const el = ref.current;
+            if (el && document.activeElement !== el) {
+              el.focus();
+              const akhir = el.value.length;
+              requestAnimationFrame(() => el.setSelectionRange(akhir, akhir));
+            }
+          }}
           aria-label={lihat ? "Sembunyikan password" : "Tampilkan password"}
+          aria-controls={id}
           aria-pressed={lihat}
-          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-stone-500 hover:text-kayu-800"
+          title={lihat ? "Sembunyikan password" : "Tampilkan password"}
+          className="tombol-mata absolute inset-y-1 right-1 flex w-10 items-center justify-center rounded-lg text-stone-500 transition-colors hover:bg-kayu-50 hover:text-kayu-900 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-madu-500 active:scale-95"
         >
-          <Icon name={lihat ? "mataTutup" : "mata"} className="h-5 w-5" />
+          <Icon key={lihat ? "tutup" : "buka"} name={lihat ? "mataTutup" : "mata"} className="ganti-mata h-5 w-5" />
         </button>
       </div>
       {capsLock && (
