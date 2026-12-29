@@ -36,7 +36,7 @@ export async function AuthShell({
   ] as const;
 
   return (
-    <div className="container-page py-6 md:py-12">
+    <div className="container-page py-6 md:py-10">
       <div className={`mx-auto grid max-w-5xl overflow-clip rounded-[1.75rem] border border-kayu-100 bg-white shadow-serat-lg ${foto.length ? "md:grid-cols-[1fr_1.05fr]" : ""}`}>
         {foto.length > 0 && (
           <>
@@ -79,10 +79,9 @@ export async function AuthShell({
               ),
             )}
           </nav>
-          <h1 className="h-page mt-7">{judul}</h1>
+          <h1 className="h-page mt-6">{judul}</h1>
           <p className="mt-1 text-sm text-stone-600">{subjudul}</p>
           <div className="mt-6">{children}</div>
-          <p className="mt-8 border-t border-kayu-100 pt-5 text-xs text-stone-500">Jati Kembang, Kota Madiun. Mengurus kayu jati sejak 2004.</p>
         </div>
       </div>
     </div>

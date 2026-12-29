@@ -1105,6 +1105,30 @@ input[type="password"]::-ms-clear {
     transform: scale(0.7);
   }
 }
+/* Formulir daftar: langkah yang baru dibuka muncul pelan dari samping. */
+@media (prefers-reduced-motion: no-preference) {
+  .langkah-masuk {
+    animation: langkah-masuk 0.25s ease-out;
+  }
+}
+@keyframes langkah-masuk {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+/* Formulir daftar: langkah yang baru dibuka muncul pelan dari samping. */
+@media (prefers-reduced-motion: no-preference) {
+  .langkah-masuk:not([hidden]) {
+    animation: langkah-masuk 0.25s ease-out;
+  }
+}
+@keyframes langkah-masuk {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
 /* Halaman masuk & daftar: label harga berayun sekali tiap kali pembeli memilih foto lain. */
 @media (prefers-reduced-motion: no-preference) {
   .ayun-label {
