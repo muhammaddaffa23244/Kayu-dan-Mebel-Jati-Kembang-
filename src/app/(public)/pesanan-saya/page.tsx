@@ -27,6 +27,7 @@ import {
   type StatusPesanan,
 } from "@/lib/pesanan";
 import { getPembayaranBermasalah, getPesananPelanggan } from "@/lib/pesanan-data";
+import { PopupDetail } from "./PopupDetail";
 import { KomentarUlasan, RatingInput } from "./RatingInput";
 
 export const metadata: Metadata = { title: "Pesanan saya & ulasan", robots: { index: false } };
@@ -96,8 +97,10 @@ export default async function PesananSayaPage({ searchParams }: Props) {
   const perusahaan = detail?.status_pesanan === "siap_diambil" ? kantor : null;
   const sisaUlasan = detail ? detail.items.filter((i) => !ulasanPer.has(i.id_produk)).length : 0;
 
-  const linkDetail = (kode: string, hash = "detail") =>
-    `/pesanan-saya?kode=${kode}${filter !== "semua" ? `&filter=${filter}` : ""}#${hash}`;
+  const linkDetail = (kode: string, hash?: string) =>
+    `/pesanan-saya?kode=${kode}${filter !== "semua" ? `&filter=${filter}` : ""}${hash ? `#${hash}` : ""}`;
+  // Menutup popup kembali ke daftar dengan filter yang sama.
+  const urlTutup = filter === "semua" ? "/pesanan-saya" : `/pesanan-saya?filter=${filter}`;
 
   return (
     <div className="container-page py-8">
@@ -195,14 +198,14 @@ export default async function PesananSayaPage({ searchParams }: Props) {
                       {tagihanTerbuka(d) ? "Lanjutkan pembayaran" : "Bayar sekarang"}
                     </Link>
                   ) : d.status_pesanan === "dikirim" ? (
-                    <Link href={linkDetail(d.kode_pesanan, "konfirmasi")} className="btn-accent btn-sm">Konfirmasi diterima</Link>
+                    <Link href={linkDetail(d.kode_pesanan, "konfirmasi")} scroll={false} className="btn-accent btn-sm">Konfirmasi diterima</Link>
                   ) : belumDiulas > 0 ? (
-                    <Link href={linkDetail(d.kode_pesanan, "ulasan")} className="btn-accent btn-sm">
+                    <Link href={linkDetail(d.kode_pesanan, "ulasan")} scroll={false} className="btn-accent btn-sm">
                       <Icon name="bintang" className="h-4 w-4" /> Beri ulasan
                     </Link>
                   ) : null}
-                  <Link href={linkDetail(d.kode_pesanan)} className="btn-outline btn-sm" aria-current={dipilih ? "true" : undefined}>
-                    {dipilih ? "Sedang dilihat" : "Lihat detail"}
+                  <Link href={linkDetail(d.kode_pesanan)} scroll={false} className="btn-outline btn-sm" aria-haspopup="dialog" aria-current={dipilih ? "true" : undefined}>
+                    Lihat detail
                   </Link>
                 </div>
               </li>
@@ -214,13 +217,24 @@ export default async function PesananSayaPage({ searchParams }: Props) {
       {sp.kode && !detail && <div className="mt-6"><Notice tone="bahaya">Pesanan tidak ditemukan.</Notice></div>}
 
       {detail && (
-        <section id="detail" className="card mt-8 p-6" aria-labelledby="judul-detail">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <h2 id="judul-detail" className="font-display text-xl font-bold">Detail {detail.kode_pesanan}</h2>
+        <PopupDetail
+          // Kunci ikut berubah setelah "Konfirmasi diterima", supaya popup terbuka ulang tepat di bagian ulasan.
+          key={`${detail.kode_pesanan}-${sp.diterima ?? ""}-${sp.gagal ?? ""}`}
+          urlTutup={urlTutup}
+          judul={
+            <>
+              Detail {detail.kode_pesanan}
               <Badge status={detail.status_pesanan}>{LABEL_STATUS_PESANAN[detail.status_pesanan]}</Badge>
-            </div>
-            <div className="flex flex-wrap gap-2">
+            </>
+          }
+          keterangan={
+            <>
+              Dipesan {formatTanggal(detail.tanggal_pesanan)}. Pembayaran: {LABEL_STATUS_PEMBAYARAN[detail.status_pembayaran]}
+              {detail.metode_pembayaran ? ` (${LABEL_METODE_PEMBAYARAN[detail.metode_pembayaran]})` : ""}
+            </>
+          }
+          aksi={
+            <>
               {detail.status_pesanan === "menunggu_pembayaran" && (
                 <Link href={`/pembayaran/${detail.kode_pesanan}`} className="btn-accent btn-sm">
                   {tagihanTerbuka(detail) ? "Lanjutkan pembayaran" : "Bayar sekarang"}
@@ -230,12 +244,9 @@ export default async function PesananSayaPage({ searchParams }: Props) {
               {detail.status_pembayaran === "lunas" && (
                 <Link href={`/invoice/${detail.kode_pesanan}`} className="btn-outline btn-sm"><Icon name="struk" className="h-4 w-4" /> Lihat invoice</Link>
               )}
-            </div>
-          </div>
-          <p className="mt-1 text-sm text-stone-600">
-            Dipesan {formatTanggal(detail.tanggal_pesanan)} • Status pembayaran: {LABEL_STATUS_PEMBAYARAN[detail.status_pembayaran]}
-            {detail.metode_pembayaran ? ` (${LABEL_METODE_PEMBAYARAN[detail.metode_pembayaran]})` : ""}
-          </p>
+            </>
+          }
+        >
 
           {danaBermasalah.map((d) => (
             <div key={d.id} className="mt-4">
@@ -392,7 +403,7 @@ export default async function PesananSayaPage({ searchParams }: Props) {
               </div>
             )}
           </div>
-        </section>
+        </PopupDetail>
       )}
     </div>
   );

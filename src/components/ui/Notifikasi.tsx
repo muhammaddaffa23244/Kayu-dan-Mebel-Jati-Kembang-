@@ -112,16 +112,32 @@ export function Notifikasi({
     return () => document.removeEventListener("visibilitychange", ubah);
   }, []);
 
+  // Wadah notifikasi berada di "lapisan teratas" browser (popover) supaya tetap terlihat di atas popup
+  // (detail pesanan, lihat cepat produk). Setiap kabar baru menaikkannya lagi ke atas popup yang sedang terbuka.
+  const wadah = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = wadah.current;
+    if (!el || typeof el.showPopover !== "function") return;
+    try {
+      if (el.matches(":popover-open")) el.hidePopover();
+      el.showPopover();
+    } catch {
+      // Browser lama: wadah tetap tampil sebagai elemen biasa (fixed, z-70).
+    }
+  }, [items.length]);
+
   return (
     <AdaNotifikasi.Provider value={true}>
       {children}
       <section
+        ref={wadah}
+        popover="manual"
         aria-label="Notifikasi"
         aria-live="polite"
         data-jeda={jeda || undefined}
         data-posisi={posisi}
-        className={`wadah-notif pointer-events-none fixed inset-x-0 z-[70] flex flex-col items-center px-3 sm:inset-x-auto sm:right-5 sm:items-end sm:px-0 ${
-          posisi === "atas" ? "top-16 sm:top-[4.5rem]" : "bottom-0 sm:bottom-5"
+        className={`wadah-notif pointer-events-none fixed inset-x-0 z-[70] m-0 flex h-auto w-auto flex-col items-center overflow-visible border-0 bg-transparent px-3 py-0 sm:inset-x-auto sm:right-5 sm:items-end sm:px-0 ${
+          posisi === "atas" ? "top-16 bottom-auto sm:top-[4.5rem]" : "top-auto bottom-0 sm:bottom-5"
         }`}
       >
         {items.map((i) => (

@@ -906,6 +906,126 @@ html::-webkit-scrollbar-track {
 .dialog-produk::backdrop {
   background: rgb(28 18 10 / 0.58);
 }
+/* Popup detail pesanan (Pesanan saya): kepala tetap di atas, isi bergulir di dalam popup.
+   HP: lembar dari bawah selebar layar. Tablet & laptop: kartu di tengah. */
+.dialog-pesanan {
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100dvh - 1.5rem);
+  border: 0;
+  border-radius: 1.5rem 1.5rem 0 0;
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+  color: inherit;
+  box-shadow: 0 -20px 60px -20px rgb(43 29 18 / 0.45);
+}
+.dialog-pesanan[open] {
+  display: flex;
+  flex-direction: column;
+}
+.dialog-pesanan::backdrop {
+  background: rgb(28 18 10 / 0.55);
+}
+.dialog-pesanan-kepala {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1rem;
+  padding: 1.5rem 1.25rem 1rem;
+  border-bottom: 1px solid var(--color-kayu-100);
+  background: linear-gradient(to bottom, var(--color-kayu-50), #fff);
+}
+.dialog-pesanan-pegangan {
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  width: 2.5rem;
+  height: 0.25rem;
+  border-radius: 9999px;
+  background: var(--color-kayu-200);
+  transform: translateX(-50%);
+}
+.dialog-pesanan-tutup {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.25rem -0.25rem 0 0;
+  border-radius: 9999px;
+  color: var(--color-kayu-800);
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--color-kayu-100), 0 2px 6px -2px rgb(43 29 18 / 0.2);
+  transition: background-color 0.15s, transform 0.15s;
+}
+.dialog-pesanan-tutup:hover {
+  background: var(--color-kayu-50);
+}
+.dialog-pesanan-tutup:active {
+  transform: scale(0.94);
+}
+.dialog-pesanan-tutup:focus-visible {
+  outline: 2px solid var(--color-madu-500);
+  outline-offset: 2px;
+}
+.dialog-pesanan-isi {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+  scroll-padding-top: 1rem;
+}
+@media (min-width: 40rem) {
+  .dialog-pesanan {
+    margin: auto;
+    width: min(52rem, calc(100vw - 3rem));
+    max-height: calc(100dvh - 3rem);
+    border-radius: 1.5rem;
+    box-shadow: 0 40px 90px -30px rgb(43 29 18 / 0.6), 0 0 0 1px rgb(43 29 18 / 0.06);
+  }
+  .dialog-pesanan-pegangan {
+    display: none;
+  }
+  .dialog-pesanan-kepala {
+    padding: 1.5rem 1.75rem 1.25rem;
+  }
+  .dialog-pesanan-isi {
+    padding: 0.25rem 1.75rem 1.75rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dialog-pesanan[open] {
+    animation: pesanan-naik 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .dialog-pesanan[open]::backdrop {
+    animation: pesanan-redup 0.25s ease-out;
+  }
+  @media (min-width: 40rem) {
+    .dialog-pesanan[open] {
+      animation-name: pesanan-muncul;
+    }
+  }
+}
+@keyframes pesanan-naik {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes pesanan-muncul {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+@keyframes pesanan-redup {
+  from {
+    opacity: 0;
+  }
+}
 .dialog-produk-isi {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);

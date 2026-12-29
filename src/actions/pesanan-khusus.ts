@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSession, requireStaff } from "@/lib/auth";
+import { catatPercobaan, ipPengunjung, sudahMelewatiBatas } from "@/lib/batas-percobaan";
 import { execute, isDuplicateError, transaction } from "@/lib/db";
 import { formatRupiah } from "@/lib/format";
 import { type FormState, int, isEmail, isPhone, str } from "@/lib/form";
@@ -43,6 +44,12 @@ export async function kirimPertanyaan(_prev: FormState, fd: FormData): Promise<F
   if (email && !isEmail(email)) return { error: "Format email tidak valid (contoh: nama@email.com).", field: "email" };
   if (!isPhone(hp)) return { error: "Nomor HP tidak valid. Contoh: 081234567890.", field: "no_hp" };
 
+  // Anti-spam: paling banyak 5 pesanan khusus per alamat IP dalam 1 jam.
+  const kunciKirim = `kirim-pk:${await ipPengunjung()}`;
+  if (await sudahMelewatiBatas(kunciKirim, 5, 60)) {
+    return { error: "Anda sudah mengirim beberapa pesanan khusus dalam satu jam terakhir. Coba lagi nanti, atau hubungi kami lewat WhatsApp.", judul: "Terlalu sering mengirim", nada: "peringatan" };
+  }
+
   const user = await getSession("user");
   const token = buatTokenPK();
   let kode = "";
@@ -60,6 +67,7 @@ export async function kirimPertanyaan(_prev: FormState, fd: FormData): Promise<F
     }
   }
   if (!kode) return { error: "Pesanan khusus belum terkirim. Coba kirim sekali lagi.", nada: "bahaya" };
+  await catatPercobaan(kunciKirim);
 
   revalidatePath("/admin", "layout");
   await kirimNotif({
@@ -144,8 +152,14 @@ export async function lacakPesananKhusus(_prev: FormState, fd: FormData): Promis
   const hp = str(fd, "no_hp");
   if (!kode) return { error: "Isi kode pesanan khusus (contoh: PK-7F3K9Q).", field: "kode" };
   if (!hp) return { error: "Isi nomor HP yang dipakai saat mengirim.", field: "no_hp" };
+  // Cegah tebak-tebakan kode + nomor HP: 8 kali salah per alamat IP, lalu tunggu 15 menit.
+  const kunciLacak = `lacak-pk:${await ipPengunjung()}`;
+  if (await sudahMelewatiBatas(kunciLacak, 8, 15)) {
+    return { error: "Terlalu banyak percobaan yang tidak cocok. Coba lagi dalam 15 menit.", judul: "Coba lagi nanti", nada: "peringatan" };
+  }
   const pk = await getPesananKhusus(kode);
   if (!pk || normalHp(pk.no_hp) !== normalHp(hp)) {
+    await catatPercobaan(kunciLacak);
     return { error: "Kode atau nomor HP tidak cocok. Periksa kembali kode pada pesan dari kami.", judul: "Tidak ditemukan" };
   }
   redirect(tautanStatusPK(pk, false));
