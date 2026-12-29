@@ -8,6 +8,7 @@ import { GulirKeAnchor } from "@/components/GulirKeAnchor";
 import { getPengaturan } from "@/lib/data";
 import { COOKIE_NOTIF } from "@/lib/notif";
 import { COOKIE_PERANGKAT_STAF } from "@/lib/sesi-token";
+import { KELAS_GAYA_TOMBOL, tombolBaruPublikAktif } from "@/lib/tampilan";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const pengaturan = await getPengaturan();
@@ -16,9 +17,11 @@ export default async function PublicLayout({ children }: { children: React.React
   const notif = store.get(COOKIE_NOTIF)?.value;
   // Perangkat yang pernah dipakai login Admin/Superadmin tidak dihitung Google Analytics (data pengujian SEO tetap bersih).
   const perangkatStaf = store.get(COOKIE_PERANGKAT_STAF)?.value === "1";
+  // Tombol silikon/kaca untuk pelanggan baru tampil mulai 12 Jan 2027 (setelah periode "sebelum SEO").
+  const tombolBaru = tombolBaruPublikAktif();
   return (
     <Notifikasi dariServer={notif}>
-      <div className="flex min-h-dvh flex-col bg-kayu-50">
+      <div className={`flex min-h-dvh flex-col bg-kayu-50${tombolBaru ? ` ${KELAS_GAYA_TOMBOL}` : ""}`}>
         <a href="#konten" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">
           Lewati ke konten
         </a>

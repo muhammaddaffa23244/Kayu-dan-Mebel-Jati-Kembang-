@@ -158,6 +158,11 @@ export async function loginStaf(_prev: FormState, fd: FormData): Promise<FormSta
   const hasil = await loginAs(peran, fd);
   if (!("error" in hasil)) {
     await destroySession(lain); // satu peran staf aktif dalam satu browser
+    await kirimNotif({
+      nada: "sukses",
+      judul: "Berhasil masuk",
+      pesan: `Selamat bekerja, ${hasil.nama.split(" ")[0]}. Anda masuk sebagai ${peran === "superadmin" ? "Superadmin" : "Admin"}.`,
+    });
     redirect(peran === "superadmin" ? "/superadmin" : "/admin");
   }
   if (hasil.terkunci) return { error: hasil.error, field: "password" };
@@ -187,11 +192,13 @@ export async function logout() {
 
 export async function logoutAdmin() {
   await destroySession("admin");
+  await kirimNotif({ nada: "sukses", judul: "Anda sudah keluar dari panel admin", pesan: "Sesi di perangkat ini sudah ditutup." });
   redirect("/staf/login?peran=admin&keluar=1");
 }
 
 export async function logoutSuperadmin() {
   await destroySession("superadmin");
+  await kirimNotif({ nada: "sukses", judul: "Anda sudah keluar dari panel superadmin", pesan: "Sesi di perangkat ini sudah ditutup." });
   redirect("/staf/login?peran=superadmin&keluar=1");
 }
 
