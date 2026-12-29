@@ -1,5 +1,6 @@
 ﻿import Link from "next/link";
 import { Suspense } from "react";
+import { CatatanHarianRingkas } from "@/components/panel/CatatanHarian";
 import { DataGoogleMemuat, DataGoogleRingkas } from "@/components/panel/DataGoogle";
 import { AktivitasTerbaru } from "@/components/panel/AktivitasTerbaru";
 import { GrafikPendapatan } from "@/components/panel/GrafikPendapatan";
@@ -161,6 +162,9 @@ export default async function DashboardSuperadminPage() {
 
       <Suspense fallback={<DataGoogleMemuat />}>
         <DataGoogleRingkas hrefLengkap="/superadmin/monitoring-seo" />
+      </Suspense>
+      <Suspense fallback={null}>
+        <CatatanHarianRingkas hrefLengkap="/superadmin/monitoring-seo" />
       </Suspense>
 
       <GrafikPendapatan data={bulanan} judul="Pendapatan lunas 6 bulan terakhir" keterangan="Dihitung dari tanggal pembayaran dinyatakan lunas, termasuk biaya pengantaran." />

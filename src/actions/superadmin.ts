@@ -210,7 +210,7 @@ export async function putuskanGoogle() {
   return selesai("/superadmin/monitoring-seo", "Akun Google diputuskan", { nada: "bahaya", pesan: "Panel berhenti membaca data Google sampai akun dihubungkan lagi." });
 }
 
-/** [TAMBAHAN] Mengambil ulang catatan harian Google sekarang juga (selain jadwal otomatis pukul 09.00 WIB). */
+/** [TAMBAHAN] Mengambil ulang catatan harian Google sekarang juga (selain jadwal otomatis setiap jam). */
 export async function ambilCatatanHarianSekarang() {
   await requireSuperadmin();
   const hasil = await simpanCatatanHarian();

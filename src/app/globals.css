@@ -544,7 +544,32 @@ html::-webkit-scrollbar-track {
 ::-webkit-scrollbar-corner {
   background: transparent;
 }
+/* Menu samping panel (latar gelap): jalur tak terlihat, batang tipis samar yang baru jelas saat menu disorot. */
+.nav-gulir {
+  scrollbar-gutter: stable;
+}
+.nav-gulir::-webkit-scrollbar {
+  width: 6px;
+}
+.nav-gulir::-webkit-scrollbar-track {
+  background: transparent;
+}
+.nav-gulir::-webkit-scrollbar-thumb {
+  border: 0;
+  background: rgb(255 255 255 / 0.1);
+}
+.nav-gulir:hover::-webkit-scrollbar-thumb,
+.nav-gulir:focus-within::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.24);
+}
+.nav-gulir::-webkit-scrollbar-thumb:hover,
+.nav-gulir::-webkit-scrollbar-thumb:active {
+  background: rgb(255 255 255 / 0.38);
+}
 @supports not selector(::-webkit-scrollbar) {
+  .nav-gulir {
+    scrollbar-color: rgb(255 255 255 / 0.2) transparent;
+  }
   html {
     scrollbar-color: var(--color-kayu-600) var(--color-kayu-100);
   }

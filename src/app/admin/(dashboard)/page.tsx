@@ -1,5 +1,6 @@
 ﻿import Link from "next/link";
 import { Suspense } from "react";
+import { CatatanHarianRingkas } from "@/components/panel/CatatanHarian";
 import { DataGoogleMemuat, DataGoogleRingkas } from "@/components/panel/DataGoogle";
 import { AktivitasTerbaru } from "@/components/panel/AktivitasTerbaru";
 import { PitaSapaan } from "@/components/panel/PitaSapaan";
@@ -151,6 +152,9 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
 
       <Suspense fallback={<DataGoogleMemuat />}>
         <DataGoogleRingkas hrefLengkap="/admin/seo" />
+      </Suspense>
+      <Suspense fallback={null}>
+        <CatatanHarianRingkas hrefLengkap="/admin/seo" />
       </Suspense>
 
       {/* Laptop/PC: pekerjaan di kiri, aktivitas di kanan. HP: berurutan ke bawah. */}

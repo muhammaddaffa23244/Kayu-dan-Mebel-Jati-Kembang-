@@ -139,7 +139,7 @@ export function PanelFrame({
         </div>
       </div>
 
-      <nav aria-label="Menu pengelolaan" className="flex-1 overflow-y-auto overscroll-contain px-3 pb-4">
+      <nav aria-label="Menu pengelolaan" className="nav-gulir flex-1 overflow-y-auto overscroll-contain px-3 pb-4">
         <ul className="space-y-0.5">{tanpaGrup.map(itemMenu)}</ul>
         {grup.map((g) => (
           <div key={g} className="mt-5">

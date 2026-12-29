@@ -3,7 +3,7 @@
   "regions": ["hnd1"],
   "schedules": {
     "catat-google": {
-      "schedule": "0 9 * * *",
+      "schedule": "0 * * * *",
       "timezone": "Asia/Jakarta",
       "path": "/api/jadwal/catat-google",
       "requestMethod": "GET"

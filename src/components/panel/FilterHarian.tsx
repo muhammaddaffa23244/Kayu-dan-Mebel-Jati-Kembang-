@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import type { BarisHarian } from "@/lib/google-inti";
+import { AlurBelanja } from "./AlurBelanja";
 
 /*
  * [TAMBAHAN] Filter per hari untuk catatan harian pengujian SEO (panel Admin & Superadmin).
@@ -50,6 +51,8 @@ const ANGKA: Angka[] = [
   { label: "Lama kunjungan rata-rata", ambil: rataKunjungan, tampil: lama, ada: (b) => b.sesi > 0, sumber: "Analytics" },
   { label: "Sesi aktif", ambil: rasioAktif, tampil: persen, ada: (b) => b.sesi > 0, sumber: "Analytics" },
   { label: "Produk dilihat", ambil: (b) => b.event.view_item, tampil: bil, sumber: "Analytics" },
+  { label: "Masuk keranjang", ambil: (b) => b.event.add_to_cart, tampil: bil, sumber: "Analytics" },
+  { label: "Mulai checkout", ambil: (b) => b.event.begin_checkout, tampil: bil, sumber: "Analytics" },
   { label: "Pembelian", ambil: (b) => b.event.purchase, tampil: bil, sumber: "Analytics" },
 ];
 
@@ -120,7 +123,7 @@ export function FilterHarian({ baris }: { baris: BarisHarian[] }) {
 
       {!aktif ? (
         <p className="rounded-xl bg-kayu-50 px-4 py-3 text-sm text-stone-700 ring-1 ring-kayu-100">
-          {fase === "sesudah" ? "Periode sesudah SEO mulai 12 Jan 2027. Hari pertamanya tercatat 13 Jan pukul 09.00 WIB." : "Belum ada hari yang tercatat pada fase ini."}
+          {fase === "sesudah" ? "Periode sesudah SEO mulai 12 Jan 2027. Hari pertamanya tercatat otomatis lewat tengah malam 13 Jan." : "Belum ada hari yang tercatat pada fase ini."}
         </p>
       ) : (
         <>
@@ -190,6 +193,9 @@ export function FilterHarian({ baris }: { baris: BarisHarian[] }) {
                 );
               })}
             </dl>
+            <div className="mt-4">
+              <AlurBelanja data={aktif} judul={`Sampai mana pengunjung pada ${tglPilihan(aktif.tanggal)}`} />
+            </div>
           </div>
 
           <div className="table-wrap max-h-96 overflow-y-auto overscroll-contain">
@@ -199,7 +205,9 @@ export function FilterHarian({ baris }: { baris: BarisHarian[] }) {
                 <tr>
                   <th>Tanggal</th><th>Fase</th><th className="text-right">Tayangan</th><th className="text-right">Klik</th>
                   <th className="text-right">Posisi</th><th className="text-right">Kunjungan Google</th><th className="text-right">Pengguna</th>
-                  <th className="text-right">Halaman dibuka</th><th className="text-right">Lama kunjungan</th><th>Data</th>
+                  <th className="text-right">Halaman dibuka</th><th className="text-right">Lama kunjungan</th>
+                  <th className="text-right">Produk dilihat</th><th className="text-right">Keranjang</th><th className="text-right">Checkout</th>
+                  <th className="text-right">Beli</th><th>Data</th>
                 </tr>
               </thead>
               <tbody>
@@ -220,6 +228,10 @@ export function FilterHarian({ baris }: { baris: BarisHarian[] }) {
                       <td className="text-right tabular-nums">{bil(b.pengguna)}</td>
                       <td className="text-right tabular-nums">{bil(b.event.page_view)}</td>
                       <td className="whitespace-nowrap text-right tabular-nums">{b.sesi > 0 ? lama(rataKunjungan(b)) : "-"}</td>
+                      <td className="text-right tabular-nums">{bil(b.event.view_item)}</td>
+                      <td className="text-right tabular-nums">{bil(b.event.add_to_cart)}</td>
+                      <td className="text-right tabular-nums">{bil(b.event.begin_checkout)}</td>
+                      <td className="text-right tabular-nums">{bil(b.event.purchase)}</td>
                       <td>{b.final ? "Final" : <span className="text-amber-700">Sementara</span>}</td>
                     </tr>
                   );
