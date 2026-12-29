@@ -1089,6 +1089,12 @@ html::-webkit-scrollbar-track {
     transform: rotate(-16deg) translateY(-6px);
   }
 }
+/* Halaman masuk & daftar: label harga berayun sekali tiap kali pembeli memilih foto lain. */
+@media (prefers-reduced-motion: no-preference) {
+  .ayun-label {
+    animation: label-berayun 0.9s 0.1s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  }
+}
 
 /*
  * Hero beranda: satu momen pembuka. Teks naik berurutan (.muncul), foto mendarat, lalu label harga

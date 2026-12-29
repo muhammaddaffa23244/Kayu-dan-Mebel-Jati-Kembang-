@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { login } from "@/actions/auth";
@@ -34,7 +34,7 @@ export default async function MasukPage({ searchParams }: Props) {
   const emailBaru = sp.terdaftar ? ((await cookies()).get("jk_email_baru")?.value ?? "") : "";
 
   return (
-    <AuthShell judul="Login pelanggan" subjudul="Masuk untuk melanjutkan belanja, melihat pesanan, dan memberi ulasan.">
+    <AuthShell aktif="masuk" next={next} judul="Masuk ke akun Anda" subjudul="Lanjutkan belanja, lihat pesanan, dan beri ulasan.">
       <div className="space-y-3">
         {galat && <Notice tone="bahaya">{galat}</Notice>}
         {alasan && !sp.terdaftar && !galat && <Notice tone="peringatan">{alasan}</Notice>}
@@ -54,14 +54,11 @@ export default async function MasukPage({ searchParams }: Props) {
             <PasswordInput id="password" name="password" autoComplete="current-password" autoFocus={Boolean(emailBaru)} />
             <FieldError name="password" />
           </div>
-          <SubmitButton className="btn-dark btn-lg w-full">Masuk pelanggan</SubmitButton>
+          <SubmitButton className="btn-dark btn-lg w-full" pendingText="Memeriksa akun…">
+            Masuk <Icon name="panah" className="h-4.5 w-4.5" aria-hidden />
+          </SubmitButton>
         </ActionForm>
       </div>
-      <p className="mt-6 text-center text-sm text-stone-600">
-        Belum memiliki akun?{" "}
-        <Link href={`/daftar${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`} className="link">Daftar</Link>
-      </p>
-
     </AuthShell>
   );
 }

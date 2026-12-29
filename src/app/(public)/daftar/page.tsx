@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { register } from "@/actions/auth";
@@ -18,7 +17,7 @@ export default async function DaftarPage({ searchParams }: { searchParams: Promi
   const next = safeNext(sp.next, "");
 
   return (
-    <AuthShell judul="Registrasi pelanggan" subjudul="Buat akun untuk menyimpan alamat, checkout, melihat status pesanan, dan memberi ulasan.">
+    <AuthShell aktif="daftar" next={next} judul="Buat akun pelanggan" subjudul="Sekali daftar, alamat Anda tersimpan untuk pesanan berikutnya.">
       {googleAktif() ? <TombolGoogle next={next || "/"} label="Daftar dengan Google" /> : <CatatanGoogleDev />}
       <ActionForm action={register} className="grid gap-4 sm:grid-cols-2">
         <input type="hidden" name="next" value={next} />
@@ -51,13 +50,9 @@ export default async function DaftarPage({ searchParams }: { searchParams: Promi
         <div className="hidden sm:block" />
         <PasswordBaru />
         <div className="sm:col-span-2">
-          <SubmitButton className="btn-dark btn-lg w-full">Buat akun</SubmitButton>
+          <SubmitButton className="btn-dark btn-lg w-full" pendingText="Membuat akun…">Buat akun</SubmitButton>
         </div>
       </ActionForm>
-      <p className="mt-6 text-center text-sm text-stone-600">
-        Sudah punya akun?{" "}
-        <Link href={`/masuk${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="link">Masuk</Link>
-      </p>
     </AuthShell>
   );
 }

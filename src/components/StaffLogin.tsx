@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { loginStaf } from "@/actions/auth";
 import { ActionForm, FieldError, SubmitButton, useHasilForm } from "@/components/ui/ActionForm";
+import { LingkarTahun } from "@/components/LingkarTahun";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import type { FormState } from "@/lib/form";
@@ -96,34 +97,26 @@ function IsiLogin({ peranAwal, pesan }: { peranAwal: PeranStaf; pesan?: ReactNod
           <div aria-hidden className={`absolute inset-0 bg-gradient-to-br from-[#3b2612] via-kayu-950 to-[#120b05] transition-opacity duration-300 ${owner ? "opacity-100" : "opacity-0"}`} />
           <div aria-hidden className="wood-grain absolute inset-0 opacity-40" />
 
-          <div key={peran} className="relative">
-            <span
-              className={`lambang-peran flex h-14 w-14 items-center justify-center rounded-2xl ring-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.15)] ${
-                owner ? "bg-madu-400/15 text-madu-300 ring-madu-300/30" : "bg-white/10 text-kayu-100 ring-white/15"
-              }`}
-            >
-              <Icon name={t.ikon} className="h-7 w-7" />
-            </span>
-            <p className="ganti-peran mt-6 text-sm text-kayu-200" style={{ "--urut": 1 } as CSSProperties}>Masuk sebagai</p>
-            <h2 className="ganti-peran font-display text-4xl font-semibold leading-tight" style={{ "--urut": 1 } as CSSProperties}>
-              {t.label} <span className={`text-2xl font-normal ${owner ? "text-madu-300" : "text-kayu-300"}`}>({t.sebutan})</span>
-            </h2>
-            <p className="ganti-peran mt-2 max-w-sm text-sm text-kayu-200" style={{ "--urut": 2 } as CSSProperties}>
-              Area khusus pengelola website Jati Kembang.
+          {/* Penampang kayu jati: satu lingkar per tahun sejak 2004, keluar dari sudut panel. */}
+          <div aria-hidden className="pointer-events-none absolute -bottom-40 -right-24 hidden w-[25rem] opacity-90 md:block">
+            <LingkarTahun tahunIni={new Date().getFullYear()} keterangan={false} />
+          </div>
+
+          <div className="relative flex h-full flex-col">
+            <p className="text-sm text-kayu-300">Area internal Jati Kembang</p>
+            <p key={peran} className="ganti-peran mt-2 font-display text-2xl font-semibold leading-snug text-white" style={{ "--urut": 1 } as CSSProperties}>
+              Masuk sebagai {t.label} <span className={`font-normal ${owner ? "text-madu-300" : "text-kayu-300"}`}>({t.sebutan.toLowerCase()})</span>
             </p>
 
-            <ul className="mt-8 space-y-3">
-              {CATATAN.map((c, i) => (
-                <li
-                  key={c.teks}
-                  style={{ "--urut": i + 3 } as CSSProperties}
-                  className="ganti-peran flex items-start gap-3 rounded-xl bg-white/[0.06] px-3.5 py-3 text-sm text-kayu-100 ring-1 ring-white/10"
-                >
-                  <Icon name={c.ikon} className={`mt-0.5 h-4.5 w-4.5 shrink-0 ${owner ? "text-madu-300" : "text-kayu-200"}`} />
+            <ul className="mt-6 max-w-xs divide-y divide-white/10 border-y border-white/10 md:mt-8">
+              {CATATAN.map((c) => (
+                <li key={c.teks} className="flex items-start gap-3 py-3 text-sm text-kayu-100">
+                  <Icon name={c.ikon} className={`mt-0.5 h-4.5 w-4.5 shrink-0 transition-colors duration-300 ${owner ? "text-madu-300" : "text-kayu-300"}`} />
                   <span className="min-w-0">{c.teks}</span>
                 </li>
               ))}
             </ul>
+            <p className="mt-4 hidden text-xs text-kayu-400 md:block">Satu lingkar untuk setiap tahun sejak 2004</p>
           </div>
         </section>
 

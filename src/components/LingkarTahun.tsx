@@ -33,7 +33,7 @@ function jalurLingkar(r: number, i: number) {
   return `${d}Z`;
 }
 
-export function LingkarTahun({ tahunIni, className = "" }: { tahunIni: number; className?: string }) {
+export function LingkarTahun({ tahunIni, className = "", keterangan = true }: { tahunIni: number; className?: string; keterangan?: boolean }) {
   const jumlah = Math.max(1, tahunIni - TAHUN_MULAI);
   const langkah = (R_LUAR - R_PUSAT) / jumlah;
   const lingkar = Array.from({ length: jumlah }, (_, k) => {
@@ -77,7 +77,7 @@ export function LingkarTahun({ tahunIni, className = "" }: { tahunIni: number; c
         {/* Hati kayu = tahun mulai */}
         <circle cx={PUSAT} cy={PUSAT} r={R_PUSAT - 2} className="lt-pusat" fill="#4a2e1a" />
       </svg>
-      <figcaption className="mt-5">
+      {keterangan && <figcaption className="mt-5">
         <p className="text-sm text-kayu-300">Satu lingkar untuk setiap tahun sejak {TAHUN_MULAI}</p>
         <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-kayu-100">
           <li data-tanda="pusat" className="lt-label flex items-center gap-2">
@@ -93,7 +93,7 @@ export function LingkarTahun({ tahunIni, className = "" }: { tahunIni: number; c
             <span><b className="font-semibold tabular-nums text-white">{tahunIni}</b> kulit luar</span>
           </li>
         </ul>
-      </figcaption>
+      </figcaption>}
     </figure>
   );
 }
