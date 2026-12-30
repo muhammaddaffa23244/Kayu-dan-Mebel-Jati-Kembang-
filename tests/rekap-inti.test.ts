@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { batasKirim, pengingat, susunMime, susunRekap, tahapTerjauh } from "../src/lib/rekap-inti.ts";
+import { PDFDocument } from "pdf-lib";
+import { batasKirim, isiPdfRekap, pengingat, susunMime, susunRekap, tahapTerjauh } from "../src/lib/rekap-inti.ts";
+import { aman, buatPdfRekap } from "../src/lib/rekap-pdf.ts";
 
 const PERIODE = { sebelum: { dari: "2026-12-28", sampai: "2027-01-13" }, sesudah: { dari: "2027-01-14", sampai: "2027-01-27" } };
 const ev = (o: Partial<Record<"page_view" | "view_item" | "add_to_cart" | "begin_checkout" | "purchase", number>> = {}) => ({
@@ -48,4 +50,43 @@ test("MIME base64url berisi subjek UTF-8 dan kedua bagian", () => {
   assert.match(isi, /text\/html/);
   const subjek = /Subject: =\?UTF-8\?B\?([^?]+)\?=/.exec(isi)?.[1] ?? "";
   assert.equal(Buffer.from(subjek, "base64").toString("utf8"), "Rekap 30 Des: 15 pengguna");
+});
+
+test("isi PDF memakai tanggal kemarin, 14 angka, dan angka hari sebelumnya", () => {
+  const l = isiPdfRekap({ ...dasar, hariIni: "2026-12-31", baris: [baris("2026-12-29", { pengguna: 20 }), baris("2026-12-30", { pengguna: 15, tayangan: 4, klik: 1 })] });
+  assert.equal(l.tanggal, "2026-12-30");
+  assert.equal(l.namaFile, "Rekap SEO Jati Kembang 2026-12-30.pdf");
+  assert.equal(l.semua.length, 14);
+  const pengguna = l.semua.find((s) => s.label === "Pengguna");
+  assert.deepEqual([pengguna?.kini, pengguna?.lalu], ["15", "20"]);
+  assert.equal(l.semua.find((s) => s.label === "CTR")?.kini, "25%");
+  assert.equal(l.semua.find((s) => s.label === "CTR")?.lalu, "-"); // tanpa tayangan, CTR tidak bermakna
+  assert.match(l.status, /sementara/);
+  assert.equal(l.tujuh.baris.length, 2);
+});
+
+test("PDF rekap terbentuk, bisa dibuka ulang, dan muat banyak hari", async () => {
+  const hari = Array.from({ length: 16 }, (_, i) => baris(new Date(Date.UTC(2026, 11, 28 + i)).toISOString().slice(0, 10)));
+  const l = isiPdfRekap({ ...dasar, hariIni: "2027-01-13", peringatan: ["Pengambilan data pagi ini gagal: contoh − tanda “khusus”"], baris: hari });
+  assert.equal(l.tujuh.baris.length, 7);
+  const bytes = await buatPdfRekap(l);
+  assert.equal(Buffer.from(bytes.subarray(0, 5)).toString("ascii"), "%PDF-");
+  const doc = await PDFDocument.load(bytes);
+  assert.ok(doc.getPageCount() >= 1);
+  assert.equal(doc.getTitle(), "Rekap SEO Jati Kembang 2027-01-12");
+});
+
+test("teks PDF dibersihkan dari tanda di luar Latin-1", () => {
+  assert.equal(aman("−3 · “ok” – 5 ✓"), "-3 · \"ok\" - 5 ");
+});
+
+test("MIME dengan lampiran PDF memakai multipart/mixed dan lampirannya utuh", () => {
+  const pdf = new Uint8Array([37, 80, 68, 70, 45, 49]);
+  const raw = susunMime({ dari: "a@contoh.test", ke: "a@contoh.test", subjek: "Uji", html: "<p>x</p>", teks: "x", lampiran: { nama: "r.pdf", jenis: "application/pdf", isi: pdf } });
+  const mime = Buffer.from(raw, "base64url").toString("utf8");
+  assert.match(mime, /multipart\/mixed/);
+  assert.match(mime, /multipart\/alternative/);
+  assert.match(mime, /filename="r\.pdf"/);
+  const bagian = mime.split('filename="r.pdf"')[1].split("\r\n\r\n")[1].split("\r\n--")[0];
+  assert.equal(Buffer.from(bagian.replace(/\r\n/g, ""), "base64").toString("ascii"), "%PDF-1");
 });

@@ -80,7 +80,7 @@ const FASE: { kunci: Fase; label: string }[] = [
   { kunci: "sesudah", label: "Sesudah SEO" },
 ];
 
-export function FilterHarian({ baris }: { baris: BarisHarian[] }) {
+export function FilterHarian({ baris, hrefPdf }: { baris: BarisHarian[]; hrefPdf?: string }) {
   const [fase, setFase] = useState<Fase>("semua");
   const tampil = useMemo(() => (fase === "semua" ? baris : baris.filter((b) => b.fase === fase)), [baris, fase]);
   // Bawaan: hari terbaru yang sudah tercatat.
@@ -140,7 +140,8 @@ export function FilterHarian({ baris }: { baris: BarisHarian[] }) {
                   )}
                 </p>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto">
+                <div className="flex min-w-0 basis-full items-center gap-1.5 sm:basis-auto">
                 <button
                   type="button"
                   className="btn-outline btn-sm"
@@ -153,7 +154,7 @@ export function FilterHarian({ baris }: { baris: BarisHarian[] }) {
                 <label className="sr-only" htmlFor="pilih-hari-seo">Pilih tanggal</label>
                 <select
                   id="pilih-hari-seo"
-                  className="input h-9 min-w-0 py-1 text-sm"
+                  className="input h-9 min-w-0 flex-1 py-1 text-sm sm:flex-none"
                   value={aktif.tanggal}
                   onChange={(e) => setDipilih(e.target.value)}
                 >
@@ -173,6 +174,18 @@ export function FilterHarian({ baris }: { baris: BarisHarian[] }) {
                 >
                   <Icon name="panah" className="h-4 w-4" />
                 </button>
+                </div>
+                {hrefPdf && (
+                  <a
+                    href={`${hrefPdf}?tanggal=${aktif.tanggal}`}
+                    className="btn-outline btn-sm w-full justify-center sm:w-auto"
+                    download
+                    aria-label={`Unduh PDF rekap ${tglPanjang(aktif.tanggal)}`}
+                  >
+                    <Icon name="struk" className="h-4 w-4" aria-hidden />
+                    Unduh PDF
+                  </a>
+                )}
               </div>
             </div>
 

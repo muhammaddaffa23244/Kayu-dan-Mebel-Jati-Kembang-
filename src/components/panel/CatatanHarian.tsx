@@ -117,7 +117,7 @@ function Banding({ baris }: { baris: BarisHarian[] }) {
   );
 }
 
-export async function CatatanHarian({ aksiAmbil, hrefCsv }: { aksiAmbil?: React.ReactNode; hrefCsv?: string }) {
+export async function CatatanHarian({ aksiAmbil, hrefCsv, hrefPdf }: { aksiAmbil?: React.ReactNode; hrefCsv?: string; hrefPdf?: string }) {
   const { baris, terakhir } = await bacaCatatanHarian();
   return (
     <section aria-labelledby="judul-catatan-harian" className="card">
@@ -164,7 +164,7 @@ export async function CatatanHarian({ aksiAmbil, hrefCsv }: { aksiAmbil?: React.
             </div>
           )}
         </div>
-        {baris.length > 0 && <FilterHarian baris={baris} />}
+        {baris.length > 0 && <FilterHarian baris={baris} hrefPdf={hrefPdf} />}
       </div>
     </section>
   );

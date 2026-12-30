@@ -86,7 +86,7 @@ export default async function DaftarSeoPage({ searchParams }: Props) {
 
       <div className="mb-6">
         <Suspense fallback={<DataGoogleMemuat />}>
-          <CatatanHarian hrefCsv="/admin/seo/harian-csv" />
+          <CatatanHarian hrefCsv="/admin/seo/harian-csv" hrefPdf="/admin/seo/rekap-pdf" />
         </Suspense>
       </div>
 

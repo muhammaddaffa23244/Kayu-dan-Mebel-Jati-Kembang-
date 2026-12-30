@@ -1,15 +1,18 @@
 import { kirimRekapSekarang } from "@/actions/superadmin";
 import { SubmitButton } from "@/components/ui/ActionForm";
 import { Icon } from "@/components/ui/Icon";
+import { tautanFolderRekap } from "@/lib/rekap-drive";
 import { statusEmailRekap } from "@/lib/rekap-email";
 
 /*
  * [TAMBAHAN] Status email rekap harian di Monitoring SEO (Superadmin).
  * Email dikirim server setiap pagi pukul 07.00 WIB lewat jadwal Vercel "rekap-email", tanpa perlu
  * membuka website atau aplikasi apa pun. Tombol di sini hanya untuk mengirim contoh sekarang.
+ * Setiap email membawa PDF rekap; bila izin Drive diberikan, PDF yang sama disimpan ke Google Drive.
  */
 export async function EmailRekap() {
   const s = await statusEmailRekap();
+  const folder = tautanFolderRekap();
   if (!s.aktif && s.alasan === "belum_terhubung") return null; // kartu "Hubungkan akun Google" di atas sudah menjelaskan
 
   if (s.aktif) {
@@ -20,9 +23,23 @@ export async function EmailRekap() {
           <div className="min-w-0 text-sm">
             <p className="font-semibold text-kayu-950">Email rekap harian aktif</p>
             <p className="mt-0.5 break-words text-stone-700">
-              Setiap pagi pukul 07.00 WIB ke <b>{s.email}</b>: angka kemarin, alur pengunjung, 7 hari terakhir, dan rata-rata sebelum/sesudah SEO.
-              Berjalan sendiri sampai 30 Januari 2027.
+              Setiap pagi pukul 07.00 WIB ke <b>{s.email}</b>: angka kemarin, alur pengunjung, 7 hari terakhir, dan rata-rata sebelum/sesudah SEO,
+              dengan lampiran PDF. Berjalan sendiri sampai 30 Januari 2027.
             </p>
+            {s.drive ? (
+              <p className="mt-1 text-stone-700">
+                PDF tiap hari juga disimpan ke Google Drive{folder && (
+                  <>
+                    {" "}(<a href={folder} target="_blank" rel="noreferrer" className="link">buka folder</a>)
+                  </>
+                )}.
+              </p>
+            ) : (
+              <p className="mt-1 text-amber-800">
+                PDF belum masuk Google Drive: izin Drive belum diberikan.{" "}
+                <a href="/superadmin/hubungkan-google" className="link">Hubungkan ulang akun Google</a> dan centang izin Drive.
+              </p>
+            )}
           </div>
         </div>
         <form action={kirimRekapSekarang} className="shrink-0">

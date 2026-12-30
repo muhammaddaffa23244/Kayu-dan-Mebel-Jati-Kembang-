@@ -3,8 +3,10 @@ import { bacaCatatanHarian } from "./catatan-harian";
 import { hariIniJakarta, tokenAkunGoogle } from "./data-google";
 import { queryOne } from "./db";
 import { PENELITIAN } from "./google-inti";
-import { SCOPE_EMAIL } from "./google-hubung";
-import { batasKirim, susunMime, susunRekap } from "./rekap-inti";
+import { SCOPE_DRIVE, SCOPE_EMAIL } from "./google-hubung";
+import { simpanRekapKeDrive } from "./rekap-drive";
+import { batasKirim, geserHari, isiPdfRekap, susunMime, susunRekap, type MasukanRekap } from "./rekap-inti";
+import { buatPdfRekap } from "./rekap-pdf";
 import { siteUrl } from "./seo";
 
 /*
@@ -12,10 +14,11 @@ import { siteUrl } from "./seo";
  * Memakai akun Google yang sudah dihubungkan Superadmin (izin "kirim email" dicentang saat menghubungkan),
  * jadi tidak perlu layanan email lain, password aplikasi, atau aplikasi Claude yang terbuka.
  * Dipanggil jadwal Vercel "rekap-email" setiap pagi dan tombol "Kirim contoh sekarang" di Monitoring SEO.
+ * Rekap juga dibuat sebagai PDF: dilampirkan di email dan disimpan ke Google Drive (izin drive.file).
  */
 
 export type StatusEmail =
-  | { aktif: true; email: string }
+  | { aktif: true; email: string; drive: boolean }
   | { aktif: false; alasan: "belum_terhubung" | "izin_email" | "gagal"; pesan: string };
 
 export async function statusEmailRekap(): Promise<StatusEmail> {
@@ -39,15 +42,15 @@ export async function statusEmailRekap(): Promise<StatusEmail> {
     return { aktif: false, alasan: "izin_email", pesan: "Izin kirim email belum diberikan. Hubungkan ulang akun Google dan centang izin Gmail." };
   }
   if (!akun.email) return { aktif: false, alasan: "gagal", pesan: "Alamat email akun Google tidak terbaca. Hubungkan ulang akun Google." };
-  return { aktif: true, email: akun.email };
+  return { aktif: true, email: akun.email, drive: scope.includes(SCOPE_DRIVE) };
 }
 
 export type HasilKirim =
-  | { ok: true; ke: string; subjek: string }
+  | { ok: true; ke: string; subjek: string; drive?: string }
   | { ok: false; alasan: "di_luar_periode" | "belum_terhubung" | "izin_email" | "gagal"; pesan: string };
 
 /** Mengirim satu email lewat Gmail API (users.messages.send) ke alamat akun yang dihubungkan. */
-export async function kirimEmailPemilik(isi: { subjek: string; html: string; teks: string }): Promise<HasilKirim> {
+export async function kirimEmailPemilik(isi: { subjek: string; html: string; teks: string; lampiran?: { nama: string; jenis: string; isi: Uint8Array } }): Promise<HasilKirim> {
   const status = await statusEmailRekap();
   if (!status.aktif) return { ok: false, alasan: status.alasan, pesan: status.pesan };
   const akun = await tokenAkunGoogle().catch(() => null);
@@ -86,24 +89,54 @@ async function waktuTerbitSeo(): Promise<Date | null> {
   }
 }
 
+async function masukan(hariIni: string, peringatan: string[]): Promise<MasukanRekap> {
+  const [{ baris, terakhir }, terbitSeo] = await Promise.all([bacaCatatanHarian(), waktuTerbitSeo()]);
+  return { baris, hariIni, periode: PENELITIAN, terakhir, terbitSeo, peringatan, urlPanel: `${siteUrl()}/superadmin/monitoring-seo` };
+}
+
+/** PDF rekap satu tanggal (YYYY-MM-DD), untuk tombol "Unduh PDF" di Lihat per hari. */
+export async function pdfRekapTanggal(tanggal: string): Promise<{ nama: string; pdf: Uint8Array }> {
+  const laporan = isiPdfRekap(await masukan(geserHari(tanggal, 1), []));
+  return { nama: laporan.namaFile, pdf: await buatPdfRekap(laporan) };
+}
+
+/** Simpan PDF kemarin ke Drive, lalu perbarui PDF tiga hari lalu yang angka Search Console-nya kini final. */
+async function simpanKeDrive(m: MasukanRekap, tanggal: string, nama: string, pdf: Uint8Array): Promise<{ tautan: string | null; pesan?: string }> {
+  const akun = await tokenAkunGoogle().catch(() => null);
+  if (!akun) return { tautan: null, pesan: "Token Google tidak tersedia." };
+  const hasil = await simpanRekapKeDrive(akun.token, { tanggal, nama, pdf });
+  const lalu = geserHari(tanggal, -3);
+  if (m.baris.some((b) => b.tanggal === lalu)) {
+    const l = isiPdfRekap({ ...m, hariIni: geserHari(lalu, 1), peringatan: [] });
+    await simpanRekapKeDrive(akun.token, { tanggal: l.tanggal, nama: l.namaFile, pdf: await buatPdfRekap(l) }).catch(() => null);
+  }
+  return hasil.ok ? { tautan: hasil.tautan } : { tautan: null, pesan: hasil.pesan };
+}
+
 /**
- * Rekap kemarin. Di luar 29 Des 2026 – 30 Jan 2027 tidak mengirim apa-apa, kecuali `paksa`
- * (tombol "Kirim contoh sekarang" di panel).
+ * Rekap kemarin: PDF (lampiran email + salinan di Google Drive) dan email ringkas.
+ * Di luar 29 Des 2026 - 30 Jan 2027 tidak mengirim apa-apa, kecuali `paksa` (tombol "Kirim contoh sekarang").
  */
 export async function kirimRekapHarian(opsi: { paksa?: boolean; peringatan?: string[] } = {}): Promise<HasilKirim> {
   const hariIni = hariIniJakarta();
   if (!opsi.paksa && (hariIni <= PENELITIAN.sebelum.dari || hariIni > batasKirim(PENELITIAN))) {
     return { ok: false, alasan: "di_luar_periode", pesan: "Di luar masa penelitian, email rekap tidak dikirim." };
   }
-  const [{ baris, terakhir }, terbitSeo] = await Promise.all([bacaCatatanHarian(), waktuTerbitSeo()]);
-  const isi = susunRekap({
-    baris,
-    hariIni,
-    periode: PENELITIAN,
-    terakhir,
-    terbitSeo,
-    peringatan: opsi.peringatan ?? [],
-    urlPanel: `${siteUrl()}/superadmin/monitoring-seo`,
-  });
-  return kirimEmailPemilik(isi);
+  const m = await masukan(hariIni, [...(opsi.peringatan ?? [])]);
+  const laporan = isiPdfRekap(m);
+  const pdf = await buatPdfRekap(laporan);
+
+  let tautanPdf: string | null = null;
+  const status = await statusEmailRekap();
+  if (status.aktif && status.drive) {
+    const drive = await simpanKeDrive(m, laporan.tanggal, laporan.namaFile, pdf);
+    tautanPdf = drive.tautan;
+    if (drive.pesan) m.peringatan.push(`PDF belum tersimpan di Google Drive: ${drive.pesan}`);
+  } else if (status.aktif) {
+    m.peringatan.push("PDF belum disimpan ke Google Drive karena izin Drive belum diberikan. Hubungkan ulang akun Google di Monitoring SEO dan centang izin Drive.");
+  }
+
+  const isi = susunRekap({ ...m, tautanPdf, lampiranPdf: true });
+  const hasil = await kirimEmailPemilik({ ...isi, lampiran: { nama: laporan.namaFile, jenis: "application/pdf", isi: pdf } });
+  return hasil.ok && tautanPdf ? { ...hasil, drive: tautanPdf } : hasil;
 }

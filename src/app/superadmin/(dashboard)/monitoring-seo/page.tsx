@@ -114,6 +114,7 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
         <Suspense fallback={<DataGoogleMemuat />}>
           <CatatanHarian
             hrefCsv="/superadmin/monitoring-seo/harian-csv"
+            hrefPdf="/superadmin/monitoring-seo/rekap-pdf"
             aksiAmbil={
               <form action={ambilCatatanHarianSekarang}>
                 <SubmitButton className="btn-dark btn-sm">Ambil sekarang</SubmitButton>

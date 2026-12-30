@@ -43,9 +43,11 @@ export async function GET(request: Request) {
   if (!hasil.ok) return gagal(hasil.alasan);
   revalidateTag(TAG_DATA_GOOGLE, { expire: 0 });
   await kirimNotif(
-    hasil.bisaEmail
-      ? { nada: "sukses", judul: "Akun Google terhubung", pesan: `Data dibaca dengan akun ${hasil.email || "Google"}. Email rekap dikirim ke alamat itu setiap pagi pukul 07.00.` }
-      : { nada: "peringatan", judul: "Akun Google terhubung, email rekap belum aktif", pesan: "Izin Gmail tidak dicentang. Tekan Hubungkan ulang dan centang izin kirim email bila ingin menerima rekap pagi." },
+    hasil.bisaEmail && hasil.bisaDrive
+      ? { nada: "sukses", judul: "Akun Google terhubung", pesan: `Data dibaca dengan akun ${hasil.email || "Google"}. Setiap pagi pukul 07.00 rekap PDF dikirim ke alamat itu dan disimpan di Google Drive.` }
+      : hasil.bisaEmail
+        ? { nada: "peringatan", judul: "Akun Google terhubung, PDF belum masuk Drive", pesan: "Izin Google Drive tidak dicentang. Email rekap tetap dikirim dengan lampiran PDF; tekan Hubungkan ulang dan centang izin Drive bila ingin salinannya di Drive." }
+        : { nada: "peringatan", judul: "Akun Google terhubung, email rekap belum aktif", pesan: "Izin Gmail tidak dicentang. Tekan Hubungkan ulang dan centang izin kirim email bila ingin menerima rekap pagi." },
   );
   redirect("/superadmin/monitoring-seo");
 }
