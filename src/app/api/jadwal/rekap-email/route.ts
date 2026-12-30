@@ -8,6 +8,8 @@ import { kirimRekapHarian } from "@/lib/rekap-email";
  * Hanya bisa dijalankan dengan kunci rahasia CRON_SECRET yang dikirim Vercel di header Authorization.
  */
 export const dynamic = "force-dynamic";
+// Pertama kali bisa menyimpan PDF semua hari sejak 28 Des ke Drive sekaligus.
+export const maxDuration = 120;
 
 export async function GET(request: Request) {
   if (!kunciJadwalCocok(request.headers.get("authorization"))) return new Response("Tidak diizinkan", { status: 401 });

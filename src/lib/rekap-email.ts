@@ -4,7 +4,7 @@ import { hariIniJakarta, tokenAkunGoogle } from "./data-google";
 import { queryOne } from "./db";
 import { PENELITIAN } from "./google-inti";
 import { SCOPE_DRIVE, SCOPE_EMAIL } from "./google-hubung";
-import { simpanRekapKeDrive } from "./rekap-drive";
+import { sinkronRekapDrive } from "./rekap-drive";
 import { batasKirim, geserHari, isiPdfRekap, susunMime, susunRekap, type MasukanRekap } from "./rekap-inti";
 import { buatPdfRekap } from "./rekap-pdf";
 import { siteUrl } from "./seo";
@@ -100,17 +100,21 @@ export async function pdfRekapTanggal(tanggal: string): Promise<{ nama: string; 
   return { nama: laporan.namaFile, pdf: await buatPdfRekap(laporan) };
 }
 
-/** Simpan PDF kemarin ke Drive, lalu perbarui PDF tiga hari lalu yang angka Search Console-nya kini final. */
-async function simpanKeDrive(m: MasukanRekap, tanggal: string, nama: string, pdf: Uint8Array): Promise<{ tautan: string | null; pesan?: string }> {
+/**
+ * Semua hari yang tercatat (mulai 28 Des) disimpan sebagai PDF di Drive: yang belum ada dibuat,
+ * yang angkanya belum final diperbarui. PDF kemarin memakai file yang sama dengan lampiran email.
+ */
+async function simpanKeDrive(m: MasukanRekap, kemarin: { tanggal: string; pdf: Uint8Array }): Promise<{ tautan: string | null; disimpan: number; pesan: string | null }> {
   const akun = await tokenAkunGoogle().catch(() => null);
-  if (!akun) return { tautan: null, pesan: "Token Google tidak tersedia." };
-  const hasil = await simpanRekapKeDrive(akun.token, { tanggal, nama, pdf });
-  const lalu = geserHari(tanggal, -3);
-  if (m.baris.some((b) => b.tanggal === lalu)) {
-    const l = isiPdfRekap({ ...m, hariIni: geserHari(lalu, 1), peringatan: [] });
-    await simpanRekapKeDrive(akun.token, { tanggal: l.tanggal, nama: l.namaFile, pdf: await buatPdfRekap(l) }).catch(() => null);
-  }
-  return hasil.ok ? { tautan: hasil.tautan } : { tautan: null, pesan: hasil.pesan };
+  if (!akun) return { tautan: null, disimpan: 0, pesan: "Token Google tidak tersedia." };
+  const hari = m.baris.map((b) => ({
+    tanggal: b.tanggal,
+    nama: `Rekap SEO Jati Kembang ${b.tanggal}.pdf`,
+    final: b.final,
+    pdf: async () => (b.tanggal === kemarin.tanggal ? kemarin.pdf : buatPdfRekap(isiPdfRekap({ ...m, hariIni: geserHari(b.tanggal, 1), peringatan: [] }))),
+  }));
+  const hasil = await sinkronRekapDrive(akun.token, hari);
+  return { tautan: hasil.tautan.get(kemarin.tanggal) ?? null, disimpan: hasil.disimpan, pesan: hasil.pesan };
 }
 
 /**
@@ -129,7 +133,7 @@ export async function kirimRekapHarian(opsi: { paksa?: boolean; peringatan?: str
   let tautanPdf: string | null = null;
   const status = await statusEmailRekap();
   if (status.aktif && status.drive) {
-    const drive = await simpanKeDrive(m, laporan.tanggal, laporan.namaFile, pdf);
+    const drive = await simpanKeDrive(m, { tanggal: laporan.tanggal, pdf });
     tautanPdf = drive.tautan;
     if (drive.pesan) m.peringatan.push(`PDF belum tersimpan di Google Drive: ${drive.pesan}`);
   } else if (status.aktif) {

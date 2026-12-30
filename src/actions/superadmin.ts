@@ -224,7 +224,7 @@ export async function kirimRekapSekarang() {
   await requireSuperadmin();
   const hasil = await kirimRekapHarian({ paksa: true });
   if (!hasil.ok) return gagal("/superadmin/monitoring-seo", hasil.pesan);
-  return selesai("/superadmin/monitoring-seo", "Email rekap terkirim", { pesan: `Cek kotak masuk ${hasil.ke}.` });
+  return selesai("/superadmin/monitoring-seo", "Email rekap terkirim", { pesan: `Cek kotak masuk ${hasil.ke}.${hasil.drive ? " PDF semua hari yang tercatat juga sudah ada di Google Drive." : ""}` });
 }
 
 /** [TAMBAHAN] Menyimpan angka asli Search Console (dari API Google) untuk periode terpilih ke catatan_seo. */
