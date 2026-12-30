@@ -8,10 +8,10 @@
       "path": "/api/jadwal/catat-google",
       "requestMethod": "GET"
     },
-    "rekap-email": {
+    "rekap-drive": {
       "schedule": "0 7 * * *",
       "timezone": "Asia/Jakarta",
-      "path": "/api/jadwal/rekap-email",
+      "path": "/api/jadwal/rekap-drive",
       "requestMethod": "GET"
     }
   }

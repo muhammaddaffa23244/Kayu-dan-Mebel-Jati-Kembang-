@@ -1,5 +1,5 @@
 import { getSession } from "@/lib/auth";
-import { pdfRekapTanggal } from "@/lib/rekap-email";
+import { pdfRekapTanggal } from "@/lib/rekap-harian";
 
 // [TAMBAHAN] Unduh PDF rekap satu hari (?tanggal=YYYY-MM-DD) dari Lihat per hari di panel Superadmin.
 export async function GET(request: Request) {

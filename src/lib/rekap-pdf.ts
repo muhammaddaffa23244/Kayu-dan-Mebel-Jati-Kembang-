@@ -4,7 +4,7 @@ import type { LaporanPdf } from "./rekap-inti";
 /*
  * [TAMBAHAN] PDF rekap harian penelitian SEO (A4, satu hari per file).
  * Isinya disusun isiPdfRekap() di rekap-inti.ts (angka yang sama dengan email); file ini hanya menggambar.
- * Dipakai email rekap pagi (lampiran + salinan di Google Drive) dan tombol "Unduh PDF" di panel.
+ * Dipakai rekap pagi yang disimpan ke Google Drive dan tombol "Unduh PDF" di panel.
  */
 
 const A4 = { lebar: 595.28, tinggi: 841.89 };
@@ -121,7 +121,7 @@ export async function buatPdfRekap(l: LaporanPdf): Promise<Uint8Array> {
 
   // ---------------- Alur belanja
   if (l.corong.length) {
-    subjudul("Sampai mana pengunjung memakai website");
+    subjudul("Aktivitas pengunjung (event tracking Google Analytics 4)");
     const maks = Math.max(1, ...l.corong.map((c) => c.nilai));
     const xBatang = TEPI + 120;
     const lebarBatang = LEBAR - 120 - 40;
@@ -172,7 +172,7 @@ export async function buatPdfRekap(l: LaporanPdf): Promise<Uint8Array> {
 
   const tinggiTabel = (n: number) => (n + 1) * 18;
   if (l.adaData) {
-    subjudul("Semua angka hari ini", tinggiTabel(l.semua.length));
+    subjudul("Indikator pengujian SEO hari ini", tinggiTabel(l.semua.length));
     tabel(
       ["Angka", "Hari ini", "Hari sebelumnya", "Sumber"],
       l.semua.map((s) => [s.label, s.kini, s.lalu, s.sumber]),
@@ -203,7 +203,7 @@ export async function buatPdfRekap(l: LaporanPdf): Promise<Uint8Array> {
   } else paragraf("Belum ada catatan.", { ukuran: 9, warna: W.abu });
 
   if (l.rata) {
-    subjudul("Rata-rata per hari, sebelum vs sesudah SEO", tinggiTabel(l.rata.baris.length));
+    subjudul("Rata-rata per hari, sebelum vs setelah penerapan SEO On-Page", tinggiTabel(l.rata.baris.length));
     tabel(l.rata.kolom, l.rata.baris, [LEBAR * 0.4, LEBAR * 0.3, LEBAR * 0.3]);
   }
 

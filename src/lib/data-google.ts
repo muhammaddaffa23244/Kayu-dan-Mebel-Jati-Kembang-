@@ -100,7 +100,7 @@ async function ambilToken(sumber: Sumber): Promise<string> {
 }
 
 /**
- * [TAMBAHAN] Token akses akun Google yang dihubungkan Superadmin (bukan akun layanan), untuk mengirim email rekap.
+ * [TAMBAHAN] Token akses akun Google yang dihubungkan Superadmin (bukan akun layanan), untuk menyimpan PDF rekap ke Google Drive.
  * null bila belum ada akun yang dihubungkan; melempar Error bila Google menolak izinnya.
  */
 export async function tokenAkunGoogle(): Promise<{ token: string; email: string } | null> {

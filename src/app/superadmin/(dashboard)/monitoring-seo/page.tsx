@@ -5,7 +5,7 @@ import { StatusGoogle, StatusGoogleMemuat } from "@/components/panel/StatusGoogl
 import { ambilCatatanHarianSekarang, hapusCatatanSeo, simpanCatatanDariGoogle, simpanCatatanSeo } from "@/actions/superadmin";
 import { CatatanHarian } from "@/components/panel/CatatanHarian";
 import { KoneksiAkunGoogle } from "@/components/panel/KoneksiAkunGoogle";
-import { EmailRekap } from "@/components/panel/EmailRekap";
+import { RekapDrive } from "@/components/panel/RekapDrive";
 import { DataGoogleLengkap, DataGoogleMemuat } from "@/components/panel/DataGoogle";
 import { ActionForm, FieldError, SubmitButton } from "@/components/ui/ActionForm";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
@@ -77,7 +77,7 @@ export default async function MonitoringSeoPage({ searchParams }: { searchParams
           <KoneksiAkunGoogle />
         </Suspense>
         <Suspense fallback={null}>
-          <EmailRekap />
+          <RekapDrive />
         </Suspense>
       </div>
 

@@ -15,11 +15,9 @@ export const SCOPE_WAJIB = [
   "https://www.googleapis.com/auth/webmasters.readonly",
   "https://www.googleapis.com/auth/analytics.readonly",
 ];
-/** Izin pilihan: mengirim email rekap harian dari Gmail pemilik ke alamatnya sendiri. Boleh tidak dicentang. */
-export const SCOPE_EMAIL = "https://www.googleapis.com/auth/gmail.send";
 /** Izin pilihan: menyimpan PDF rekap harian ke Google Drive. drive.file = hanya file buatan website ini, bukan isi Drive lain. */
 export const SCOPE_DRIVE = "https://www.googleapis.com/auth/drive.file";
-export const SCOPE_DATA = ["openid", "email", ...SCOPE_WAJIB, SCOPE_EMAIL, SCOPE_DRIVE];
+export const SCOPE_DATA = ["openid", "email", ...SCOPE_WAJIB, SCOPE_DRIVE];
 
 export function redirectHubung(): string {
   return `${siteUrl()}/superadmin/hubungkan-google/kembali`;
@@ -63,7 +61,7 @@ function dekripsi(sandi: string): string | null {
   }
 }
 
-export type HasilTukar = { ok: true; email: string; bisaEmail: boolean; bisaDrive: boolean } | { ok: false; alasan: "izin_kurang" | "tanpa_refresh" | "gagal" };
+export type HasilTukar = { ok: true; email: string; bisaDrive: boolean } | { ok: false; alasan: "izin_kurang" | "tanpa_refresh" | "gagal" };
 
 /** Menukar kode dari Google dengan refresh token, memeriksa izin yang diberikan, lalu menyimpannya. */
 export async function tukarDanSimpan(code: string): Promise<HasilTukar> {
@@ -97,7 +95,7 @@ export async function tukarDanSimpan(code: string): Promise<HasilTukar> {
      ON CONFLICT (id) DO UPDATE SET refresh_token = EXCLUDED.refresh_token, email = EXCLUDED.email, dihubungkan_pada = now()`,
     [enkripsi(j.refresh_token), email.slice(0, 255)],
   );
-  return { ok: true, email, bisaEmail: diberi.has(SCOPE_EMAIL), bisaDrive: diberi.has(SCOPE_DRIVE) };
+  return { ok: true, email, bisaDrive: diberi.has(SCOPE_DRIVE) };
 }
 
 export async function bacaAkunTerhubung(): Promise<{ refreshToken: string; email: string } | null> {

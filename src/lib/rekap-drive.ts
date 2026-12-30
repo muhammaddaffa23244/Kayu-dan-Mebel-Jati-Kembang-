@@ -1,10 +1,13 @@
 import "server-only";
+import { PENELITIAN } from "./google-inti";
 
 /*
  * [TAMBAHAN] Menyimpan PDF rekap harian ke Google Drive pemilik, satu file per hari.
  * Memakai izin "drive.file" (website hanya bisa melihat file yang ia buat sendiri, bukan isi Drive lain).
  * Tujuan: folder di GOOGLE_DRIVE_FOLDER_REKAP. Bila Google menolak folder itu, website membuat folder
  * "Rekap Harian SEO Jati Kembang" sendiri di Drive; folder itu boleh dipindah ke folder mana pun.
+ * Di dalamnya ada dua subfolder sesuai Bab 3.8.2 skripsi (pengujian SEO sebelum dan setelah penerapan
+ * SEO On-Page); tiap PDF masuk ke subfolder periodenya.
  * File yang sudah ada untuk tanggal yang sama diperbarui, bukan diduplikasi (angka Search Console baru final 2-3 hari kemudian).
  */
 
@@ -12,8 +15,20 @@ const API = "https://www.googleapis.com/drive/v3/files";
 const UNGGAH = "https://www.googleapis.com/upload/drive/v3/files";
 const NAMA_FOLDER = "Rekap Harian SEO Jati Kembang";
 const FOLDER = "application/vnd.google-apps.folder";
+type Fase = "sebelum" | "sesudah";
+export const NAMA_SUBFOLDER: Record<Fase, string> = {
+  sebelum: "1. Sebelum Penerapan SEO On-Page (28 Des 2026 - 13 Jan 2027)",
+  sesudah: "2. Setelah Penerapan SEO On-Page (14 - 27 Jan 2027)",
+};
 
-type Berkas = { id: string; webViewLink?: string };
+/** Periode penelitian sebuah tanggal; null untuk 28-30 Jan (masa tunggu angka Search Console) atau di luar penelitian. */
+export function faseTanggal(tanggal: string): Fase | null {
+  if (tanggal >= PENELITIAN.sebelum.dari && tanggal <= PENELITIAN.sebelum.sampai) return "sebelum";
+  if (tanggal >= PENELITIAN.sesudah.dari && tanggal <= PENELITIAN.sesudah.sampai) return "sesudah";
+  return null;
+}
+
+type Berkas = { id: string; webViewLink?: string; parents?: string[] };
 
 async function panggil(token: string, url: string, init: RequestInit = {}): Promise<Response | null> {
   return fetch(url, {
@@ -25,24 +40,50 @@ async function panggil(token: string, url: string, init: RequestInit = {}): Prom
 }
 
 async function cari(token: string, q: string): Promise<Berkas | null> {
-  const url = `${API}?${new URLSearchParams({ q, fields: "files(id,webViewLink)", pageSize: "1", spaces: "drive" })}`;
+  const url = `${API}?${new URLSearchParams({ q, fields: "files(id,webViewLink,parents)", pageSize: "1", spaces: "drive" })}`;
   const res = await panggil(token, url);
   if (!res?.ok) return null;
   const data = (await res.json()) as { files?: Berkas[] };
   return data.files?.[0] ?? null;
 }
 
-/** Folder cadangan milik website (dibuat sekali, dikenali lewat appProperties). */
-async function folderWebsite(token: string): Promise<string | null> {
-  const ada = await cari(token, `mimeType='${FOLDER}' and appProperties has { key='jkRekap' and value='folder' } and trashed=false`);
+/** Folder milik website yang dikenali lewat appProperties jkRekap; dibuat sekali bila belum ada. */
+async function folderBertanda(token: string, tanda: string, nama: string, induk: string | null): Promise<string | null> {
+  const ada = await cari(token, `mimeType='${FOLDER}' and appProperties has { key='jkRekap' and value='${tanda}' } and trashed=false`);
   if (ada) return ada.id;
   const res = await panggil(token, `${API}?fields=id`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name: NAMA_FOLDER, mimeType: FOLDER, appProperties: { jkRekap: "folder" } }),
+    body: JSON.stringify({ name: nama, mimeType: FOLDER, ...(induk ? { parents: [induk] } : {}), appProperties: { jkRekap: tanda } }),
   });
   if (!res?.ok) return null;
   return ((await res.json()) as Berkas).id;
+}
+
+/** Folder cadangan milik website, dipakai bila folder pilihan pemilik tidak bisa diisi. */
+const folderWebsite = (token: string) => folderBertanda(token, "folder", NAMA_FOLDER, null);
+
+/**
+ * Folder utama tempat subfolder periode: folder pilihan pemilik bila Google mengizinkan,
+ * kalau tidak folder milik website. Ditentukan dengan mencoba membuat subfolder pertama di sana.
+ */
+async function subfolderFase(token: string, fase: Fase, utama: { id: string | null }): Promise<string | null> {
+  const tanda = `fase-${fase}`;
+  const ada = await cari(token, `mimeType='${FOLDER}' and appProperties has { key='jkRekap' and value='${tanda}' } and trashed=false`);
+  if (ada) {
+    utama.id ??= ada.parents?.[0] ?? null;
+    return ada.id;
+  }
+  const tujuan = process.env.GOOGLE_DRIVE_FOLDER_REKAP?.trim() || null;
+  if (!utama.id && tujuan) {
+    const id = await folderBertanda(token, tanda, NAMA_SUBFOLDER[fase], tujuan);
+    if (id) {
+      utama.id = tujuan;
+      return id;
+    }
+  }
+  utama.id ??= await folderWebsite(token);
+  return utama.id ? folderBertanda(token, tanda, NAMA_SUBFOLDER[fase], utama.id) : null;
 }
 
 function badanMultipart(metadata: object, pdf: Uint8Array): { body: Uint8Array<ArrayBuffer>; jenis: string } {
@@ -56,11 +97,21 @@ function badanMultipart(metadata: object, pdf: Uint8Array): { body: Uint8Array<A
 }
 
 type Metadata = { name?: string; mimeType?: string; parents?: string[]; appProperties: Record<string, string> };
+type Pindah = { tambah: string; buang: string[] } | null;
 
-async function unggah(token: string, metode: "POST" | "PATCH", id: string | null, metadata: Metadata, pdf: Uint8Array): Promise<Response | null> {
+const paramPindah = (p: Pindah) => (p ? `&addParents=${encodeURIComponent(p.tambah)}${p.buang.length ? `&removeParents=${encodeURIComponent(p.buang.join(","))}` : ""}` : "");
+
+async function unggah(token: string, metode: "POST" | "PATCH", id: string | null, metadata: Metadata, pdf: Uint8Array, pindah: Pindah = null): Promise<Response | null> {
   const { body, jenis } = badanMultipart(metadata, pdf);
-  const url = `${UNGGAH}${id ? `/${encodeURIComponent(id)}` : ""}?uploadType=multipart&fields=id,webViewLink`;
+  const url = `${UNGGAH}${id ? `/${encodeURIComponent(id)}` : ""}?uploadType=multipart&fields=id,webViewLink${paramPindah(pindah)}`;
   return panggil(token, url, { method: metode, headers: { "Content-Type": jenis }, body });
+}
+
+/** Memindah file ke folder lain tanpa mengubah isinya (untuk PDF final yang masih di folder lama). */
+async function pindahkan(token: string, id: string, pindah: NonNullable<Pindah>): Promise<boolean> {
+  const url = `${API}/${encodeURIComponent(id)}?fields=id${paramPindah(pindah)}`;
+  const res = await panggil(token, url, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: "{}" });
+  return Boolean(res?.ok);
 }
 
 const tautanBerkas = (b: Berkas) => b.webViewLink ?? `https://drive.google.com/file/d/${b.id}/view`;
@@ -72,16 +123,18 @@ export function tautanFolderRekap(): string | null {
 }
 
 /** Semua PDF rekap yang sudah dibuat website di Drive, per tanggal. */
-async function daftarRekap(token: string): Promise<Map<string, { id: string; tautan: string; final: boolean }> | null> {
+type RekapDiDrive = { id: string; tautan: string; final: boolean; induk: string[] };
+
+async function daftarRekap(token: string): Promise<Map<string, RekapDiDrive> | null> {
   const q = "appProperties has { key='jkJenis' and value='rekap' } and trashed=false";
-  const url = `${API}?${new URLSearchParams({ q, fields: "files(id,webViewLink,appProperties)", pageSize: "200", spaces: "drive" })}`;
+  const url = `${API}?${new URLSearchParams({ q, fields: "files(id,webViewLink,parents,appProperties)", pageSize: "200", spaces: "drive" })}`;
   const res = await panggil(token, url);
   if (!res?.ok) return null;
-  const data = (await res.json()) as { files?: (Berkas & { appProperties?: Record<string, string> })[] };
-  const peta = new Map<string, { id: string; tautan: string; final: boolean }>();
+  const data = (await res.json()) as { files?: (Berkas & { parents?: string[]; appProperties?: Record<string, string> })[] };
+  const peta = new Map<string, RekapDiDrive>();
   for (const f of data.files ?? []) {
     const t = f.appProperties?.jkRekap;
-    if (t) peta.set(t, { id: f.id, tautan: tautanBerkas(f), final: f.appProperties?.jkFinal === "1" });
+    if (t) peta.set(t, { id: f.id, tautan: tautanBerkas(f), final: f.appProperties?.jkFinal === "1", induk: f.parents ?? [] });
   }
   return peta;
 }
@@ -98,44 +151,41 @@ export async function sinkronRekapDrive(token: string, hari: HariDrive[]): Promi
   const tautan = new Map<string, string>();
   const ada = await daftarRekap(token);
   if (!ada) return { tautan, disimpan: 0, pesan: "Google Drive tidak bisa dibaca. Pastikan Google Drive API aktif dan izin Drive dicentang." };
-  const tujuan = process.env.GOOGLE_DRIVE_FOLDER_REKAP?.trim() || null;
-  let induk: string | null = null;
-  let tujuanDitolak = false;
+  const utama = { id: null as string | null };
+  const cacheFase = new Map<Fase, string | null>();
+  const folderUntuk = async (tanggal: string): Promise<string | null> => {
+    const fase = faseTanggal(tanggal) ?? "sebelum";
+    if (!cacheFase.has(fase)) cacheFase.set(fase, await subfolderFase(token, fase, utama));
+    // 28-30 Jan (masa tunggu angka final) disimpan langsung di folder utama, di luar dua subfolder periode.
+    return faseTanggal(tanggal) ? (cacheFase.get(fase) ?? null) : utama.id;
+  };
   let disimpan = 0;
   let pesan: string | null = null;
   for (const h of hari) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(h.tanggal)) continue;
     const lama = ada.get(h.tanggal);
-    const aksi = rencanaSatu(lama?.final);
-    if (aksi === "lewati" && lama) {
+    const target = await folderUntuk(h.tanggal);
+    const pindah = lama && target && !lama.induk.includes(target) ? { tambah: target, buang: lama.induk } : null;
+    if (rencanaSatu(lama?.final) === "lewati" && lama) {
+      if (pindah && !(await pindahkan(token, lama.id, pindah))) pesan ??= `PDF ${h.tanggal} belum bisa dipindah ke folder periodenya.`;
       tautan.set(h.tanggal, lama.tautan);
       continue;
     }
     const props = { jkJenis: "rekap", jkRekap: h.tanggal, jkFinal: h.final ? "1" : "0" };
     const pdf = await h.pdf();
-    let res: Response | null;
-    if (lama) {
-      res = await unggah(token, "PATCH", lama.id, { appProperties: props }, pdf);
-    } else {
-      const meta = (parent: string): Metadata => ({ name: h.nama, mimeType: "application/pdf", parents: [parent], appProperties: props });
-      res = null;
-      if (!induk && tujuan && !tujuanDitolak) {
-        res = await unggah(token, "POST", null, meta(tujuan), pdf);
-        if (res?.ok) induk = tujuan;
-        else tujuanDitolak = true;
-      }
-      if (!res?.ok) {
-        // Folder pilihan tidak bisa dipakai dengan izin drive.file: simpan di folder milik website.
-        induk ??= await folderWebsite(token);
-        res = induk ? await unggah(token, "POST", null, meta(induk), pdf) : null;
-      }
-    }
+    const res = lama
+      ? await unggah(token, "PATCH", lama.id, { appProperties: props }, pdf, pindah)
+      : target
+        ? await unggah(token, "POST", null, { name: h.nama, mimeType: "application/pdf", parents: [target], appProperties: props }, pdf)
+        : null;
     if (res?.ok) {
       const b = (await res.json()) as Berkas;
       tautan.set(h.tanggal, tautanBerkas(b));
       disimpan++;
     } else {
-      pesan ??= res ? `Google Drive menolak penyimpanan PDF ${h.tanggal} (kode ${res.status}).` : "Google Drive tidak menjawab.";
+      pesan ??= res
+        ? `Google Drive menolak penyimpanan PDF ${h.tanggal} (kode ${res.status}).`
+        : target ? "Google Drive tidak menjawab." : "Folder rekap di Google Drive tidak bisa dibuat.";
       if (lama) tautan.set(h.tanggal, lama.tautan);
     }
   }

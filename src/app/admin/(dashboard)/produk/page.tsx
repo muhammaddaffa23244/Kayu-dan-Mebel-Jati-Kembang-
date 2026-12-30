@@ -101,7 +101,7 @@ export default async function DaftarProdukAdminPage({ searchParams }: Props) {
                         {p.seo_status === "publikasi" ? "Publikasi" : "Draf"}
                       </span>
                     ) : (
-                      <Link href={`/admin/seo/editor?produk=${p.id_produk}`} className="group inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-kayu-900">
+                      <Link href={`/admin/seo/editor?produk=${p.id_produk}`} className="group inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-kayu-900 pointer-coarse:min-h-11">
                         <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-stone-300" />
                         SEO belum ada <span className="text-kayu-700 underline decoration-kayu-300 underline-offset-2 group-hover:decoration-kayu-700">buat</span>
                       </Link>

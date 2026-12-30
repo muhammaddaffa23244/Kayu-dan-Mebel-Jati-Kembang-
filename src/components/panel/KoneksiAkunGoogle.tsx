@@ -18,7 +18,7 @@ export async function KoneksiAkunGoogle() {
             <p className="font-semibold text-kayu-950">Hubungkan akun Google sekali</p>
             <p className="mt-0.5 text-sm text-stone-700">
               Pilih akun pemilik Search Console dan Google Analytics, lalu centang semua izin. Website hanya <b>membaca</b> data Google,
-              dan memakai izin Gmail untuk mengirim email rekap harian ke alamat Anda sendiri.
+              dan memakai izin Drive untuk menyimpan PDF rekap harian ke Google Drive Anda.
             </p>
           </div>
         </div>
@@ -36,7 +36,7 @@ export async function KoneksiAkunGoogle() {
       </p>
       <form action={putuskanGoogle} className="shrink-0">
         <ConfirmButton
-          message="Putuskan akun Google? Catatan harian dan email rekap pagi berhenti sampai akun dihubungkan lagi."
+          message="Putuskan akun Google? Catatan harian dan PDF rekap di Google Drive berhenti sampai akun dihubungkan lagi."
           labelYa="Ya, putuskan"
           className="btn-outline btn-sm"
         >

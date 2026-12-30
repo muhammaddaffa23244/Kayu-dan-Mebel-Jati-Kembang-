@@ -3,7 +3,6 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { TAG_PUBLIK } from "./cache-publik";
 import { queryOne, transaction } from "./db";
 import { PENELITIAN } from "./google-inti";
-import { kirimEmailPemilik } from "./rekap-email";
 
 /*
  * [TAMBAHAN] Publikasi konten SEO otomatis pada hari pertama periode sesudah (14 Januari 2027).
@@ -33,15 +32,5 @@ export async function terbitkanSeoTerjadwal(hariIni: string): Promise<HasilTerbi
   revalidatePath("/", "layout");
 
   const jam = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" }).format(new Date()).replace(":", ".");
-  const teks = [
-    `Website mempublikasikan ${n} konten SEO pada 14 Januari 2027 pukul ${jam} WIB.`,
-    "Periode sesudah SEO dimulai hari ini dan berjalan sampai 27 Januari 2027. Biarkan konten SEO apa adanya selama periode itu.",
-    "Langkah yang masih perlu dilakukan sendiri: buka Search Console, periksa URL beranda dan katalog, lalu tekan Minta pengindeksan.",
-  ];
-  await kirimEmailPemilik({
-    subjek: `Konten SEO Jati Kembang sudah terbit (${n} halaman)`,
-    teks: teks.join("\n\n"),
-    html: `<div style="font-family:Segoe UI,Roboto,Arial,sans-serif;color:#2b1d12;max-width:560px">${teks.map((t) => `<p style="font-size:14px;line-height:1.6">${t}</p>`).join("")}</div>`,
-  }).catch(() => null);
-  return { terbit: n, pesan: teks[0] };
+  return { terbit: n, pesan: `Website mempublikasikan ${n} konten SEO pada 14 Januari 2027 pukul ${jam} WIB.` };
 }
