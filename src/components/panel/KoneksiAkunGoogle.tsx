@@ -17,7 +17,8 @@ export async function KoneksiAkunGoogle() {
           <div className="min-w-0">
             <p className="font-semibold text-kayu-950">Hubungkan akun Google sekali</p>
             <p className="mt-0.5 text-sm text-stone-700">
-              Pilih akun pemilik Search Console dan Google Analytics, lalu izinkan <b>melihat</b> datanya. Website hanya membaca, tidak bisa mengubah apa pun.
+              Pilih akun pemilik Search Console dan Google Analytics, lalu centang semua izin. Website hanya <b>membaca</b> data Google,
+              dan memakai izin Gmail untuk mengirim email rekap harian ke alamat Anda sendiri.
             </p>
           </div>
         </div>
@@ -30,12 +31,12 @@ export async function KoneksiAkunGoogle() {
       <p className="flex min-w-0 items-center gap-2 text-sm text-green-900">
         <Icon name="centang" className="h-4 w-4 shrink-0" />
         <span className="min-w-0 break-words">
-          Data Google dibaca dengan akun <b>{akun.email || "Google"}</b> (hanya lihat).
+          Data Google dibaca dengan akun <b>{akun.email || "Google"}</b>. Website tidak bisa mengubah data Google Anda.
         </span>
       </p>
       <form action={putuskanGoogle} className="shrink-0">
         <ConfirmButton
-          message="Putuskan akun Google? Panel dan catatan harian otomatis berhenti mengambil angka sampai akun dihubungkan lagi."
+          message="Putuskan akun Google? Catatan harian dan email rekap pagi berhenti sampai akun dihubungkan lagi."
           labelYa="Ya, putuskan"
           className="btn-outline btn-sm"
         >

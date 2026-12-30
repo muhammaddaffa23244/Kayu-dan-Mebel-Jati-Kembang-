@@ -282,7 +282,7 @@ export default async function BerandaPage() {
             <p className="muncul mt-5 max-w-md text-lg font-normal leading-relaxed text-kayu-200" style={{ "--urut": 2 } as React.CSSProperties}>
               Kami membuat {daftarKategori}. Beli model yang ada di katalog, atau pesan dengan ukuran rumah Anda sendiri.
             </p>
-            <div className="muncul mt-8 flex flex-wrap gap-3" style={{ "--urut": 3 } as React.CSSProperties}>
+            <div className="muncul aksi-hero mt-8 flex flex-wrap gap-3" style={{ "--urut": 3 } as React.CSSProperties}>
               <Link href="/katalog" className="btn-accent btn-lg">Lihat katalog</Link>
               <Link href="/tentang-kontak#tanya" className="btn-light btn-lg">Pesan ukuran khusus</Link>
             </div>

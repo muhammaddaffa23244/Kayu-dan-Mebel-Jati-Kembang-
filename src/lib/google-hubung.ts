@@ -10,12 +10,14 @@ import { siteUrl } from "./seo";
  * Dipakai karena akun layanan baru saat ini tidak bisa ditambahkan ke Search Console/GA4 (bug Google).
  */
 
-export const SCOPE_DATA = [
-  "openid",
-  "email",
+/** Izin wajib: membaca Search Console dan Analytics. */
+export const SCOPE_WAJIB = [
   "https://www.googleapis.com/auth/webmasters.readonly",
   "https://www.googleapis.com/auth/analytics.readonly",
 ];
+/** Izin pilihan: mengirim email rekap harian dari Gmail pemilik ke alamatnya sendiri. Boleh tidak dicentang. */
+export const SCOPE_EMAIL = "https://www.googleapis.com/auth/gmail.send";
+export const SCOPE_DATA = ["openid", "email", ...SCOPE_WAJIB, SCOPE_EMAIL];
 
 export function redirectHubung(): string {
   return `${siteUrl()}/superadmin/hubungkan-google/kembali`;
@@ -59,7 +61,7 @@ function dekripsi(sandi: string): string | null {
   }
 }
 
-export type HasilTukar = { ok: true; email: string } | { ok: false; alasan: "izin_kurang" | "tanpa_refresh" | "gagal" };
+export type HasilTukar = { ok: true; email: string; bisaEmail: boolean } | { ok: false; alasan: "izin_kurang" | "tanpa_refresh" | "gagal" };
 
 /** Menukar kode dari Google dengan refresh token, memeriksa izin yang diberikan, lalu menyimpannya. */
 export async function tukarDanSimpan(code: string): Promise<HasilTukar> {
@@ -79,7 +81,7 @@ export async function tukarDanSimpan(code: string): Promise<HasilTukar> {
   if (!res?.ok) return { ok: false, alasan: "gagal" };
   const j = (await res.json()) as { refresh_token?: string; scope?: string; access_token?: string };
   const diberi = new Set((j.scope ?? "").split(" "));
-  if (!SCOPE_DATA.slice(2).every((s) => diberi.has(s))) return { ok: false, alasan: "izin_kurang" };
+  if (!SCOPE_WAJIB.every((s) => diberi.has(s))) return { ok: false, alasan: "izin_kurang" };
   if (!j.refresh_token) return { ok: false, alasan: "tanpa_refresh" };
 
   const info = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
@@ -93,7 +95,7 @@ export async function tukarDanSimpan(code: string): Promise<HasilTukar> {
      ON CONFLICT (id) DO UPDATE SET refresh_token = EXCLUDED.refresh_token, email = EXCLUDED.email, dihubungkan_pada = now()`,
     [enkripsi(j.refresh_token), email.slice(0, 255)],
   );
-  return { ok: true, email };
+  return { ok: true, email, bisaEmail: diberi.has(SCOPE_EMAIL) };
 }
 
 export async function bacaAkunTerhubung(): Promise<{ refreshToken: string; email: string } | null> {

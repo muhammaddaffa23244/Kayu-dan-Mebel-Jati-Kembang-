@@ -1,4 +1,5 @@
 ﻿import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
 import { hapusProduk } from "@/actions/admin";
 import { ProductImage } from "@/components/ProductCard";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
@@ -100,7 +101,10 @@ export default async function DaftarProdukAdminPage({ searchParams }: Props) {
                         {p.seo_status === "publikasi" ? "Publikasi" : "Draf"}
                       </span>
                     ) : (
-                      <Link href={`/admin/seo/editor?produk=${p.id_produk}`} className="link text-xs">Buat konten SEO</Link>
+                      <Link href={`/admin/seo/editor?produk=${p.id_produk}`} className="group inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-kayu-900">
+                        <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-stone-300" />
+                        SEO belum ada <span className="text-kayu-700 underline decoration-kayu-300 underline-offset-2 group-hover:decoration-kayu-700">buat</span>
+                      </Link>
                     )}
                   </td>
                   <td className="align-middle">
@@ -108,7 +112,7 @@ export default async function DaftarProdukAdminPage({ searchParams }: Props) {
                       <Link href={`/admin/produk/${p.id_produk}`} className="btn-outline btn-sm">Ubah</Link>
                       <form action={hapusProduk}>
                         <input type="hidden" name="id_produk" value={p.id_produk} />
-                        <ConfirmButton message={`Hapus produk "${p.nama_produk}"? Produk hilang dari katalog. Produk yang sudah pernah dipesan tidak dapat dihapus.`} labelYa="Ya, hapus">Hapus</ConfirmButton>
+                        <ConfirmButton message={`Hapus produk "${p.nama_produk}"? Produk hilang dari katalog. Produk yang sudah pernah dipesan tidak dapat dihapus.`} labelYa="Ya, hapus" className="btn-ikon-hapus" label={`Hapus ${p.nama_produk}`}><Icon name="hapus" className="h-4 w-4" aria-hidden /></ConfirmButton>
                       </form>
                     </div>
                   </td>

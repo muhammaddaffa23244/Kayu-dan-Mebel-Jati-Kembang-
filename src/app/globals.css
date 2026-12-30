@@ -2685,3 +2685,60 @@ main:has([data-kop-aksi]) > .kop-panel-ikon {
     animation: none;
   }
 }
+
+/* [TAMBAHAN] Tombol hapus per baris di tabel panel: ikon tenang, merah hanya saat disorot/fokus.
+   Tabel produk berisi 20 baris; 20 tombol merah membuat mata lelah dan aksi utama (Ubah) tenggelam. */
+.btn-ikon-hapus {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  color: var(--color-stone-500);
+  background: transparent;
+  border: 1px solid transparent;
+  transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+}
+.btn-ikon-hapus:hover:not(:disabled),
+.btn-ikon-hapus:focus-visible {
+  color: var(--color-red-700);
+  background: var(--color-red-50);
+  border-color: var(--color-red-200);
+}
+.btn-ikon-hapus:disabled { opacity: 0.5; }
+@media (pointer: coarse) {
+  .btn-ikon-hapus { width: 2.75rem; height: 2.75rem; }
+}
+
+/* [TAMBAHAN] Rapikan halaman pelanggan (aktif bersama .gaya-silikon, mulai 14 Jan 2027 00.00 WIB). */
+/* Pita ukuran di kartu sempit (HP, 2 kolom): boleh dua baris, jangan terpotong "Ukuran sesuai pesa...". */
+.gaya-silikon .penggaris {
+  white-space: normal;
+  text-overflow: clip;
+  line-height: 1.3;
+}
+/* Dua tombol hero di HP sama lebar, bertumpuk rapi; di tablet/laptop tetap berdampingan. */
+@media (max-width: 639px) {
+  .gaya-silikon .aksi-hero > * {
+    flex: 1 1 100%;
+  }
+}
+/* Bayangan header saat digulir lebih tipis: cukup memisahkan, tidak menggelapkan isi di bawahnya. */
+.gaya-silikon .nav-gulir {
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.08);
+}
+.gaya-silikon .nav-gulir::before {
+  box-shadow: 0 10px 24px -16px rgb(0 0 0 / 0.5);
+}
+
+/* Footer di HP: kolom tautan berdampingan (2 kolom) agar tidak menjadi daftar panjang satu kolom. */
+@media (max-width: 639px) {
+  .gaya-silikon .kaki-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+    row-gap: 2rem;
+  }
+  .gaya-silikon .kaki-merek {
+    grid-column: 1 / -1;
+  }
+}

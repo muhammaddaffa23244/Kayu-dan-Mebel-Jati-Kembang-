@@ -6,6 +6,7 @@ import { type FormState, int, isEmail, isKodePos, isPhone, str, wajib } from "@/
 import { ambilDataGoogle } from "@/lib/data-google";
 import { simpanCatatanHarian } from "@/lib/catatan-harian";
 import { putuskanAkunGoogle } from "@/lib/google-hubung";
+import { kirimRekapHarian } from "@/lib/rekap-email";
 import { gagalPanel, selesaiPanel } from "@/lib/notif-server";
 import { deleteUpload, isUploadedFile, saveUpload } from "@/lib/upload";
 
@@ -216,6 +217,14 @@ export async function ambilCatatanHarianSekarang() {
   const hasil = await simpanCatatanHarian();
   if (!hasil.ok) return gagal("/superadmin/monitoring-seo", hasil.pesan);
   return selesai("/superadmin/monitoring-seo", `Catatan harian diperbarui (${hasil.jumlah} hari)`);
+}
+
+/** [TAMBAHAN] Mengirim email rekap harian sekarang juga (contoh), ke Gmail akun Google yang dihubungkan. */
+export async function kirimRekapSekarang() {
+  await requireSuperadmin();
+  const hasil = await kirimRekapHarian({ paksa: true });
+  if (!hasil.ok) return gagal("/superadmin/monitoring-seo", hasil.pesan);
+  return selesai("/superadmin/monitoring-seo", "Email rekap terkirim", { pesan: `Cek kotak masuk ${hasil.ke}.` });
 }
 
 /** [TAMBAHAN] Menyimpan angka asli Search Console (dari API Google) untuk periode terpilih ke catatan_seo. */

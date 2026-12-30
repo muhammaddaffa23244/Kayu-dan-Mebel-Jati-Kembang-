@@ -13,19 +13,22 @@ export function ConfirmButton({
   className = "btn-danger-halus btn-sm",
   labelYa = "Ya, lanjutkan",
   nada = "bahaya",
+  label,
 }: {
   message: string;
   children: ReactNode;
   className?: string;
   labelYa?: string;
   nada?: "bahaya" | "sukses";
+  /** Nama tombol untuk pembaca layar bila isinya hanya ikon. */
+  label?: string;
 }) {
   // Tanpa regex lookbehind agar tetap jalan di Safari iPhone versi lama.
   const tanya = message.indexOf("?");
   const judul = tanya >= 0 ? message.slice(0, tanya + 1) : message;
   const sisa = tanya >= 0 ? message.slice(tanya + 1).trim() : "";
   return (
-    <TombolKonfirmasi className={className} judul={judul} pesan={sisa || null} labelYa={labelYa} nada={nada}>
+    <TombolKonfirmasi className={className} judul={judul} pesan={sisa || null} labelYa={labelYa} nada={nada} label={label}>
       {children}
     </TombolKonfirmasi>
   );

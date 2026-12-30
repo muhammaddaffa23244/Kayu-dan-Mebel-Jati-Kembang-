@@ -3,6 +3,7 @@ import { CatatanHarian } from "@/components/panel/CatatanHarian";
 import { DataGoogleLengkap, DataGoogleMemuat } from "@/components/panel/DataGoogle";
 import { StatusGoogle, StatusGoogleMemuat } from "@/components/panel/StatusGoogle";
 import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
 import { buatDrafSeoOtomatis, hapusSeo, publikasikanSemuaDrafSeo } from "@/actions/admin";
 import { ConfirmButton, PendingButton } from "@/components/ui/ConfirmButton";
 import { EmptyState, FlashMessage } from "@/components/ui/Ui";
@@ -187,7 +188,7 @@ export default async function DaftarSeoPage({ searchParams }: Props) {
                       <Link href={`/admin/seo/editor?id=${k.id_seo}`} className="btn-outline btn-sm">Ubah</Link>
                       <form action={hapusSeo}>
                         <input type="hidden" name="id_seo" value={k.id_seo} />
-                        <ConfirmButton message={`Hapus konten SEO "${k.title}"? Hanya konten SEO yang dihapus, bukan produk terkait.`} labelYa="Ya, hapus">Hapus</ConfirmButton>
+                        <ConfirmButton message={`Hapus konten SEO "${k.title}"? Hanya konten SEO yang dihapus, bukan produk terkait.`} labelYa="Ya, hapus" className="btn-ikon-hapus" label={`Hapus konten SEO ${k.title}`}><Icon name="hapus" className="h-4 w-4" aria-hidden /></ConfirmButton>
                       </form>
                     </div>
                   </td>

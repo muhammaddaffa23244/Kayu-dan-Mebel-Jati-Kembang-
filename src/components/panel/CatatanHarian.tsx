@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { bacaCatatanHarian } from "@/lib/catatan-harian";
-import { ringkasFase, type BarisHarian, type RingkasFase } from "@/lib/google-inti";
+import { PENELITIAN, ringkasFase, type BarisHarian, type RingkasFase } from "@/lib/google-inti";
 import { AlurBelanja, tahapTerjauh } from "./AlurBelanja";
 import { FilterHarian } from "./FilterHarian";
 import { GrafikCatatanHarian } from "./GrafikCatatanHarian";
@@ -55,24 +55,50 @@ function Perubahan({ a, b, turunLebihBaik, ada }: { a: number; b: number; turunL
   );
 }
 
+const lamaPeriode = (p: { dari: string; sampai: string }) => Math.round((Date.parse(p.sampai) - Date.parse(p.dari)) / 86_400_000) + 1;
+const HARI_SEBELUM = lamaPeriode(PENELITIAN.sebelum);
+const HARI_SESUDAH = lamaPeriode(PENELITIAN.sesudah);
+
 function Banding({ baris }: { baris: BarisHarian[] }) {
   const s = ringkasFase(baris, "sebelum");
   const t = ringkasFase(baris, "sesudah");
+  const isi = BANDING.map((x) => {
+    const adaS = s.hari > 0 && (x.adaNilai?.(s) ?? true);
+    const adaT = t.hari > 0 && (x.adaNilai?.(t) ?? true);
+    return { x, adaS, adaT };
+  });
   return (
-    <div className="table-wrap">
+    <>
+    {/* HP: satu kartu kecil per indikator, agar nama indikator tidak terpotong per kata */}
+    <ul className="divide-y divide-kayu-100 overflow-hidden rounded-xl ring-1 ring-kayu-100 sm:hidden">
+      <li className="grid grid-cols-3 gap-2 bg-kayu-50/80 px-3 py-2 text-[11px] font-medium text-stone-600">
+        <span>Sebelum <span className="font-normal text-stone-500">{s.hari}/{HARI_SEBELUM} hari</span></span>
+        <span>Sesudah <span className="font-normal text-stone-500">{t.hari}/{HARI_SESUDAH} hari</span></span>
+        <span className="text-right">Perubahan</span>
+      </li>
+      {isi.map(({ x, adaS, adaT }) => (
+        <li key={x.label} className="px-3 py-2.5">
+          <p className="text-sm text-kayu-950">{x.label}</p>
+          <div className="mt-1 grid grid-cols-3 gap-2 text-sm tabular-nums">
+            <span className="text-stone-700">{adaS ? x.tampil(x.ambil(s)) : "-"}</span>
+            <span className="text-stone-700">{adaT ? x.tampil(x.ambil(t)) : "-"}</span>
+            <span className="text-right"><Perubahan a={x.ambil(s)} b={x.ambil(t)} turunLebihBaik={x.turunLebihBaik} ada={adaS && adaT} /></span>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <div className="table-wrap hidden sm:block">
       <table className="table">
         <thead>
           <tr>
             <th>Indikator</th>
-            <th className="text-right">Sebelum SEO <span className="block text-[11px] font-normal text-stone-500">{s.hari}/14 hari</span></th>
-            <th className="text-right">Sesudah SEO <span className="block text-[11px] font-normal text-stone-500">{t.hari}/14 hari</span></th>
+            <th className="text-right">Sebelum SEO <span className="block text-[11px] font-normal text-stone-500">{s.hari}/{HARI_SEBELUM} hari</span></th>
+            <th className="text-right">Sesudah SEO <span className="block text-[11px] font-normal text-stone-500">{t.hari}/{HARI_SESUDAH} hari</span></th>
             <th className="text-right">Perubahan</th>
           </tr>
         </thead>
         <tbody>
-          {BANDING.map((x) => {
-            const adaS = s.hari > 0 && (x.adaNilai?.(s) ?? true);
-            const adaT = t.hari > 0 && (x.adaNilai?.(t) ?? true);
+          {isi.map(({ x, adaS, adaT }) => {
             return (
               <tr key={x.label}>
                 <td>{x.label}</td>
@@ -87,6 +113,7 @@ function Banding({ baris }: { baris: BarisHarian[] }) {
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 

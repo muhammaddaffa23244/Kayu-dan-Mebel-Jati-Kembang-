@@ -42,6 +42,10 @@ export async function GET(request: Request) {
   const hasil = await tukarDanSimpan(code);
   if (!hasil.ok) return gagal(hasil.alasan);
   revalidateTag(TAG_DATA_GOOGLE, { expire: 0 });
-  await kirimNotif({ nada: "sukses", judul: "Akun Google terhubung", pesan: `Data dibaca dengan akun ${hasil.email || "Google"}.` });
+  await kirimNotif(
+    hasil.bisaEmail
+      ? { nada: "sukses", judul: "Akun Google terhubung", pesan: `Data dibaca dengan akun ${hasil.email || "Google"}. Email rekap dikirim ke alamat itu setiap pagi pukul 07.00.` }
+      : { nada: "peringatan", judul: "Akun Google terhubung, email rekap belum aktif", pesan: "Izin Gmail tidak dicentang. Tekan Hubungkan ulang dan centang izin kirim email bila ingin menerima rekap pagi." },
+  );
   redirect("/superadmin/monitoring-seo");
 }

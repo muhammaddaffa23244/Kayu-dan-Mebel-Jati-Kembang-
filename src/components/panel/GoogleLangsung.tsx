@@ -78,11 +78,11 @@ export function GoogleLangsung() {
 
       <div className="p-5">
         {!d && k.memuat && <Kerangka />}
-        {k.galatJaringan && !d && <p className="text-sm text-red-700">Gagal tersambung ke server. Periksa internet, lalu tekan Muat ulang.</p>}
+        {k.galatJaringan && !d && <p className="flex items-start gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200" role="status"><Icon name="peringatan" className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /><span>Gagal tersambung ke server. Periksa internet, lalu tekan Muat ulang.</span></p>}
         {d?.status === "belum_terhubung" && (
           <p className="text-sm text-stone-600">Akun Google belum dihubungkan. Owner menghubungkannya di menu Monitoring SEO.</p>
         )}
-        {d?.status === "gagal" && <p className="text-sm text-red-700">{d.pesan}</p>}
+        {d?.status === "gagal" && <p className="flex items-start gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200" role="status"><Icon name="peringatan" className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /><span><b>Analytics gagal dibaca.</b> {d.pesan}</span></p>}
         {d?.status === "ok" && <Isi d={d} />}
       </div>
     </section>
@@ -133,7 +133,7 @@ function Isi({ d }: { d: Extract<HasilLangsung, { status: "ok" }> }) {
       <div className="flex flex-wrap items-start gap-x-6 gap-y-2 border-t border-kayu-100 pt-4 text-sm">
         <p className="font-semibold text-kayu-900">Search Console</p>
         {d.gscGagal ? (
-          <p className="text-red-700">{d.gscGagal}</p>
+          <p className="flex min-w-0 items-start gap-1.5 text-red-800"><Icon name="peringatan" className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /><span>{d.gscGagal}</span></p>
         ) : d.gscTerbaru.length > 0 ? (
           <ul className="flex flex-wrap gap-x-5 gap-y-1 text-stone-700">
             {d.gscTerbaru.map((g) => (

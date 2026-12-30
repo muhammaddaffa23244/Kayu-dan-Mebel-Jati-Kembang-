@@ -99,6 +99,16 @@ async function ambilToken(sumber: Sumber): Promise<string> {
   return j.access_token;
 }
 
+/**
+ * [TAMBAHAN] Token akses akun Google yang dihubungkan Superadmin (bukan akun layanan), untuk mengirim email rekap.
+ * null bila belum ada akun yang dihubungkan; melempar Error bila Google menolak izinnya.
+ */
+export async function tokenAkunGoogle(): Promise<{ token: string; email: string } | null> {
+  const sumber = await sumberIzin();
+  if (!sumber || sumber.jenis !== "akun") return null;
+  return { token: await ambilToken(sumber), email: sumber.email };
+}
+
 async function kirim(url: string, token: string, body: object, layanan: string): Promise<unknown> {
   let res: Response;
   try {

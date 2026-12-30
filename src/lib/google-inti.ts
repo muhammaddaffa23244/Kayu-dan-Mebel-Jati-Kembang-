@@ -36,7 +36,7 @@ export type KunciPeriode = "7h" | "28h" | "90h" | "sebelum" | "sesudah";
 export type Periode = { kunci: KunciPeriode; dari: string; sampai: string; label: string; belumMulai: boolean };
 
 /** Periode penelitian skripsi (sebelum dan sesudah penerapan SEO On-Page). */
-const PENELITIAN = {
+export const PENELITIAN = {
   sebelum: { dari: "2026-12-28", sampai: "2027-01-13", label: "Periode sebelum SEO" },
   sesudah: { dari: "2027-01-14", sampai: "2027-01-27", label: "Periode sesudah SEO" },
 } as const;

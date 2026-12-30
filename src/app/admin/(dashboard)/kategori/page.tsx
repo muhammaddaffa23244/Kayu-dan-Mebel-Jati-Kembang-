@@ -51,7 +51,7 @@ export default async function KategoriAdminPage({ searchParams }: Props) {
                         <Link href={`/admin/kategori?ubah=${k.id_kategori}`} className="btn-outline btn-sm">Ubah</Link>
                         <form action={hapusKategori}>
                           <input type="hidden" name="id_kategori" value={k.id_kategori} />
-                          <ConfirmButton message={`Hapus kategori "${k.nama_kategori}"? Kategori yang masih dipakai produk tidak dapat dihapus.`} labelYa="Ya, hapus">Hapus</ConfirmButton>
+                          <ConfirmButton message={`Hapus kategori "${k.nama_kategori}"? Kategori yang masih dipakai produk tidak dapat dihapus.`} labelYa="Ya, hapus" className="btn-ikon-hapus" label={`Hapus kategori ${k.nama_kategori}`}><Icon name="hapus" className="h-4 w-4" aria-hidden /></ConfirmButton>
                         </form>
                       </div>
                     </td>
