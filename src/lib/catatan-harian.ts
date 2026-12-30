@@ -13,8 +13,8 @@ export type HasilSimpan =
   | { ok: true; jumlah: number; sampai: string }
   | { ok: false; alasan: "belum_mulai" | "belum_terhubung" | "gagal"; pesan: string };
 
-export async function simpanCatatanHarian(): Promise<HasilSimpan> {
-  const hasil = await ambilHarianDariGoogle();
+export async function simpanCatatanHarian(opsi: { sampaiHariIni?: boolean } = {}): Promise<HasilSimpan> {
+  const hasil = await ambilHarianDariGoogle(opsi);
   if (hasil.status === "belum_mulai") return { ok: false, alasan: "belum_mulai", pesan: "Periode pencatatan dimulai 28 Desember 2026; hari pertama tercatat pada 29 Desember." };
   if (hasil.status === "belum_terhubung") return { ok: false, alasan: "belum_terhubung", pesan: "Akun Google belum dihubungkan. Superadmin perlu menekan Hubungkan akun Google di Monitoring SEO." };
   if (hasil.status === "gagal") return { ok: false, alasan: "gagal", pesan: hasil.pesan };

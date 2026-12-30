@@ -4,7 +4,7 @@ import type { LaporanPdf } from "./rekap-inti";
 /*
  * [TAMBAHAN] PDF rekap harian penelitian SEO (A4, satu hari per file).
  * Isinya disusun isiPdfRekap() di rekap-inti.ts (angka yang sama dengan email); file ini hanya menggambar.
- * Dipakai rekap pagi yang disimpan ke Google Drive dan tombol "Unduh PDF" di panel.
+ * Dipakai rekap 23.59 WIB yang disimpan ke Google Drive dan tombol "Unduh PDF" di panel.
  */
 
 const A4 = { lebar: 595.28, tinggi: 841.89 };

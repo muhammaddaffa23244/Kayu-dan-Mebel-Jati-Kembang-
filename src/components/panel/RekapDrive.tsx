@@ -4,7 +4,7 @@ import { statusRekapDrive } from "@/lib/rekap-harian";
 
 /*
  * [TAMBAHAN] Status rekap harian di Monitoring SEO (Superadmin).
- * Server menyimpan PDF rekap kemarin ke Google Drive setiap pagi pukul 07.00 WIB lewat jadwal Vercel
+ * Server menyimpan PDF rekap hari itu ke Google Drive setiap hari pukul 23.59 WIB lewat jadwal Vercel
  * "rekap-drive", tanpa email dan tanpa perlu membuka website. Kartu ini hanya menampilkan statusnya.
  */
 export async function RekapDrive() {
@@ -19,8 +19,8 @@ export async function RekapDrive() {
         <div className="min-w-0 text-sm">
           <p className="font-semibold text-kayu-950">Rekap harian otomatis ke Google Drive</p>
           <p className="mt-0.5 break-words text-stone-700">
-            Setiap pagi pukul 07.00 WIB, PDF rekap kemarin (indikator Search Console dan Google Analytics 4) disimpan ke Google Drive
-            {s.email ? <> akun <b>{s.email}</b></> : null}. Berjalan sendiri sampai 30 Januari 2027.
+            Setiap hari pukul 23.59 WIB, PDF rekap hari itu (indikator Search Console dan Google Analytics 4) disimpan ke Google Drive
+            {s.email ? <> akun <b>{s.email}</b></> : null}. Angka yang masih sementara diperbarui otomatis di malam berikutnya. Berjalan sendiri sampai 30 Januari 2027.
           </p>
           <p className="mt-1 text-stone-700">
             PDF dipisah per periode: <i>{NAMA_SUBFOLDER.sebelum}</i> dan <i>{NAMA_SUBFOLDER.sesudah}</i>.

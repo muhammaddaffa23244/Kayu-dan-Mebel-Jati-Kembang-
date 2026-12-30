@@ -9,7 +9,7 @@
       "requestMethod": "GET"
     },
     "rekap-drive": {
-      "schedule": "0 7 * * *",
+      "schedule": "59 23 * * *",
       "timezone": "Asia/Jakarta",
       "path": "/api/jadwal/rekap-drive",
       "requestMethod": "GET"

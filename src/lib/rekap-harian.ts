@@ -9,7 +9,7 @@ import { buatPdfRekap } from "./rekap-pdf";
 
 /*
  * [TAMBAHAN] Rekap harian penelitian SEO: satu PDF per hari di Google Drive pemilik, tanpa email.
- * Dijalankan jadwal Vercel "rekap-drive" setiap pagi pukul 07.00 WIB, jadi tidak perlu membuka website
+ * Dijalankan jadwal Vercel "rekap-drive" setiap hari pukul 23.59 WIB, jadi tidak perlu membuka website
  * atau aplikasi apa pun. Memakai akun Google yang dihubungkan Superadmin dengan izin Drive (drive.file).
  */
 
@@ -57,12 +57,13 @@ export async function pdfRekapTanggal(tanggal: string): Promise<{ nama: string; 
 
 /**
  * Menyamakan Drive dengan catatan harian: PDF hari yang belum ada dibuat, yang angkanya belum final
- * diperbarui, yang sudah final dilewati. Berjalan 29 Des 2026 - 30 Jan 2027 (angka Search Console
- * periode sesudah baru lengkap 3 hari setelah 27 Jan). `peringatan` hanya masuk ke PDF kemarin.
+ * diperbarui, yang sudah final dilewati. PDF hari ini (angka sementara) dibuat malam itu juga dan diperbarui
+ * tiap malam sampai final. Berjalan 28 Des 2026 - 30 Jan 2027 (angka Search Console periode sesudah
+ * baru lengkap 3 hari setelah 27 Jan). `peringatan` hanya masuk ke PDF hari ini.
  */
 export async function simpanRekapHarian(peringatan: string[] = []): Promise<HasilRekap> {
   const hariIni = hariIniJakarta();
-  if (hariIni <= PENELITIAN.sebelum.dari || hariIni > batasKirim(PENELITIAN)) {
+  if (hariIni < PENELITIAN.sebelum.dari || hariIni > batasKirim(PENELITIAN)) {
     return { ok: false, alasan: "di_luar_periode", pesan: "Di luar masa penelitian, rekap tidak disimpan." };
   }
   const status = await statusRekapDrive();
@@ -71,12 +72,11 @@ export async function simpanRekapHarian(peringatan: string[] = []): Promise<Hasi
   if (!akun) return { ok: false, alasan: "gagal", pesan: "Token Google tidak tersedia." };
 
   const m = await masukan(hariIni, []);
-  const kemarin = geserHari(hariIni, -1);
   const hari = m.baris.map((b) => ({
     tanggal: b.tanggal,
     nama: `Rekap SEO Jati Kembang ${b.tanggal}.pdf`,
     final: b.final,
-    pdf: () => buatPdfRekap(isiPdfRekap({ ...m, hariIni: geserHari(b.tanggal, 1), peringatan: b.tanggal === kemarin ? peringatan : [] })),
+    pdf: () => buatPdfRekap(isiPdfRekap({ ...m, hariIni: geserHari(b.tanggal, 1), peringatan: b.tanggal === hariIni ? peringatan : [] })),
   }));
   const hasil = await sinkronRekapDrive(akun.token, hari);
   if (hasil.pesan) return { ok: false, alasan: "gagal", pesan: hasil.pesan };

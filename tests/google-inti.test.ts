@@ -89,6 +89,10 @@ test("rentangPencatatan: mulai 28 Des, sampai kemarin, berhenti 27 Jan", () => {
   assert.deepEqual(rentangPencatatan("2026-12-29"), { dari: "2026-12-28", sampai: "2026-12-28" });
   assert.deepEqual(rentangPencatatan("2027-01-07"), { dari: "2026-12-28", sampai: "2027-01-06" });
   assert.deepEqual(rentangPencatatan("2027-03-01"), { dari: "2026-12-28", sampai: "2027-01-27" });
+  // rekap 23.59 WIB ikut mencatat hari ini
+  assert.deepEqual(rentangPencatatan("2026-12-28", true), { dari: "2026-12-28", sampai: "2026-12-28" });
+  assert.deepEqual(rentangPencatatan("2026-12-31", true), { dari: "2026-12-28", sampai: "2026-12-31" });
+  assert.deepEqual(rentangPencatatan("2027-01-29", true), { dari: "2026-12-28", sampai: "2027-01-27" });
 });
 
 test("faseTanggal membagi periode sebelum dan sesudah", () => {

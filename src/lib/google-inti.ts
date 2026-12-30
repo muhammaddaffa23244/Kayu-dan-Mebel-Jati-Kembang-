@@ -146,11 +146,14 @@ export function faseTanggal(tgl: string): FaseSeo | null {
   return null;
 }
 
-/** Hari yang dicatat: dari awal periode sebelum sampai kemarin, paling lambat akhir periode sesudah. */
-export function rentangPencatatan(hariIni: string): { dari: string; sampai: string } | null {
-  const kemarin = geserTanggal(hariIni, -1);
-  if (kemarin < PENELITIAN.sebelum.dari) return null;
-  return { dari: PENELITIAN.sebelum.dari, sampai: kemarin < PENELITIAN.sesudah.sampai ? kemarin : PENELITIAN.sesudah.sampai };
+/**
+ * Hari yang dicatat: dari awal periode sebelum sampai kemarin, paling lambat akhir periode sesudah.
+ * `sampaiHariIni` dipakai rekap pukul 23.59 WIB agar hari yang hampir selesai ikut tercatat (angka sementara).
+ */
+export function rentangPencatatan(hariIni: string, sampaiHariIni = false): { dari: string; sampai: string } | null {
+  const akhir = sampaiHariIni ? hariIni : geserTanggal(hariIni, -1);
+  if (akhir < PENELITIAN.sebelum.dari) return null;
+  return { dari: PENELITIAN.sebelum.dari, sampai: akhir < PENELITIAN.sesudah.sampai ? akhir : PENELITIAN.sesudah.sampai };
 }
 
 const tglGa4 = (v: string | undefined) => (v && /^\d{8}$/.test(v) ? `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6, 8)}` : "");

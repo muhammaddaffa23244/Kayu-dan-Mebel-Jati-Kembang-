@@ -217,12 +217,12 @@ export type HasilHarian =
   | { status: "gagal"; pesan: string };
 
 /**
- * Angka per tanggal sejak awal periode penelitian sampai kemarin, langsung dari Google (tanpa cache),
+ * Angka per tanggal sejak awal periode penelitian sampai kemarin (atau hari ini untuk rekap 23.59), langsung dari Google (tanpa cache),
  * untuk disimpan ke tabel catatan_google_harian oleh jadwal harian atau tombol "Ambil sekarang".
  */
-export async function ambilHarianDariGoogle(): Promise<HasilHarian> {
+export async function ambilHarianDariGoogle(opsi: { sampaiHariIni?: boolean } = {}): Promise<HasilHarian> {
   const hariIni = hariIniJakarta();
-  const rentang = rentangPencatatan(hariIni);
+  const rentang = rentangPencatatan(hariIni, opsi.sampaiHariIni);
   if (!rentang) return { status: "belum_mulai" };
   const sumber = await sumberIzin();
   if (!sumber) return { status: "belum_terhubung" };

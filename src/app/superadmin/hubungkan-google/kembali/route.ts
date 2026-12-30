@@ -44,7 +44,7 @@ export async function GET(request: Request) {
   revalidateTag(TAG_DATA_GOOGLE, { expire: 0 });
   await kirimNotif(
     hasil.bisaDrive
-      ? { nada: "sukses", judul: "Akun Google terhubung", pesan: `Data dibaca dengan akun ${hasil.email || "Google"}. Setiap pagi pukul 07.00 WIB PDF rekap kemarin disimpan ke Google Drive akun itu.` }
+      ? { nada: "sukses", judul: "Akun Google terhubung", pesan: `Data dibaca dengan akun ${hasil.email || "Google"}. Setiap hari pukul 23.59 WIB PDF rekap hari itu disimpan ke Google Drive akun itu.` }
       : { nada: "peringatan", judul: "Akun Google terhubung, PDF belum masuk Drive", pesan: "Izin Google Drive tidak dicentang. Tekan Hubungkan ulang dan centang izin Drive agar PDF rekap harian tersimpan." },
   );
   redirect("/superadmin/monitoring-seo");
