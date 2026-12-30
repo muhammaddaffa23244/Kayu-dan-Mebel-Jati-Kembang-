@@ -19,7 +19,7 @@ export type PeranStaf = "admin" | "superadmin";
 
 const TEMA: Record<PeranStaf, { label: string; sebutan: string; ikon: IconName }> = {
   admin: { label: "Admin", sebutan: "Karyawan", ikon: "paket" },
-  superadmin: { label: "Superadmin", sebutan: "Owner", ikon: "mahkota" },
+  superadmin: { label: "Owner", sebutan: "Superadmin", ikon: "mahkota" },
 };
 
 /**
@@ -35,7 +35,7 @@ const CATATAN: { ikon: IconName; teks: string }[] = [
 /** Peran yang benar bila server menjawab "akun ini terdaftar sebagai …". */
 function peranDariHasil(hasil: FormState): PeranStaf | null {
   if (hasil?.field !== "peran" || !hasil.error) return null;
-  if (hasil.error.includes("terdaftar sebagai Superadmin")) return "superadmin";
+  if (hasil.error.includes("terdaftar sebagai Owner")) return "superadmin";
   if (hasil.error.includes("terdaftar sebagai Admin")) return "admin";
   return null;
 }
@@ -105,7 +105,7 @@ function IsiLogin({ peranAwal, pesan }: { peranAwal: PeranStaf; pesan?: ReactNod
           <div className="relative flex h-full flex-col">
             <p className="text-sm text-kayu-300">Area internal Jati Kembang</p>
             <p key={peran} className="ganti-peran mt-2 font-display text-2xl font-semibold leading-snug text-white" style={{ "--urut": 1 } as CSSProperties}>
-              Masuk sebagai {t.label} <span className={`font-normal ${owner ? "text-madu-300" : "text-kayu-300"}`}>({t.sebutan.toLowerCase()})</span>
+              Masuk sebagai {t.label} <span className={`font-normal ${owner ? "text-madu-300" : "text-kayu-300"}`}>({owner ? "pemilik usaha" : "karyawan"})</span>
             </p>
 
             <ul className="mt-6 max-w-xs divide-y divide-white/10 border-y border-white/10 md:mt-8">
@@ -122,8 +122,8 @@ function IsiLogin({ peranAwal, pesan }: { peranAwal: PeranStaf; pesan?: ReactNod
 
         {/* Form */}
         <section className="order-1 p-6 sm:p-10 md:order-2">
-          <h1 className="h-page">Login staf</h1>
-          <p className="mt-1 text-sm text-stone-600">Pilih peran Anda, lalu masuk dengan akun yang diberikan.</p>
+          <h1 key={peran} className="h-page ganti-peran">Login {owner ? "owner" : "admin"}</h1>
+          <p className="mt-1 text-sm text-stone-600">Pilih Admin atau Owner, lalu masuk dengan akun yang diberikan Jati Kembang.</p>
           {pesan && <div className="mt-5">{pesan}</div>}
 
           <fieldset className="mt-6">
@@ -174,7 +174,7 @@ function IsiLogin({ peranAwal, pesan }: { peranAwal: PeranStaf; pesan?: ReactNod
             </SubmitButton>
           </div>
 
-          <p className="mt-5 text-xs text-stone-500">Akun staf tidak bisa didaftarkan sendiri.</p>
+          <p className="mt-5 text-xs text-stone-500">Akun admin dibuat oleh owner, tidak bisa didaftarkan sendiri.</p>
           <p className="mt-4 border-t border-kayu-100 pt-4 text-sm text-stone-600">
             Belanja sebagai pelanggan? <Link href="/masuk" className="link">Masuk di halaman pelanggan</Link>
           </p>

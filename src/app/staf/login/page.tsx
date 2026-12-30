@@ -10,7 +10,7 @@ import { bacaNotif, COOKIE_NOTIF } from "@/lib/notif";
 import { STAF_IDLE_MENIT, STAF_MAKS_JAM } from "@/lib/sesi-token-batas";
 import { KELAS_GAYA_TOMBOL } from "@/lib/tampilan";
 
-export const metadata: Metadata = { title: "Login staf (admin & superadmin)", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Login admin & owner", robots: { index: false, follow: false } };
 
 type Props = { searchParams: Promise<{ keluar?: string; peran?: string; sesi?: string }> };
 

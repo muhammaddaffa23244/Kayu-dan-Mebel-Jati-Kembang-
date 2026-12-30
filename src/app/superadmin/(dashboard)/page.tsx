@@ -2,6 +2,7 @@
 import { Suspense } from "react";
 import { CatatanHarianRingkas } from "@/components/panel/CatatanHarian";
 import { DataGoogleMemuat, DataGoogleRingkas } from "@/components/panel/DataGoogle";
+import { GoogleLangsung } from "@/components/panel/GoogleLangsung";
 import { AktivitasTerbaru } from "@/components/panel/AktivitasTerbaru";
 import { GrafikPendapatan } from "@/components/panel/GrafikPendapatan";
 import { PitaSapaan } from "@/components/panel/PitaSapaan";
@@ -160,6 +161,7 @@ export default async function DashboardSuperadminPage() {
         </Link>
       </section>
 
+      <GoogleLangsung />
       <Suspense fallback={<DataGoogleMemuat />}>
         <DataGoogleRingkas hrefLengkap="/superadmin/monitoring-seo" />
       </Suspense>

@@ -88,7 +88,7 @@ export function ProductCard({
   const Heading = headingLevel;
   const kelasTautan = "after:absolute after:inset-0 hover:text-kayu-700";
   return (
-    <article className="card angkat group flex w-full flex-col p-1.5 hover:border-kayu-200 sm:p-2">
+    <article className="card angkat kartu-sorot group flex w-full flex-col p-1.5 hover:border-kayu-200 sm:p-2">
       <div className="relative isolate overflow-hidden rounded-xl">
         <ProductImage produk={produk} className="foto-halus w-full group-hover:scale-[1.05]" />
         <span

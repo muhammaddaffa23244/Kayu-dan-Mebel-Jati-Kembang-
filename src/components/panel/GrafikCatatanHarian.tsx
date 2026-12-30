@@ -5,7 +5,7 @@ import type { BarisHarian } from "@/lib/google-inti";
 
 /*
  * [TAMBAHAN] Grafik harian pengujian SEO: satu angka per tampilan (dipilih lewat tombol),
- * sumbu tanggal 29 Des 2026 – 25 Jan 2027, area "sesudah SEO" diberi latar & garis pemisah 12 Jan.
+ * sumbu tanggal 28 Des 2026 – 27 Jan 2027, area "sesudah SEO" diberi latar & garis pemisah 14 Jan.
  */
 
 type Metrik = "tayangan" | "klik" | "sesiOrganik" | "sesi" | "pengguna";
@@ -17,9 +17,9 @@ const METRIK: { kunci: Metrik; label: string; satuan: string }[] = [
   { kunci: "pengguna", label: "Pengguna", satuan: "pengguna" },
 ];
 
-const AWAL = "2026-12-29";
-const BATAS = "2027-01-12";
-const AKHIR = "2027-01-25";
+const AWAL = "2026-12-28";
+const BATAS = "2027-01-14";
+const AKHIR = "2027-01-27";
 
 function geser(t: string, n: number) {
   const d = new Date(`${t}T00:00:00Z`);
@@ -69,7 +69,7 @@ export function GrafikCatatanHarian({ baris }: { baris: BarisHarian[] }) {
           <div className="flex text-[11px] font-medium text-stone-600">
             <span style={{ width: `${100 - lebarSesudah}%` }} className="pl-1">Sebelum SEO</span>
             <span style={{ width: `${lebarSesudah}%` }} className="border-l-2 border-dashed border-kayu-400 pl-2 text-kayu-800">
-              Sesudah SEO<span className="hidden sm:inline"> (konten terbit 12 Jan)</span>
+              Sesudah SEO<span className="hidden sm:inline"> (konten terbit 14 Jan)</span>
             </span>
           </div>
           <div className="relative mt-1 h-48 border-b border-kayu-300">
@@ -81,7 +81,7 @@ export function GrafikCatatanHarian({ baris }: { baris: BarisHarian[] }) {
             {baris.length > 0 && maks === 0 && (
               <p className="absolute inset-x-0 top-1/3 px-4 text-center text-sm text-stone-500">Google belum mencatat {m.satuan} pada hari-hari yang sudah lewat.</p>
             )}
-            <ol className="relative flex h-full items-end pt-5" aria-label={`${m.label} per hari, 29 Desember 2026 sampai 25 Januari 2027`}>
+            <ol className="relative flex h-full items-end pt-5" aria-label={`${m.label} per hari, 28 Desember 2026 sampai 27 Januari 2027`}>
               {semuaTanggal.map((t) => {
                 const b = peta.get(t);
                 const nilai = b ? b[metrik] : 0;

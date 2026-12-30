@@ -5,7 +5,7 @@ import { EVENT_GA4, type BarisHarian, type EventGa4 } from "./google-inti";
 
 /*
  * [TAMBAHAN] Catatan harian otomatis untuk pengujian SEO (sebelum vs sesudah).
- * Setiap pengambilan menulis ulang semua tanggal sejak 29 Des 2026, sehingga tanggal yang terlewat
+ * Setiap pengambilan menulis ulang semua tanggal sejak 28 Des 2026, sehingga tanggal yang terlewat
  * (mis. kunci Google baru dipasang belakangan) ikut terisi dan angka yang masih "sementara" diperbarui.
  */
 
@@ -15,7 +15,7 @@ export type HasilSimpan =
 
 export async function simpanCatatanHarian(): Promise<HasilSimpan> {
   const hasil = await ambilHarianDariGoogle();
-  if (hasil.status === "belum_mulai") return { ok: false, alasan: "belum_mulai", pesan: "Periode pencatatan dimulai 29 Desember 2026; hari pertama tercatat pada 30 Desember." };
+  if (hasil.status === "belum_mulai") return { ok: false, alasan: "belum_mulai", pesan: "Periode pencatatan dimulai 28 Desember 2026; hari pertama tercatat pada 29 Desember." };
   if (hasil.status === "belum_terhubung") return { ok: false, alasan: "belum_terhubung", pesan: "Akun Google belum dihubungkan. Superadmin perlu menekan Hubungkan akun Google di Monitoring SEO." };
   if (hasil.status === "gagal") return { ok: false, alasan: "gagal", pesan: hasil.pesan };
 

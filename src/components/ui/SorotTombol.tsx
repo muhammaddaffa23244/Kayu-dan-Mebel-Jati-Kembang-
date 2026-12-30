@@ -2,10 +2,10 @@
 
 import { useEffect } from "react";
 
-const TOMBOL = ".gaya-silikon :is(.btn-primary, .btn-dark, .btn-accent, .btn-danger, .btn-outline, .btn-danger-halus, .btn-light, .chip)";
+const TOMBOL = ".gaya-silikon :is(.btn-primary, .btn-dark, .btn-accent, .btn-danger, .btn-outline, .btn-danger-halus, .btn-light, .chip, .kartu-sorot)";
 
 /**
- * Cahaya interaktif pada tombol (lihat ".gaya-silikon ...::before" di globals.css):
+ * Cahaya interaktif pada tombol dan kartu sorot (lihat ".gaya-silikon ...::before" dan ".kartu-sorot" di globals.css):
  * mencatat posisi kursor/jari di atas tombol ke variabel CSS --kx/--ky.
  * Satu pendengar untuk seluruh halaman, posisi ditulis paling banyak sekali per frame.
  */

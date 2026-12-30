@@ -39,15 +39,15 @@ test("rentangPeriode", () => {
   assert.equal(rentangPeriode(undefined, "2027-01-07").kunci, "28h");
   assert.deepEqual(rentangPeriode("sebelum", "2027-01-07"), {
     kunci: "sebelum",
-    dari: "2026-12-29",
+    dari: "2026-12-28",
     sampai: "2027-01-07",
     label: "Periode sebelum SEO",
     belumMulai: false,
   });
-  assert.equal(rentangPeriode("sebelum", "2027-03-01").sampai, "2027-01-11");
+  assert.equal(rentangPeriode("sebelum", "2027-03-01").sampai, "2027-01-13");
   assert.equal(rentangPeriode("sesudah", "2027-01-07").belumMulai, true);
-  assert.deepEqual(rentangPeriode("sebelum", "2026-12-28"), { kunci: "sebelum", dari: "2026-12-29", sampai: "2027-01-11", label: "Periode sebelum SEO", belumMulai: true });
-  assert.equal(rentangPeriode("sesudah", "2027-02-01").sampai, "2027-01-25");
+  assert.deepEqual(rentangPeriode("sebelum", "2026-12-27"), { kunci: "sebelum", dari: "2026-12-28", sampai: "2027-01-13", label: "Periode sebelum SEO", belumMulai: true });
+  assert.equal(rentangPeriode("sesudah", "2027-02-01").sampai, "2027-01-27");
 });
 
 test("uraiGsc tanpa rows menjadi nol, dengan rows dijumlah", () => {
@@ -83,21 +83,21 @@ test("uraiGa4 membaca metrik dan event, yang hilang jadi nol", () => {
   assert.equal(uraiGa4(null, null, null).pengguna, 0);
 });
 
-test("rentangPencatatan: mulai 29 Des, sampai kemarin, berhenti 25 Jan", () => {
+test("rentangPencatatan: mulai 28 Des, sampai kemarin, berhenti 27 Jan", () => {
+  assert.equal(rentangPencatatan("2026-12-27"), null);
   assert.equal(rentangPencatatan("2026-12-28"), null);
-  assert.equal(rentangPencatatan("2026-12-29"), null);
-  assert.deepEqual(rentangPencatatan("2026-12-30"), { dari: "2026-12-29", sampai: "2026-12-29" });
-  assert.deepEqual(rentangPencatatan("2027-01-07"), { dari: "2026-12-29", sampai: "2027-01-06" });
-  assert.deepEqual(rentangPencatatan("2027-03-01"), { dari: "2026-12-29", sampai: "2027-01-25" });
+  assert.deepEqual(rentangPencatatan("2026-12-29"), { dari: "2026-12-28", sampai: "2026-12-28" });
+  assert.deepEqual(rentangPencatatan("2027-01-07"), { dari: "2026-12-28", sampai: "2027-01-06" });
+  assert.deepEqual(rentangPencatatan("2027-03-01"), { dari: "2026-12-28", sampai: "2027-01-27" });
 });
 
 test("faseTanggal membagi periode sebelum dan sesudah", () => {
-  assert.equal(faseTanggal("2026-12-28"), null);
-  assert.equal(faseTanggal("2026-12-29"), "sebelum");
-  assert.equal(faseTanggal("2027-01-11"), "sebelum");
-  assert.equal(faseTanggal("2027-01-12"), "sesudah");
-  assert.equal(faseTanggal("2027-01-25"), "sesudah");
-  assert.equal(faseTanggal("2027-01-26"), null);
+  assert.equal(faseTanggal("2026-12-27"), null);
+  assert.equal(faseTanggal("2026-12-28"), "sebelum");
+  assert.equal(faseTanggal("2027-01-13"), "sebelum");
+  assert.equal(faseTanggal("2027-01-14"), "sesudah");
+  assert.equal(faseTanggal("2027-01-27"), "sesudah");
+  assert.equal(faseTanggal("2027-01-28"), null);
 });
 
 test("susunHarian menggabungkan GSC dan GA4 per tanggal, tanggal kosong jadi 0", () => {

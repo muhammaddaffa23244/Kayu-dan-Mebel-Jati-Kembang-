@@ -123,7 +123,7 @@ export function FilterHarian({ baris }: { baris: BarisHarian[] }) {
 
       {!aktif ? (
         <p className="rounded-xl bg-kayu-50 px-4 py-3 text-sm text-stone-700 ring-1 ring-kayu-100">
-          {fase === "sesudah" ? "Periode sesudah SEO mulai 12 Jan 2027. Hari pertamanya tercatat otomatis lewat tengah malam 13 Jan." : "Belum ada hari yang tercatat pada fase ini."}
+          {fase === "sesudah" ? "Periode sesudah SEO mulai 14 Jan 2027. Hari pertamanya tercatat otomatis lewat tengah malam 15 Jan." : "Belum ada hari yang tercatat pada fase ini."}
         </p>
       ) : (
         <>

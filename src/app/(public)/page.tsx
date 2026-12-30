@@ -84,7 +84,7 @@ function selangSeling(daftar: Produk[], batas: number): Produk[] {
 
 function GridProduk({ daftar }: { daftar: Produk[] }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+    <div className="tampil-anak grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
       {daftar.map((p) => (
         <div key={p.id_produk} className="flex">
           <ProductCard produk={p} />
@@ -174,7 +174,7 @@ function GambarUkur() {
 function BlokPilihan({ produk, lebar }: { produk: Produk; lebar: boolean }) {
   return (
     <article
-      className={`group relative isolate overflow-hidden rounded-[1.75rem] bg-stone-100 ${
+      className={`kartu-sorot group relative isolate overflow-hidden rounded-[1.75rem] bg-stone-100 ${
         lebar ? "grid sm:col-span-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]" : "flex flex-col"
       }`}
     >
@@ -371,12 +371,12 @@ export default async function BerandaPage() {
                 </div>
                 <Link href="/katalog" className="link text-sm font-semibold">Buka katalog</Link>
               </div>
-              <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+              <ul className="tampil-anak mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                 {etalase.map((k) => (
                   <li key={k.id_kategori} className="flex">
                     <Link
                       href={`/kategori/${k.slug}`}
-                      className="group flex w-full flex-col rounded-[1.5rem] bg-stone-100 p-2 transition-colors duration-200 hover:bg-madu-100 sm:p-2.5"
+                      className="kartu-sorot group flex w-full flex-col rounded-[1.5rem] bg-stone-100 p-2 transition-colors duration-200 hover:bg-madu-100 sm:p-2.5"
                     >
                       <div className="overflow-hidden rounded-[1.1rem] bg-white">
                         <ProductImage
@@ -407,7 +407,7 @@ export default async function BerandaPage() {
           {pilihan.length > 0 && (
             <section aria-labelledby="judul-pilihan">
               <h2 id="judul-pilihan" className="font-display text-3xl font-semibold text-kayu-950 sm:text-4xl">Model pilihan</h2>
-              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="tampil-anak mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {pilihan.map((p, i) => (
                   <BlokPilihan key={p.id_produk} produk={p} lebar={i === 0} />
                 ))}
@@ -534,7 +534,7 @@ export default async function BerandaPage() {
                 </div>
                 <Link href="/ulasan" className="link text-sm font-semibold">Semua ulasan</Link>
               </div>
-              <ul className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+              <ul className="tampil-anak mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
                 {ulasan.map((u) => (
                   <li key={u.id_ulasan} className="rounded-[1.5rem] bg-stone-100 p-6">
                     <Stars value={u.rating} />

@@ -32,7 +32,7 @@ export default async function KelolaKaryawanPage({ searchParams }: Props) {
     <div className="space-y-6">
       <div>
         <h1 className="h-page">Kelola admin / karyawan</h1>
-        <p className="mt-1 text-sm text-stone-500">Karyawan masuk lewat Login staf (peran Admin) dan mengelola operasional harian.</p>
+        <p className="mt-1 text-sm text-stone-500">Karyawan masuk lewat halaman Login admin dan mengelola operasional harian.</p>
       </div>
 
       <div className="tata-kerja">

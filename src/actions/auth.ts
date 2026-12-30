@@ -150,7 +150,7 @@ export async function login(_prev: FormState, fd: FormData): Promise<FormState> 
  */
 export async function loginStaf(_prev: FormState, fd: FormData): Promise<FormState> {
   const peran = str(fd, "peran");
-  if (peran !== "admin" && peran !== "superadmin") return { error: "Pilih dulu peran Anda: Admin atau Superadmin.", field: "peran" };
+  if (peran !== "admin" && peran !== "superadmin") return { error: "Pilih dulu: masuk sebagai Admin atau Owner.", field: "peran" };
   if (!str(fd, "email")) return { error: "Email wajib diisi.", field: "email" };
   if (!str(fd, "password")) return { error: "Password wajib diisi.", field: "password" };
 
@@ -161,7 +161,7 @@ export async function loginStaf(_prev: FormState, fd: FormData): Promise<FormSta
     await kirimNotif({
       nada: "sukses",
       judul: "Berhasil masuk",
-      pesan: `Selamat bekerja, ${hasil.nama.split(" ")[0]}. Anda masuk sebagai ${peran === "superadmin" ? "Superadmin" : "Admin"}.`,
+      pesan: `Selamat bekerja, ${hasil.nama.split(" ")[0]}. Anda masuk sebagai ${peran === "superadmin" ? "Owner" : "Admin"}.`,
     });
     redirect(peran === "superadmin" ? "/superadmin" : "/admin");
   }
@@ -171,8 +171,8 @@ export async function loginStaf(_prev: FormState, fd: FormData): Promise<FormSta
   if (akunLain && (await verifyPassword(str(fd, "password"), akunLain.password))) {
     return {
       error: lain === "superadmin"
-        ? "Akun ini terdaftar sebagai Superadmin (owner). Peran sudah dialihkan ke Superadmin, tekan Masuk sekali lagi."
-        : "Akun ini terdaftar sebagai Admin (karyawan). Peran sudah dialihkan ke Admin, tekan Masuk sekali lagi.",
+        ? "Akun ini terdaftar sebagai Owner. Pilihan sudah dipindah ke Owner, tekan Masuk sekali lagi."
+        : "Akun ini terdaftar sebagai Admin. Pilihan sudah dipindah ke Admin, tekan Masuk sekali lagi.",
       field: "peran",
     };
   }
@@ -198,7 +198,7 @@ export async function logoutAdmin() {
 
 export async function logoutSuperadmin() {
   await destroySession("superadmin");
-  await kirimNotif({ nada: "sukses", judul: "Anda sudah keluar dari panel superadmin", pesan: "Sesi di perangkat ini sudah ditutup." });
+  await kirimNotif({ nada: "sukses", judul: "Anda sudah keluar dari panel owner", pesan: "Sesi di perangkat ini sudah ditutup." });
   redirect("/staf/login?peran=superadmin&keluar=1");
 }
 

@@ -2,6 +2,7 @@
 import { Suspense } from "react";
 import { CatatanHarianRingkas } from "@/components/panel/CatatanHarian";
 import { DataGoogleMemuat, DataGoogleRingkas } from "@/components/panel/DataGoogle";
+import { GoogleLangsung } from "@/components/panel/GoogleLangsung";
 import { AktivitasTerbaru } from "@/components/panel/AktivitasTerbaru";
 import { PitaSapaan } from "@/components/panel/PitaSapaan";
 import { requireStaff } from "@/lib/auth";
@@ -150,6 +151,7 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
         </ol>
       </section>
 
+      <GoogleLangsung />
       <Suspense fallback={<DataGoogleMemuat />}>
         <DataGoogleRingkas hrefLengkap="/admin/seo" />
       </Suspense>

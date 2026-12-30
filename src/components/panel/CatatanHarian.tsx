@@ -100,7 +100,7 @@ export async function CatatanHarian({ aksiAmbil, hrefCsv }: { aksiAmbil?: React.
           <div className="min-w-0">
             <h2 id="judul-catatan-harian" className="h-section">Catatan harian otomatis</h2>
             <p className="mt-0.5 text-xs text-stone-500">
-              Dicatat otomatis dari Search Console dan Analytics setiap jam. Satu baris berisi satu hari penuh (00.00 sampai 23.59 WIB), untuk 29 Desember 2026 sampai 25 Januari 2027.
+              Dicatat otomatis dari Search Console dan Analytics setiap jam. Satu baris berisi satu hari penuh (00.00 sampai 23.59 WIB), untuk 28 Desember 2026 sampai 27 Januari 2027.
               {terakhir && <> Terakhir diambil {waktu(terakhir)}.</>}
             </p>
           </div>
@@ -118,7 +118,7 @@ export async function CatatanHarian({ aksiAmbil, hrefCsv }: { aksiAmbil?: React.
       <div className="space-y-6 p-5 md:p-6">
         {baris.length === 0 && (
           <p className="rounded-xl bg-kayu-50 px-4 py-3 text-sm text-stone-700 ring-1 ring-kayu-100">
-            Belum ada hari yang tercatat. Hari pertama (29 Des) tercatat otomatis pada pengambilan berikutnya, paling lambat satu jam lagi, selama akun Google terhubung.
+            Belum ada hari yang tercatat. Hari pertama (28 Des) tercatat otomatis pada pengambilan berikutnya, paling lambat satu jam lagi, selama akun Google terhubung.
             Tanggal yang terlewat akan diisi otomatis.
           </p>
         )}
@@ -164,7 +164,7 @@ export async function CatatanHarianRingkas({ hrefLengkap }: { hrefLengkap: strin
             <p className="mt-0.5 text-xs text-stone-500">
               {hari
                 ? `${tglHari(hari.tanggal)}, ${hari.fase === "sebelum" ? "periode sebelum SEO" : "periode sesudah SEO"}. ${hari.final ? "Data final." : "Search Console masih bisa bertambah sampai sekitar 3 hari."}`
-                : "Diperbarui otomatis setiap jam. Hari pertama (29 Desember 2026) muncul setelah pengambilan berikutnya."}
+                : "Diperbarui otomatis setiap jam. Hari pertama (28 Desember 2026) muncul setelah pengambilan berikutnya."}
             </p>
           </div>
         </div>

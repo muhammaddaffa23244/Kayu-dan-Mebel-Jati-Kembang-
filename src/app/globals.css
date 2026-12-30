@@ -2239,7 +2239,7 @@ main:has([data-kop-aksi]) > .kop-panel-ikon {
 
 /*
  * Tombol "silikon": empuk dan sedikit mengilap seperti tombol iPhone.
- * Aktif di dalam wadah .gaya-silikon (panel staf; halaman pelanggan mulai 12 Jan 2027, lihat src/lib/tampilan.ts).
+ * Aktif di dalam wadah .gaya-silikon (panel staf; halaman pelanggan mulai 14 Jan 2027, lihat src/lib/tampilan.ts).
  * Sengaja di luar @layer agar menimpa efek naik-saat-disorot bawaan .btn.
  * Hanya transform, bayangan, dan warna yang dianimasikan (ringan di HP).
  */
@@ -2467,5 +2467,221 @@ main:has([data-kop-aksi]) > .kop-panel-ikon {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background-color: #1f8f4e;
+  }
+}
+
+/*
+ * Liquid glass untuk semua tombol di dalam .gaya-silikon (versi web dari .glassProminent dan .glass iOS 26).
+ * - Tombol utama (gelap, madu, merah) = kaca berwarna: warnanya sedikit tembus pandang, tepi atas memantulkan
+ *   cahaya, tepi bawah membiaskannya, dan latar di belakang tombol diburamkan.
+ * - Tombol garis = kaca bening (frosted).
+ * Yang dianimasikan hanya opacity, scale, dan translate, jadi tetap ringan di HP. Tombol kecil (.btn-sm) di tabel
+ * tidak diberi blur supaya gulir daftar panjang tetap mulus. Tanpa dukungan blur, atau bila "Kurangi
+ * transparansi" aktif, tombol kembali berwarna padat.
+ */
+.gaya-silikon :is(.btn-primary, .btn-dark, .btn-accent, .btn-danger) {
+  --kaca: var(--color-kayu-800);
+  background-color: var(--kaca);
+  background-color: color-mix(in srgb, var(--kaca) 86%, transparent);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.04) 46%, rgb(0 0 0 / 0.08));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.42),
+    inset 0 -1px 0 rgb(255 255 255 / 0.1),
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 1px 2px rgb(43 29 18 / 0.18),
+    0 10px 24px -12px color-mix(in srgb, var(--kaca) 75%, black);
+}
+.gaya-silikon .btn-primary {
+  --kaca: var(--color-kayu-700);
+}
+.gaya-silikon .btn-dark {
+  --kaca: var(--color-kayu-900);
+}
+.gaya-silikon .btn-danger {
+  --kaca: #b42323;
+}
+.gaya-silikon .btn-accent {
+  --kaca: var(--color-madu-400);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.1) 46%, rgb(110 69 35 / 0.08));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.75),
+    inset 0 -1px 0 rgb(255 255 255 / 0.25),
+    inset 0 0 0 1px rgb(110 69 35 / 0.14),
+    0 1px 2px rgb(110 69 35 / 0.2),
+    0 10px 24px -12px rgb(168 111 29 / 0.7);
+}
+/* Kilap lensa: terang di atas, pantulan tipis di bawah (pengganti kilap separuh atas gaya silikon). */
+.gaya-silikon :is(.btn-primary, .btn-dark, .btn-accent, .btn-danger)::after {
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 90% at 50% -35%, rgb(255 255 255 / 0.3), transparent 58%),
+    radial-gradient(70% 60% at 50% 135%, rgb(255 255 255 / 0.14), transparent 70%);
+}
+.gaya-silikon .btn-accent::after {
+  background:
+    radial-gradient(120% 90% at 50% -35%, rgb(255 255 255 / 0.55), transparent 58%),
+    radial-gradient(70% 60% at 50% 135%, rgb(255 255 255 / 0.25), transparent 70%);
+}
+
+.gaya-silikon :is(.btn-outline, .btn-danger-halus) {
+  border-color: rgb(110 69 35 / 0.16);
+  background-color: rgb(255 255 255 / 0.62);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.4) 55%, rgb(255 255 255 / 0.65));
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 rgb(255 255 255 / 0.7),
+    0 1px 2px rgb(43 29 18 / 0.08),
+    0 8px 20px -12px rgb(43 29 18 / 0.35);
+}
+.gaya-silikon .btn-danger-halus {
+  border-color: rgb(220 38 38 / 0.22);
+  background-color: rgb(254 242 242 / 0.6);
+}
+@media (hover: hover) {
+  .gaya-silikon .btn-outline:hover:not(:disabled) {
+    border-color: rgb(110 69 35 / 0.28);
+    background-color: rgb(255 255 255 / 0.9);
+  }
+  .gaya-silikon .btn-danger-halus:hover:not(:disabled) {
+    border-color: rgb(220 38 38 / 0.38);
+    background-color: rgb(254 226 226 / 0.85);
+  }
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gaya-silikon :is(.btn-primary, .btn-dark, .btn-accent, .btn-danger, .btn-outline, .btn-danger-halus):not(.btn-sm) {
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(180%);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .gaya-silikon :is(.btn-primary, .btn-dark, .btn-accent, .btn-danger) {
+    background-color: var(--kaca);
+  }
+  .gaya-silikon :is(.btn-outline, .btn-danger-halus) {
+    background-color: #fff;
+  }
+  .gaya-silikon :is(.btn-primary, .btn-dark, .btn-accent, .btn-danger, .btn-outline, .btn-danger-halus) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media print {
+  .gaya-silikon :is(.btn-primary, .btn-dark, .btn-accent, .btn-danger, .btn-outline, .btn-danger-halus) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/*
+ * Kartu sorot (spotlight card): cahaya madu lembut mengikuti kursor di atas kartu produk dan kategori,
+ * dan garis tepi kartu ikut menyala di dekat kursor. Posisi --kx/--ky diisi SorotTombol.tsx.
+ * Di HP (tanpa hover) kartu tampil biasa. Browser lama tanpa @property: cahaya muncul tanpa transisi.
+ */
+@property --sorot {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.gaya-silikon .kartu-sorot {
+  position: relative;
+  isolation: isolate;
+  background-image: radial-gradient(20rem circle at var(--kx, 50%) var(--ky, 0%), rgb(217 160 70 / calc(0.18 * var(--sorot))), transparent 65%);
+  transition:
+    --sorot 0.3s var(--ease-lentur),
+    translate 0.25s var(--ease-lentur),
+    border-color 0.2s ease-out,
+    background-color 0.2s ease-out,
+    color 0.2s ease-out;
+}
+.gaya-silikon .kartu-sorot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1.5px solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(14rem circle at var(--kx, 50%) var(--ky, 0%), rgb(200 137 43 / 0.85), transparent 60%) border-box;
+  -webkit-mask:
+    linear-gradient(#000 0 0) padding-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) padding-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-lentur);
+}
+@media (hover: hover) {
+  .gaya-silikon .kartu-sorot:hover {
+    --sorot: 1;
+  }
+  .gaya-silikon .kartu-sorot:hover::after {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gaya-silikon .kartu-sorot,
+  .gaya-silikon .kartu-sorot::after {
+    transition: none;
+  }
+}
+
+/*
+ * Beranda: isi grid (kategori, model pilihan, produk, ulasan) muncul bergantian saat digulir.
+ * Dijalankan browser lewat CSS (animation-timeline), tanpa JavaScript dan tanpa pustaka animasi.
+ * Hanya di dalam .gaya-silikon, jadi halaman pelanggan memakainya mulai 14 Jan 2027 (lihat src/lib/tampilan.ts).
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .gaya-silikon .tampil-anak > * {
+      animation: tampil linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    .gaya-silikon .tampil-anak > :nth-child(4n + 2) {
+      animation-range: entry 4% entry 49%;
+    }
+    .gaya-silikon .tampil-anak > :nth-child(4n + 3) {
+      animation-range: entry 8% entry 53%;
+    }
+    .gaya-silikon .tampil-anak > :nth-child(4n + 4) {
+      animation-range: entry 12% entry 57%;
+    }
+  }
+}
+
+/* Titik hijau "sedang berlangsung" di kartu data langsung panel: denyut lembut memakai scale & opacity saja. */
+.titik-langsung {
+  position: relative;
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: #16a34a;
+}
+.titik-langsung::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #16a34a;
+  animation: titik-denyut 1.8s ease-out infinite;
+}
+@keyframes titik-denyut {
+  from {
+    scale: 1;
+    opacity: 0.6;
+  }
+  to {
+    scale: 2.6;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .titik-langsung::after {
+    animation: none;
   }
 }

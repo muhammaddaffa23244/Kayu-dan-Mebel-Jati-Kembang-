@@ -12,7 +12,7 @@ export function KategoriBerfoto({ kategori, headingLevel = "h3" }: { kategori: E
         <li key={k.id_kategori} className="tampil flex">
           <Link
             href={`/kategori/${k.slug}`}
-            className="card angkat group flex w-full flex-col p-1.5 hover:border-kayu-200 sm:p-2"
+            className="card angkat kartu-sorot group flex w-full flex-col p-1.5 hover:border-kayu-200 sm:p-2"
           >
             <div className="overflow-hidden rounded-xl">
               <ProductImage

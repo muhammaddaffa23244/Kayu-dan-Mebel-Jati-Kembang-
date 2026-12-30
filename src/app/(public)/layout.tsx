@@ -18,7 +18,7 @@ export default async function PublicLayout({ children }: { children: React.React
   const notif = store.get(COOKIE_NOTIF)?.value;
   // Perangkat yang pernah dipakai login Admin/Superadmin tidak dihitung Google Analytics (data pengujian SEO tetap bersih).
   const perangkatStaf = store.get(COOKIE_PERANGKAT_STAF)?.value === "1";
-  // Tombol silikon/kaca untuk pelanggan baru tampil mulai 12 Jan 2027 (setelah periode "sebelum SEO").
+  // Tombol silikon/kaca untuk pelanggan baru tampil mulai 14 Jan 2027 (setelah periode "sebelum SEO").
   const tombolBaru = tombolBaruPublikAktif();
   return (
     <Notifikasi dariServer={notif}>

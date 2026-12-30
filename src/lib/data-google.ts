@@ -256,3 +256,90 @@ export async function ambilHarianDariGoogle(): Promise<HasilHarian> {
     return { status: "gagal", pesan: e instanceof GalatGoogle ? e.message : "Data Google gagal dimuat. Coba lagi nanti." };
   }
 }
+
+/*
+ * [TAMBAHAN] Angka langsung untuk panel (diperbarui tiap menit), terpisah dari catatan harian:
+ * - GA4 Realtime: pengunjung aktif dan event dalam 30 menit terakhir, plus halaman yang sedang dibuka.
+ * - GA4 hari ini: angka sementara sejak 00.00 WIB (Analytics memprosesnya dengan jeda beberapa menit).
+ * - Search Console: hari terbaru yang sudah ada datanya. Search Console memang tidak punya data realtime;
+ *   angkanya baru muncul sekitar 1–3 hari kemudian.
+ * Catatan harian (tabel catatan_google_harian) tetap satu baris per hari dan tidak diubah di sini.
+ */
+export type DataLangsung = {
+  status: "ok";
+  aktif30Menit: number;
+  event30Menit: RingkasGa4["event"];
+  halamanAktif: { judul: string; dilihat: number }[];
+  hariIni: RingkasGa4;
+  tanggalHariIni: string;
+  /** Tiga tanggal terbaru yang sudah ada di Search Console, urut dari yang lama. */
+  gscTerbaru: { tanggal: string; klik: number; tayangan: number }[];
+  /** Diisi bila Search Console gagal dibaca; angka Analytics tetap ditampilkan. */
+  gscGagal: string | null;
+  diambil: string;
+};
+export type HasilLangsung = DataLangsung | { status: "belum_terhubung" } | { status: "gagal"; pesan: string };
+
+const ambilLangsungTersimpan = unstable_cache(
+  async (properti: string, situs: string, hariIni: string): Promise<DataLangsung> => {
+    const sumber = await sumberIzin();
+    if (!sumber) throw new GalatGoogle("Akun Google belum dihubungkan.");
+    const token = await ambilToken(sumber);
+    const urlRealtime = `https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(properti)}:runRealtimeReport`;
+    const urlGa4 = `https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(properti)}:runReport`;
+    const urlGsc = `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(situs)}/searchAnalytics/query`;
+    const saringEvent = { filter: { fieldName: "eventName", inListFilter: { values: [...EVENT_GA4] } } };
+    const dateRanges = [{ startDate: hariIni, endDate: hariIni }];
+    const [rtUmum, rtEvent, rtHalaman, umum, organik, event, gsc] = await Promise.all([
+      kirim(urlRealtime, token, { metrics: [{ name: "activeUsers" }] }, "Google Analytics"),
+      kirim(urlRealtime, token, { dimensions: [{ name: "eventName" }], metrics: [{ name: "eventCount" }], dimensionFilter: saringEvent }, "Google Analytics"),
+      kirim(urlRealtime, token, { dimensions: [{ name: "unifiedScreenName" }], metrics: [{ name: "screenPageViews" }], limit: 5 }, "Google Analytics"),
+      kirim(urlGa4, token, { dateRanges, metrics: [{ name: "activeUsers" }, { name: "sessions" }] }, "Google Analytics"),
+      kirim(
+        urlGa4,
+        token,
+        { dateRanges, metrics: [{ name: "sessions" }], dimensionFilter: { filter: { fieldName: "sessionDefaultChannelGroup", stringFilter: { value: "Organic Search" } } } },
+        "Google Analytics",
+      ),
+      kirim(urlGa4, token, { dateRanges, dimensions: [{ name: "eventName" }], metrics: [{ name: "eventCount" }], dimensionFilter: saringEvent }, "Google Analytics"),
+      // Lima hari terakhir; yang dipakai tanggal paling baru yang sudah punya data.
+      kirim(urlGsc, token, { startDate: geserHari(hariIni, -5), endDate: hariIni, dataState: "all", dimensions: ["date"], rowLimit: 10 }, "Search Console").catch(
+        (e: unknown) => new GalatGoogle(e instanceof GalatGoogle ? e.message : "Search Console gagal dibaca. Coba lagi nanti."),
+      ),
+    ]);
+    const gscGagal = gsc instanceof GalatGoogle ? gsc.message : null;
+    const realtime = uraiGa4(rtUmum, null, rtEvent);
+    const halamanAktif = ((rtHalaman as { rows?: { dimensionValues?: { value?: string }[]; metricValues?: { value?: string }[] }[] })?.rows ?? [])
+      .map((r) => ({ judul: String(r.dimensionValues?.[0]?.value ?? "").slice(0, 120), dilihat: Number(r.metricValues?.[0]?.value ?? 0) || 0 }))
+      .filter((h) => h.judul && h.judul !== "(not set)");
+    const harianGsc = uraiGsc(null, gscGagal ? null : gsc, null, null).harian.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+    return {
+      status: "ok",
+      aktif30Menit: realtime.pengguna,
+      event30Menit: realtime.event,
+      halamanAktif,
+      hariIni: uraiGa4(umum, organik, event),
+      tanggalHariIni: hariIni,
+      gscTerbaru: harianGsc.slice(0, 3).reverse(),
+      gscGagal,
+      diambil: new Date().toISOString(),
+    };
+  },
+  ["google", "langsung"],
+  { revalidate: 60, tags: [TAG_DATA_GOOGLE] },
+);
+
+function geserHari(tgl: string, hari: number): string {
+  const d = new Date(`${tgl}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + hari);
+  return d.toISOString().slice(0, 10);
+}
+
+export async function ambilDataLangsung(): Promise<HasilLangsung> {
+  if (!(await sumberIzin())) return { status: "belum_terhubung" };
+  try {
+    return await ambilLangsungTersimpan(propertiGa4(), propertiGsc(), hariIniJakarta());
+  } catch (e) {
+    return { status: "gagal", pesan: e instanceof GalatGoogle ? e.message : "Data Google gagal dimuat. Coba lagi nanti." };
+  }
+}
