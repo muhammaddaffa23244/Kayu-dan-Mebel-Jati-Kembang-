@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["hnd1"],
+  "ignoreCommand": "bash scripts/vercel-perlu-build.sh",
   "schedules": {
     "catat-google": {
       "schedule": "0 * * * *",
