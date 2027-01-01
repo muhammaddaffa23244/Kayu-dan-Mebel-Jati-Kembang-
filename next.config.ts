@@ -37,6 +37,9 @@ const alihkanHostLama = domainUtama !== "" && new URL(domainUtama).host !== HOST
 const nextConfig: NextConfig = {
   // Jangan umumkan teknologi server di header respons.
   poweredByHeader: false,
+  // Hosting cPanel (Setup Node.js App): satu folder siap unggah berisi server.js (lihat scripts/siapkan-cpanel.mjs).
+  // Build biasa (localhost, Vercel) tidak berubah.
+  output: process.env.BUILD_CPANEL === "1" ? "standalone" : undefined,
   async headers() {
     return [
       { source: "/:path*", headers: HEADER_AMAN },
@@ -49,14 +52,16 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     if (!alihkanHostLama) return [];
-    return [
-      {
-        source: "/:path((?!api/pembayaran/).*)",
-        has: [{ type: "host", value: HOST_LAMA }],
-        destination: `${domainUtama}/:path`,
-        permanent: true,
-      },
-    ];
+    // Alamat tanpa www (jatikembang.my.id) juga dialihkan ke www. Di Vercel ini diatur di dashboard domain;
+    // di hosting cPanel harus dilakukan website sendiri agar tidak ada dua alamat dengan isi sama (SEO).
+    const hostUtama = new URL(domainUtama).host;
+    const hostTanpaWww = hostUtama.startsWith("www.") ? hostUtama.slice(4) : "";
+    return [HOST_LAMA, hostTanpaWww].filter(Boolean).map((host) => ({
+      source: "/:path((?!api/pembayaran/).*)",
+      has: [{ type: "host" as const, value: host }],
+      destination: `${domainUtama}/:path`,
+      permanent: true,
+    }));
   },
   // browser dan crawler selalu meminta /favicon.ico; arahkan ke ikon yang sudah ada
   async rewrites() {
@@ -66,6 +71,9 @@ const nextConfig: NextConfig = {
     // 75 untuk foto kecil (kartu, keranjang); 90 untuk foto besar (hero, model pilihan, pop-up)
     // agar foto katalog yang sumbernya sudah terkompres tidak makin buram saat dikompres ulang.
     qualities: [75, 90],
+    // Hasil kompresi foto disimpan 30 hari (bawaan hanya 4 jam), jadi foto yang sama tidak dikompres
+    // dan diambil ulang dari server berkali-kali. Aman: foto pengganti selalu bernama file baru.
+    minimumCacheTTL: 2592000,
     // Foto produk diperkecil otomatis sesuai layar dan dikirim sebagai WebP (jauh lebih ringan dari JPG asli).
     // Hanya jalur foto produk yang boleh dioptimasi, tanpa query string.
     localPatterns: [

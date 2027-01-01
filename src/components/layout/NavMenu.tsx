@@ -79,7 +79,7 @@ function DaftarInfo({ ket, tautan }: { ket: string; tautan: TautanInfo[] }) {
     <>
       <p className="px-2.5 pb-2 pt-1.5 text-xs leading-relaxed text-stone-500">{ket}</p>
       {tautan.map((t) => (
-        <Link key={t.href} href={t.href} className="group/item flex items-center gap-3 rounded-xl p-2.5 transition-colors duration-200 hover:bg-kayu-50">
+        <Link prefetch={false} key={t.href} href={t.href} className="group/item flex items-center gap-3 rounded-xl p-2.5 transition-colors duration-200 hover:bg-kayu-50">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-kayu-50 text-kayu-800 ring-1 ring-kayu-200/70 transition-colors duration-200 group-hover/item:bg-madu-100 group-hover/item:text-kayu-900">
             <Icon name={t.ikon} className="h-5 w-5" />
           </span>
@@ -105,7 +105,7 @@ export function NavMenu({ kategori }: { kategori: KategoriMenu[] }) {
     <nav aria-label="Menu utama" className="hidden lg:block">
       <ul className="flex items-center gap-1">
         <li className="group relative">
-          <Link href="/" className={kelas("/")} aria-current={pathname === "/" ? "page" : undefined} aria-haspopup="true">
+          <Link prefetch={false} href="/" className={kelas("/")} aria-current={pathname === "/" ? "page" : undefined} aria-haspopup="true">
             Beranda <Panah />
           </Link>
           <PanelTurun>
@@ -113,13 +113,13 @@ export function NavMenu({ kategori }: { kategori: KategoriMenu[] }) {
           </PanelTurun>
         </li>
         <li className="group relative">
-          <Link href="/katalog" className={kelas("/katalog")} aria-haspopup="true">
+          <Link prefetch={false} href="/katalog" className={kelas("/katalog")} aria-haspopup="true">
             Produk <Panah />
           </Link>
           <PanelTurun>
               <p className="px-2.5 pb-2 pt-1.5 text-xs leading-relaxed text-stone-500">{INFO.produk.ket}</p>
               {kategori.map((k) => (
-                <Link key={k.slug} href={`/kategori/${k.slug}`} className="group/item flex items-center gap-3 rounded-xl p-2.5 transition-colors duration-200 hover:bg-kayu-50">
+                <Link prefetch={false} key={k.slug} href={`/kategori/${k.slug}`} className="group/item flex items-center gap-3 rounded-xl p-2.5 transition-colors duration-200 hover:bg-kayu-50">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-kayu-50 text-kayu-800 ring-1 ring-kayu-200/70 transition-colors duration-200 group-hover/item:bg-madu-100 group-hover/item:text-kayu-900">
                     <Icon name={ikonKategori(k.slug)} className="h-5 w-5" />
                   </span>
@@ -127,13 +127,13 @@ export function NavMenu({ kategori }: { kategori: KategoriMenu[] }) {
                   <span className="text-xs text-stone-500">{k.jumlah} produk</span>
                 </Link>
               ))}
-              <Link href="/katalog" className="group/semua mt-1 flex items-center justify-between rounded-xl bg-kayu-50 px-3 py-2.5 text-sm font-semibold text-kayu-800 transition hover:bg-kayu-100">
+              <Link prefetch={false} href="/katalog" className="group/semua mt-1 flex items-center justify-between rounded-xl bg-kayu-50 px-3 py-2.5 text-sm font-semibold text-kayu-800 transition hover:bg-kayu-100">
                 Lihat semua produk <Icon name="panah" className="h-4 w-4 transition-transform duration-200 group-hover/semua:translate-x-0.5" />
               </Link>
           </PanelTurun>
         </li>
         <li className="group relative">
-          <Link href="/ulasan" className={kelas("/ulasan")} aria-current={pathname === "/ulasan" ? "page" : undefined} aria-haspopup="true">
+          <Link prefetch={false} href="/ulasan" className={kelas("/ulasan")} aria-current={pathname === "/ulasan" ? "page" : undefined} aria-haspopup="true">
             Ulasan <Panah />
           </Link>
           <PanelTurun>
@@ -141,7 +141,7 @@ export function NavMenu({ kategori }: { kategori: KategoriMenu[] }) {
           </PanelTurun>
         </li>
         <li className="group relative">
-          <Link href="/tentang-kontak" className={kelas("/tentang-kontak")} aria-current={pathname === "/tentang-kontak" ? "page" : undefined} aria-haspopup="true">
+          <Link prefetch={false} href="/tentang-kontak" className={kelas("/tentang-kontak")} aria-current={pathname === "/tentang-kontak" ? "page" : undefined} aria-haspopup="true">
             Tentang kami <Panah />
           </Link>
           <PanelTurun>
@@ -159,14 +159,14 @@ export function NavMenuHp({ kategori, masuk }: { kategori: KategoriMenu[]; masuk
   const kelas = (href: string) =>
     `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${aktifPada(pathname, href) ? "bg-kayu-100 font-semibold text-kayu-950" : "hover:bg-kayu-50"}`;
   const utama = (href: string, label: string, ket: string) => (
-    <Link href={href} className={`block rounded-lg px-3 py-2.5 text-sm ${aktifPada(pathname, href) ? "bg-kayu-100 text-kayu-950" : "hover:bg-kayu-50"}`}>
+    <Link prefetch={false} href={href} className={`block rounded-lg px-3 py-2.5 text-sm ${aktifPada(pathname, href) ? "bg-kayu-100 text-kayu-950" : "hover:bg-kayu-50"}`}>
       <span className="block font-semibold">{label}</span>
       <span className="mt-0.5 block text-xs leading-snug text-stone-500">{ket}</span>
     </Link>
   );
   return (
     <nav aria-label="Menu" className="absolute left-0 top-12 z-50 max-h-[80vh] w-80 max-w-[calc(100vw-1.5rem)] overflow-y-auto panel-melayang p-2">
-      <Link href="/#cara-belanja" className="mb-1 flex items-center gap-3 rounded-xl bg-madu-100/60 px-3 py-2.5 text-sm ring-1 ring-madu-300/70 hover:bg-madu-100">
+      <Link prefetch={false} href="/#cara-belanja" className="mb-1 flex items-center gap-3 rounded-xl bg-madu-100/60 px-3 py-2.5 text-sm ring-1 ring-madu-300/70 hover:bg-madu-100">
         <Icon name="struk" className="h-5 w-5 shrink-0 text-madu-700" />
         <span>
           <span className="block font-semibold text-kayu-950">Cara order</span>
@@ -177,7 +177,7 @@ export function NavMenuHp({ kategori, masuk }: { kategori: KategoriMenu[]; masuk
       {utama("/katalog", "Produk", INFO.produk.ket)}
       <div className="mb-1 ml-3 border-l border-kayu-100 pl-2">
         {kategori.map((k) => (
-          <Link key={k.slug} href={`/kategori/${k.slug}`} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-stone-600 hover:bg-kayu-50">
+          <Link prefetch={false} key={k.slug} href={`/kategori/${k.slug}`} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-stone-600 hover:bg-kayu-50">
             <Icon name={ikonKategori(k.slug)} className="h-4 w-4 text-madu-600" /> {k.nama_kategori}
           </Link>
         ))}
@@ -185,14 +185,14 @@ export function NavMenuHp({ kategori, masuk }: { kategori: KategoriMenu[]; masuk
       {utama("/ulasan", "Ulasan", INFO.ulasan.ket)}
       {utama("/tentang-kontak", "Tentang kami", INFO.tentang.ket)}
       <hr className="my-2 border-kayu-100" />
-      <Link href="/pesanan-saya" className={kelas("/pesanan-saya")}>Pesanan saya</Link>
-      <Link href="/pesanan-khusus" className={kelas("/pesanan-khusus")}>Pesanan khusus saya</Link>
+      <Link prefetch={false} href="/pesanan-saya" className={kelas("/pesanan-saya")}>Pesanan saya</Link>
+      <Link prefetch={false} href="/pesanan-khusus" className={kelas("/pesanan-khusus")}>Pesanan khusus saya</Link>
       {masuk ? (
-        <Link href="/akun" className={kelas("/akun")}>Akun saya</Link>
+        <Link prefetch={false} href="/akun" className={kelas("/akun")}>Akun saya</Link>
       ) : (
         <div className="grid grid-cols-2 gap-2 p-2">
-          <Link href="/masuk" className="btn-outline btn-sm">Masuk</Link>
-          <Link href="/daftar" className="btn-accent btn-sm">Daftar</Link>
+          <Link prefetch={false} href="/masuk" className="btn-outline btn-sm">Masuk</Link>
+          <Link prefetch={false} href="/daftar" className="btn-accent btn-sm">Daftar</Link>
         </div>
       )}
     </nav>

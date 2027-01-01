@@ -47,7 +47,7 @@ export default async function Navbar() {
           <NavMenuHp kategori={kategori} masuk={!!user} />
         </Disclosure>
 
-        <Link href="/" className="group flex min-w-0 shrink items-center gap-2" aria-label={`${pengaturan.nama_website}, ke beranda`}>
+        <Link prefetch={false} href="/" className="group flex min-w-0 shrink items-center gap-2" aria-label={`${pengaturan.nama_website}, ke beranda`}>
           {pengaturan.logo ? (
             // eslint-disable-next-line @next/next/no-img-element -- logo dari folder unggahan
             <img
@@ -110,19 +110,19 @@ export default async function Navbar() {
                     <p className="truncate text-xs text-stone-500">{user.email}</p>
                   </div>
                 </div>
-                <Link href="/akun" className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2.5 transition hover:translate-x-0.5 hover:bg-kayu-50"><Icon name="user" className="h-4 w-4" /> Akun saya</Link>
-                <Link href="/pesanan-saya" className="flex items-center gap-2 rounded-xl px-3 py-2.5 transition hover:translate-x-0.5 hover:bg-kayu-50">
+                <Link prefetch={false} href="/akun" className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2.5 transition hover:translate-x-0.5 hover:bg-kayu-50"><Icon name="user" className="h-4 w-4" /> Akun saya</Link>
+                <Link prefetch={false} href="/pesanan-saya" className="flex items-center gap-2 rounded-xl px-3 py-2.5 transition hover:translate-x-0.5 hover:bg-kayu-50">
                   <Icon name="paket" className="h-4 w-4" /> Pesanan saya
                   {tindakan.total > 0 && <span className="ml-auto rounded-full bg-madu-100 px-2 text-xs font-bold text-madu-800">{tindakan.total}</span>}
                 </Link>
                 {rincianTindakan.length > 0 && (
                   <ul className="mx-3 mb-1 space-y-0.5 border-l-2 border-madu-300 pl-3 text-xs">
                     {rincianTindakan.map((r) => (
-                      <li key={r.href}><Link href={r.href} className="block py-0.5 text-stone-600 hover:text-kayu-900">{r.teks}</Link></li>
+                      <li key={r.href}><Link prefetch={false} href={r.href} className="block py-0.5 text-stone-600 hover:text-kayu-900">{r.teks}</Link></li>
                     ))}
                   </ul>
                 )}
-                <Link href="/pesanan-khusus" className="flex items-center gap-2 rounded-xl px-3 py-2.5 transition hover:translate-x-0.5 hover:bg-kayu-50">
+                <Link prefetch={false} href="/pesanan-khusus" className="flex items-center gap-2 rounded-xl px-3 py-2.5 transition hover:translate-x-0.5 hover:bg-kayu-50">
                   <Icon name="penggaris" className="h-4 w-4" /> Pesanan khusus saya
                   {balasanBaru > 0 && (
                     <span data-balasan-baru={balasanBaru} className="ml-auto rounded-full bg-red-600 px-2 text-xs font-bold text-white">{balasanBaru}</span>
@@ -137,15 +137,15 @@ export default async function Navbar() {
             </Disclosure>
           ) : (
             <>
-              <Link href="/masuk" className="hidden rounded-full px-3.5 py-2 text-sm font-medium text-kayu-100 transition hover:bg-white/10 hover:text-white sm:block">
+              <Link prefetch={false} href="/masuk" className="hidden rounded-full px-3.5 py-2 text-sm font-medium text-kayu-100 transition hover:bg-white/10 hover:text-white sm:block">
                 Masuk
               </Link>
-              <Link href="/daftar" className="btn-accent btn-sm hidden sm:inline-flex">Daftar</Link>
-              <Link href="/masuk" aria-label="Masuk" className={`${tombolIkon} sm:hidden`}><Icon name="user" className="h-5 w-5" /></Link>
+              <Link prefetch={false} href="/daftar" className="btn-accent btn-sm hidden sm:inline-flex">Daftar</Link>
+              <Link prefetch={false} href="/masuk" aria-label="Masuk" className={`${tombolIkon} sm:hidden`}><Icon name="user" className="h-5 w-5" /></Link>
             </>
           )}
 
-          <Link href="/keranjang" aria-label={`Keranjang, ${jumlah} barang`} className={`${tombolIkon} group/keranjang relative sm:ml-1`}>
+          <Link prefetch={false} href="/keranjang" aria-label={`Keranjang, ${jumlah} barang`} className={`${tombolIkon} group/keranjang relative sm:ml-1`}>
             <Icon name="keranjang" className="h-6 w-6" />
             <span
               data-jumlah-keranjang={jumlah}

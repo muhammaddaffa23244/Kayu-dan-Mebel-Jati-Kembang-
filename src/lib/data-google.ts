@@ -217,7 +217,7 @@ export type HasilHarian =
   | { status: "gagal"; pesan: string };
 
 /**
- * Angka per tanggal sejak awal periode penelitian sampai kemarin (atau hari ini untuk rekap 23.59), langsung dari Google (tanpa cache),
+ * Angka per tanggal sejak awal periode penelitian sampai kemarin (atau hari ini untuk rekap 23.55), langsung dari Google (tanpa cache),
  * untuk disimpan ke tabel catatan_google_harian oleh jadwal harian atau tombol "Ambil sekarang".
  */
 export async function ambilHarianDariGoogle(opsi: { sampaiHariIni?: boolean } = {}): Promise<HasilHarian> {

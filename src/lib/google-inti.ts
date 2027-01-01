@@ -148,7 +148,7 @@ export function faseTanggal(tgl: string): FaseSeo | null {
 
 /**
  * Hari yang dicatat: dari awal periode sebelum sampai kemarin, paling lambat akhir periode sesudah.
- * `sampaiHariIni` dipakai rekap pukul 23.59 WIB agar hari yang hampir selesai ikut tercatat (angka sementara).
+ * `sampaiHariIni` dipakai rekap pukul 23.55 WIB agar hari yang hampir selesai ikut tercatat (angka sementara).
  */
 export function rentangPencatatan(hariIni: string, sampaiHariIni = false): { dari: string; sampai: string } | null {
   const akhir = sampaiHariIni ? hariIni : geserTanggal(hariIni, -1);

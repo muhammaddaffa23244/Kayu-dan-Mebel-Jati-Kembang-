@@ -105,7 +105,7 @@ export function PanelFrame({
     const aktif = m === sekarang;
     return (
       <li key={m.href}>
-        <Link
+        <Link prefetch={false}
           href={m.href}
           onClick={() => setLaci(false)}
           aria-current={aktif ? "page" : undefined}
@@ -132,7 +132,7 @@ export function PanelFrame({
           <Icon name="pohon" className="h-5 w-5" aria-hidden />
         </span>
         <div className="min-w-0 leading-tight">
-          <Link href="/" className="font-display text-lg font-semibold text-white" onClick={() => setLaci(false)}>
+          <Link prefetch={false} href="/" className="font-display text-lg font-semibold text-white" onClick={() => setLaci(false)}>
             Jati Kembang
           </Link>
           <p className="truncate text-xs text-kayu-300">{peran}</p>
@@ -151,7 +151,7 @@ export function PanelFrame({
       </nav>
 
       <div className="border-t border-white/10 p-3">
-        <Link
+        <Link prefetch={false}
           href={akunHref}
           onClick={() => setLaci(false)}
           aria-current={path === akunHref ? "page" : undefined}
@@ -232,7 +232,7 @@ export function PanelFrame({
             </nav>
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <CariCepat menu={menu} akunHref={akunHref} />
-              <Link
+              <Link prefetch={false}
                 href="/"
                 target="_blank"
                 rel="noopener"
@@ -240,7 +240,7 @@ export function PanelFrame({
               >
                 Lihat website <Icon name="tautanLuar" className="h-4 w-4" aria-hidden />
               </Link>
-              <Link
+              <Link prefetch={false}
                 href={akunHref}
                 title={`Akun saya: ${nama} (${email})`}
                 className="grid h-9 w-9 place-items-center rounded-full bg-kayu-800 text-xs font-semibold text-madu-100 ring-2 ring-white transition hover:bg-kayu-700"

@@ -86,7 +86,7 @@ export default async function DaftarProdukAdminPage({ searchParams }: Props) {
                     <div className="flex min-w-56 items-center gap-3">
                       <ProductImage produk={p} className="w-14 shrink-0 rounded-lg" width={80} height={60} />
                       <div className="min-w-0">
-                        <Link href={`/produk/${p.slug}`} target="_blank" className="inline-block py-1 font-semibold text-kayu-950 hover:underline">{p.nama_produk}</Link>
+                        <Link href={`/produk/${p.slug}`} prefetch={false} target="_blank" className="inline-block py-1 font-semibold text-kayu-950 hover:underline">{p.nama_produk}</Link>
                         <p className="truncate text-xs text-stone-500">/produk/{p.slug}</p>
                       </div>
                     </div>

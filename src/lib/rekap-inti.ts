@@ -186,7 +186,7 @@ export function isiPdfRekap(m: MasukanRekap, dibuat = new Date()): LaporanPdf {
       ? "Data hari ini belum tercatat."
       : k.final
         ? "Angka sudah final."
-        : "Angka masih sementara: Search Console biasanya lengkap 2-3 hari kemudian. PDF ini diperbarui otomatis tiap malam pukul 23.59 WIB sampai angkanya final.",
+        : "Angka masih sementara: Search Console biasanya lengkap 2-3 hari kemudian. PDF ini diperbarui otomatis tiap malam pukul 23.55 WIB sampai angkanya final.",
     adaData: Boolean(k),
     kartu: d.kartu,
     corong: d.corong.map(([label, n]) => ({ label: label as string, nilai: n as number })),

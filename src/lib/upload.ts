@@ -95,6 +95,7 @@ export async function deleteUpload(folder: UploadFolder, fileName: string | null
   if (!fileName) return;
   const safe = path.basename(fileName);
   await execute("DELETE FROM berkas WHERE folder = ? AND nama = ?", [folder, safe]);
+  buangSimpanan(`${folder}/${safe}`);
   // Salinan lama di folder uploads/ (sebelum pindah ke database) ikut dihapus bila ada.
   await fs.rm(path.join(UPLOAD_ROOT, folder, safe), { force: true }).catch(() => {});
 }
@@ -115,3 +116,51 @@ export async function readUpload(folder: UploadFolder, fileName: string): Promis
     return null;
   }
 }
+
+/*
+ * Simpanan sementara di memori server untuk gambar publik (foto produk & logo).
+ * Tanpa ini setiap permintaan gambar membaca ulang file dari database: boros kuota Vercel
+ * (Fast Origin Transfer) maupun kuota keluar (egress) Supabase, terutama saat bot mesin pencari
+ * menjelajah semua foto. Dibatasi ±64 MB dan 1 jam; file yang dihapus langsung dibuang dari sini.
+ */
+const BATAS_SIMPANAN_BYTE = 64 * 1024 * 1024;
+const UMUR_SIMPANAN_MS = 60 * 60 * 1000;
+const simpananPublik = new Map<string, { data: Buffer; mime: string; etag: string; sampai: number }>();
+let ukuranSimpanan = 0;
+
+function buangSimpanan(kunci: string) {
+  const lama = simpananPublik.get(kunci);
+  if (!lama) return;
+  ukuranSimpanan -= lama.data.length;
+  simpananPublik.delete(kunci);
+}
+
+/** Gambar publik (produk/logo) lewat simpanan memori, beserta ETag untuk jawaban 304. */
+export async function readUploadPublik(
+  folder: "produk" | "logo",
+  fileName: string,
+): Promise<{ data: Buffer; mime: string; etag: string } | null> {
+  const kunci = `${folder}/${fileName}`;
+  const ada = simpananPublik.get(kunci);
+  if (ada && ada.sampai > Date.now()) {
+    // Pindah ke urutan paling baru (yang paling lama tidak dipakai dibuang lebih dulu).
+    simpananPublik.delete(kunci);
+    simpananPublik.set(kunci, ada);
+    return ada;
+  }
+  buangSimpanan(kunci);
+  const found = await readUpload(folder, fileName);
+  if (!found) return null;
+  const etag = `"${crypto.createHash("sha1").update(found.data).digest("base64url").slice(0, 16)}"`;
+  const isi = { ...found, etag, sampai: Date.now() + UMUR_SIMPANAN_MS };
+  if (found.data.length <= BATAS_SIMPANAN_BYTE / 8) {
+    simpananPublik.set(kunci, isi);
+    ukuranSimpanan += found.data.length;
+    for (const k of simpananPublik.keys()) {
+      if (ukuranSimpanan <= BATAS_SIMPANAN_BYTE) break;
+      buangSimpanan(k);
+    }
+  }
+  return isi;
+}
+

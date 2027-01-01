@@ -9,7 +9,7 @@ import { buatPdfRekap } from "./rekap-pdf";
 
 /*
  * [TAMBAHAN] Rekap harian penelitian SEO: satu PDF per hari di Google Drive pemilik, tanpa email.
- * Dijalankan jadwal Vercel "rekap-drive" setiap hari pukul 23.59 WIB, jadi tidak perlu membuka website
+ * Dijalankan jadwal cron cPanel "rekap-drive" setiap hari pukul 23.55 WIB, jadi tidak perlu membuka website
  * atau aplikasi apa pun. Memakai akun Google yang dihubungkan Superadmin dengan izin Drive (drive.file).
  */
 

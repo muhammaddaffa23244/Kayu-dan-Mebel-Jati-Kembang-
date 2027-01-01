@@ -27,7 +27,7 @@ export default async function Footer() {
           <ul className="mt-2 text-sm lg:mt-3 lg:space-y-2">
             {kategori.map((k) => (
               <li key={k.id_kategori}>
-                <Link href={`/kategori/${k.slug}`} className={tautan}>{k.nama_kategori}</Link>
+                <Link prefetch={false} href={`/kategori/${k.slug}`} className={tautan}>{k.nama_kategori}</Link>
               </li>
             ))}
           </ul>
@@ -35,19 +35,19 @@ export default async function Footer() {
         <nav aria-label="Belanja">
           <p className="font-display font-bold text-madu-300">Belanja</p>
           <ul className="mt-2 text-sm lg:mt-3 lg:space-y-2">
-            <li><Link href="/katalog" className={tautan}>Katalog produk</Link></li>
-            <li><Link href="/keranjang" className={tautan}>Keranjang</Link></li>
-            <li><Link href="/pesanan-saya" className={tautan}>Pesanan saya</Link></li>
-            <li><Link href="/akun" className={tautan}>Akun saya</Link></li>
+            <li><Link prefetch={false} href="/katalog" className={tautan}>Katalog produk</Link></li>
+            <li><Link prefetch={false} href="/keranjang" className={tautan}>Keranjang</Link></li>
+            <li><Link prefetch={false} href="/pesanan-saya" className={tautan}>Pesanan saya</Link></li>
+            <li><Link prefetch={false} href="/akun" className={tautan}>Akun saya</Link></li>
           </ul>
         </nav>
         <nav aria-label="Bantuan">
           <p className="font-display font-bold text-madu-300">Bantuan</p>
           <ul className="mt-2 text-sm lg:mt-3 lg:space-y-2">
-            <li><Link href="/tentang-kontak" className={tautan}>Tentang &amp; kontak</Link></li>
-            <li><Link href="/tentang-kontak#tanya" className={tautan}>Pesanan khusus / job order</Link></li>
-            <li><Link href="/#cara-belanja" className={tautan}>Cara belanja</Link></li>
-            <li><Link href="/ulasan" className={tautan}>Ulasan pelanggan</Link></li>
+            <li><Link prefetch={false} href="/tentang-kontak" className={tautan}>Tentang &amp; kontak</Link></li>
+            <li><Link prefetch={false} href="/tentang-kontak#tanya" className={tautan}>Pesanan khusus / job order</Link></li>
+            <li><Link prefetch={false} href="/#cara-belanja" className={tautan}>Cara belanja</Link></li>
+            <li><Link prefetch={false} href="/ulasan" className={tautan}>Ulasan pelanggan</Link></li>
           </ul>
         </nav>
       </div>
@@ -55,7 +55,7 @@ export default async function Footer() {
         <div className="container-page flex justify-center sm:justify-start">
           <p>
             © {new Date().getFullYear()} {pengaturan.nama_website} ·{" "}
-            <Link href="/kebijakan-privasi" className="underline-offset-2 hover:text-white hover:underline">Kebijakan privasi</Link>
+            <Link prefetch={false} href="/kebijakan-privasi" className="underline-offset-2 hover:text-white hover:underline">Kebijakan privasi</Link>
           </p>
         </div>
       </div>

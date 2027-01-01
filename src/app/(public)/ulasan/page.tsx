@@ -125,7 +125,7 @@ export default async function UlasanPage({ searchParams }: Props) {
                       <Stars value={u.rating} className="ml-auto" />
                     </div>
                     <p className="mt-3 flex-1 text-stone-700">“{u.komentar}”</p>
-                    <Link href={`/produk/${u.slug}`} className="mt-4 inline-flex items-center gap-1.5 self-start rounded-full bg-kayu-50 px-3 py-1 text-xs font-semibold text-kayu-800 hover:bg-kayu-100">
+                    <Link href={`/produk/${u.slug}`} prefetch={false} className="mt-4 inline-flex items-center gap-1.5 self-start rounded-full bg-kayu-50 px-3 py-1 text-xs font-semibold text-kayu-800 hover:bg-kayu-100">
                       <Icon name="paket" className="h-3.5 w-3.5" /> {u.nama_produk}
                     </Link>
                   </li>

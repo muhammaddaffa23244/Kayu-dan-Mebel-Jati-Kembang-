@@ -3,7 +3,7 @@ import { kunciJadwalCocok } from "@/lib/kunci-jadwal";
 import { simpanRekapHarian } from "@/lib/rekap-harian";
 
 /*
- * [TAMBAHAN] Dipanggil jadwal Vercel (vercel.json → schedules.rekap-drive) setiap hari pukul 23.59 WIB.
+ * [TAMBAHAN] Dipanggil jadwal cron cPanel setiap hari pukul 23.55 WIB.
  * Mengambil angka Google terbaru sampai hari ini dulu, lalu menyimpan PDF rekap ke Google Drive pemilik (tanpa email).
  * Hanya bisa dijalankan dengan kunci rahasia CRON_SECRET yang dikirim Vercel di header Authorization.
  */

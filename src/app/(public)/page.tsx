@@ -541,7 +541,7 @@ export default async function BerandaPage() {
                     <blockquote className="mt-3 font-display text-lg leading-snug text-kayu-900">“{truncate(u.komentar, 180)}”</blockquote>
                     <p className="mt-3 text-sm text-stone-500">
                       {namaSingkat(u.nama)} tentang{" "}
-                      <Link href={`/produk/${u.slug}`} className="link">{u.nama_produk}</Link>
+                      <Link href={`/produk/${u.slug}`} prefetch={false} className="link">{u.nama_produk}</Link>
                     </p>
                   </li>
                 ))}

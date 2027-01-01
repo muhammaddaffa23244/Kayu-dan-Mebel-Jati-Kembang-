@@ -99,6 +99,7 @@ export function ProductCard({
         </span>
         <Link
           href={`/kategori/${produk.slug_kategori}`}
+          prefetch={false}
           className="absolute left-2 top-2 z-10 max-w-[calc(100%-1rem)] truncate rounded-full bg-white/92 px-2.5 py-1 text-[11px] font-semibold text-kayu-800 shadow-serat-sm ring-1 ring-black/5 transition-colors hover:bg-white sm:left-2.5 sm:top-2.5 sm:text-xs"
         >
           {produk.nama_kategori}
@@ -111,7 +112,7 @@ export function ProductCard({
               {produk.nama_produk}
             </LihatCepat>
           ) : (
-            <Link href={`/produk/${produk.slug}`} className={kelasTautan}>
+            <Link href={`/produk/${produk.slug}`} prefetch={false} className={kelasTautan}>
               {produk.nama_produk}
             </Link>
           )}

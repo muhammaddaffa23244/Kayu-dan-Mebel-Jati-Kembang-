@@ -82,7 +82,7 @@ export function LihatCepat({ produk, className, children }: { produk: DataLihatC
 
   return (
     <>
-      <Link href={href} className={className} onClick={bukaPopup} aria-haspopup="dialog">
+      <Link href={href} prefetch={false} className={className} onClick={bukaPopup} aria-haspopup="dialog">
         {children}
       </Link>
       <dialog
