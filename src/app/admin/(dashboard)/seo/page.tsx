@@ -34,33 +34,34 @@ export default async function DaftarSeoPage({ searchParams }: Props) {
   if (sp.target === "produk") where.push("s.id_produk IS NOT NULL");
   if (sp.target === "halaman") where.push("s.id_produk IS NULL");
 
-  const konten = await query<{
-    id_seo: number;
-    url: string;
-    keyword: string;
-    title: string;
-    meta_description: string;
-    status: string;
-    nama_produk: string | null;
-    diperbarui_pada: Date;
-  }>(
-    `SELECT s.id_seo, s.url, s.keyword, s.title, s.meta_description, s.status, s.diperbarui_pada, p.nama_produk
-     FROM konten_seo s LEFT JOIN produk p ON p.id_produk = s.id_produk
-     ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY s.diperbarui_pada DESC`,
-    params,
-  );
-  const tanpaSeo = await query<{ id_produk: number; nama_produk: string; nama_kategori: string }>(
-    `SELECT p.id_produk, p.nama_produk, k.nama_kategori FROM produk p JOIN kategori k ON k.id_kategori = p.id_kategori
-     LEFT JOIN konten_seo s ON s.id_produk = p.id_produk
-     WHERE s.id_seo IS NULL ORDER BY k.nama_kategori, p.nama_produk`,
-  );
-  const tanpaSeoPerKategori = Map.groupBy(tanpaSeo, (p) => p.nama_kategori);
-  const disaring = Boolean(q || sp.target);
-  const halaman = await getHalamanStatis();
-  const [drafBaru, menunggu] = await Promise.all([
+  // Semua query halaman ini saling lepas, jadi dijalankan bersamaan agar halaman (dan tombol filternya) cepat tampil.
+  const [konten, tanpaSeo, halaman, drafBaru, menunggu] = await Promise.all([
+    query<{
+      id_seo: number;
+      url: string;
+      keyword: string;
+      title: string;
+      meta_description: string;
+      status: string;
+      nama_produk: string | null;
+      diperbarui_pada: Date;
+    }>(
+      `SELECT s.id_seo, s.url, s.keyword, s.title, s.meta_description, s.status, s.diperbarui_pada, p.nama_produk
+       FROM konten_seo s LEFT JOIN produk p ON p.id_produk = s.id_produk
+       ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY s.diperbarui_pada DESC`,
+      params,
+    ),
+    query<{ id_produk: number; nama_produk: string; nama_kategori: string }>(
+      `SELECT p.id_produk, p.nama_produk, k.nama_kategori FROM produk p JOIN kategori k ON k.id_kategori = p.id_kategori
+       LEFT JOIN konten_seo s ON s.id_produk = p.id_produk
+       WHERE s.id_seo IS NULL ORDER BY k.nama_kategori, p.nama_produk`,
+    ),
+    getHalamanStatis(),
     susunDrafSeoBaru(),
     query<{ n: number }>("SELECT COUNT(*)::int AS n FROM konten_seo WHERE status = 'draf'"),
   ]);
+  const tanpaSeoPerKategori = Map.groupBy(tanpaSeo, (p) => p.nama_kategori);
+  const disaring = Boolean(q || sp.target);
   const jumlahDraf = menunggu[0]?.n ?? 0;
   const label = (url: string, nama: string | null) => nama ?? halaman.find((h) => h.url === url)?.label ?? url;
 

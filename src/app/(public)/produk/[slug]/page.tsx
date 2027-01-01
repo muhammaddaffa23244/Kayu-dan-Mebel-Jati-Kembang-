@@ -12,7 +12,7 @@ import { Icon, ikonKategori } from "@/components/ui/Icon";
 import { Breadcrumb, Stars } from "@/components/ui/Ui";
 import { gambarUrl, getProdukBySlug, getProdukTerkait, getRingkasanUlasan } from "@/lib/data";
 import { query } from "@/lib/db";
-import { formatRupiah, formatTanggal, truncate } from "@/lib/format";
+import { formatRupiah, formatTanggal, truncate, teksUlasan } from "@/lib/format";
 import { jsonLdBreadcrumb, jsonLdProduk } from "@/lib/json-ld";
 import { buildMetadata, getSeoByProduk } from "@/lib/seo";
 import { FormBeli } from "./FormBeli";
@@ -201,7 +201,7 @@ export default async function ProdukPage({ params, searchParams }: Props) {
                         <p className="text-xs text-stone-500"><Stars value={u.rating} /> • {formatTanggal(u.tanggal_ulasan)}</p>
                       </div>
                     </div>
-                    <p className="mt-2 text-sm text-stone-700">“{u.komentar}”</p>
+                    <p className="mt-2 text-sm text-stone-700">{teksUlasan(u.komentar)}</p>
                   </li>
                 ))}
               </ul>

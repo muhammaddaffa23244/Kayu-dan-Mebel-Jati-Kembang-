@@ -6,6 +6,7 @@ import { type FormState, int, isEmail, isKodePos, isPhone, str, wajib } from "@/
 import { ambilDataGoogle } from "@/lib/data-google";
 import { simpanCatatanHarian } from "@/lib/catatan-harian";
 import { putuskanAkunGoogle } from "@/lib/google-hubung";
+import { lupakan } from "@/lib/ingatan";
 import { gagalPanel, selesaiPanel } from "@/lib/notif-server";
 import { deleteUpload, isUploadedFile, saveUpload } from "@/lib/upload";
 
@@ -166,6 +167,25 @@ export async function simpanPengaturan(_prev: FormState, fd: FormData): Promise<
   });
 }
 
+/**
+ * [TAMBAHAN] Tombol cepat "Tutup toko / Buka toko" di Dashboard Superadmin.
+ * Hanya mengubah saklar maintenance; pesan untuk pengunjung tetap diatur di halaman Pengaturan.
+ */
+export async function aturMaintenance(fd: FormData) {
+  await requireSuperadmin();
+  const tutup = str(fd, "aksi") === "tutup";
+  const kembali = str(fd, "kembali").startsWith("/superadmin") ? str(fd, "kembali") : "/superadmin";
+  const baris = await queryOne<{ id_pengaturan: number }>("SELECT id_pengaturan FROM pengaturan_website ORDER BY id_pengaturan LIMIT 1");
+  if (!baris) return gagal(kembali, "Simpan halaman Pengaturan website sekali dulu, baru mode maintenance bisa diatur.");
+  await execute("UPDATE pengaturan_website SET maintenance_aktif = ? WHERE id_pengaturan = ?", [tutup ? 1 : 0, baris.id_pengaturan]);
+  return selesai(kembali, tutup ? "Toko ditutup sementara" : "Toko dibuka kembali", {
+    pesan: tutup
+      ? "Website tetap bisa dibuka semua orang, tetapi belanja, checkout, dan pembayaran dinonaktifkan."
+      : "Pelanggan sudah bisa belanja dan membayar lagi.",
+    nada: tutup ? "peringatan" : undefined,
+  });
+}
+
 export async function simpanLayanan(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireSuperadmin();
   const id = int(fd, "id_layanan") || 0;
@@ -216,6 +236,7 @@ export async function simpanCatatanSeo(_prev: FormState, fd: FormData): Promise<
 export async function putuskanGoogle() {
   await requireSuperadmin();
   await putuskanAkunGoogle();
+  lupakan();
   return selesai("/superadmin/monitoring-seo", "Akun Google diputuskan", { nada: "bahaya", pesan: "Panel berhenti membaca data Google sampai akun dihubungkan lagi." });
 }
 

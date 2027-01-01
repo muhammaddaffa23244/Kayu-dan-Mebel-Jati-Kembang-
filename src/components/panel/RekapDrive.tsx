@@ -1,5 +1,6 @@
 import { Icon } from "@/components/ui/Icon";
 import { NAMA_SUBFOLDER, tautanFolderRekap } from "@/lib/rekap-drive";
+import { ingat } from "@/lib/ingatan";
 import { statusRekapDrive } from "@/lib/rekap-harian";
 
 /*
@@ -8,7 +9,8 @@ import { statusRekapDrive } from "@/lib/rekap-harian";
  * "rekap-drive", tanpa email dan tanpa perlu membuka website. Kartu ini hanya menampilkan statusnya.
  */
 export async function RekapDrive() {
-  const s = await statusRekapDrive();
+  // Memeriksa izin Drive ke Google butuh 1–2 detik; hasil yang aktif diingat 5 menit agar panel tetap cepat.
+  const s = await ingat("rekap-drive", 300, statusRekapDrive, (v) => v.aktif);
   const folder = tautanFolderRekap();
   if (!s.aktif && s.alasan === "belum_terhubung") return null; // kartu "Hubungkan akun Google" di atas sudah menjelaskan
 

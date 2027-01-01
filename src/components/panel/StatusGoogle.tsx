@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
+import { ingat } from "@/lib/ingatan";
 import { cekKoneksiGoogle, tautanGoogle } from "@/lib/status-google";
 
 const GAYA = {
@@ -10,7 +11,8 @@ const GAYA = {
 
 /** [TAMBAHAN] Status koneksi Google Search Console & GA4 (dipakai Superadmin dan Admin). */
 export async function StatusGoogle({ ringkas = false, bisaUbah = false }: { ringkas?: boolean; bisaUbah?: boolean }) {
-  const { base, item } = await cekKoneksiGoogle();
+  // Pemeriksaan ini membuka beranda, sitemap, dan robots.txt website sendiri; cukup diulang tiap 10 menit.
+  const { base, item } = await ingat("status-google", 600, cekKoneksiGoogle);
   const t = tautanGoogle(base);
   const tampil = ringkas ? item.filter((i) => i.kunci === "gsc" || i.kunci === "ga4" || i.kunci === "sitemap") : item;
   // Hitungan mengikuti baris yang ditampilkan.

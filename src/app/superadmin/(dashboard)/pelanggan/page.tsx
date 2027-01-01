@@ -1,4 +1,5 @@
 ﻿import Link from "next/link";
+import { ChipLink } from "@/components/ui/ChipLink";
 import type { Metadata } from "next";
 import { hapusUser, simpanUser } from "@/actions/superadmin";
 import { PasswordBaru } from "@/app/(public)/daftar/PasswordBaru";
@@ -81,15 +82,10 @@ export default async function KelolaPelangganPage({ searchParams }: Props) {
           ["pembeli", "Pernah memesan", ringkas?.pembeli ?? 0],
           ["google", "Daftar lewat Google", ringkas?.google ?? 0],
         ].map(([t, label, n]) => (
-          <Link
-            key={String(t)}
-            href={qs(String(t))}
-            aria-current={tampil === t ? "page" : undefined}
-            className={`chip gap-2 px-3 py-1.5 text-sm ${tampil === t ? "chip-aktif" : ""}`}
-          >
+          <ChipLink key={String(t)} href={qs(String(t))} aktif={tampil === t} className="gap-2 px-3 py-1.5 text-sm">
             {label}
             <span className={`min-w-6 rounded-full px-1.5 text-center text-xs font-bold tabular-nums ${tampil === t ? "bg-white/20 text-white" : "bg-kayu-100 text-kayu-800"}`}>{n}</span>
-          </Link>
+          </ChipLink>
         ))}
       </nav>
 

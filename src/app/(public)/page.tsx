@@ -10,7 +10,7 @@ import { Stars } from "@/components/ui/Ui";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { cariProduk, getEtalaseKategori, getLayananAktif, getPengaturan, getPerusahaan, type Produk } from "@/lib/data";
 import { query, queryOne } from "@/lib/db";
-import { formatRupiah, namaSingkat, rentangHarga, truncate } from "@/lib/format";
+import { formatRupiah, namaSingkat, rentangHarga, truncate, teksUlasan } from "@/lib/format";
 import { jsonLdToko } from "@/lib/json-ld";
 import { PERJALANAN, TAHUN_MULAI, lamaUsaha } from "@/lib/sejarah";
 import { TanyaJawab } from "@/components/TanyaJawab";
@@ -538,7 +538,7 @@ export default async function BerandaPage() {
                 {ulasan.map((u) => (
                   <li key={u.id_ulasan} className="rounded-[1.5rem] bg-stone-100 p-6">
                     <Stars value={u.rating} />
-                    <blockquote className="mt-3 font-display text-lg leading-snug text-kayu-900">“{truncate(u.komentar, 180)}”</blockquote>
+                    <blockquote className="mt-3 font-display text-lg leading-snug text-kayu-900">{truncate(teksUlasan(u.komentar), 180)}</blockquote>
                     <p className="mt-3 text-sm text-stone-500">
                       {namaSingkat(u.nama)} tentang{" "}
                       <Link href={`/produk/${u.slug}`} prefetch={false} className="link">{u.nama_produk}</Link>

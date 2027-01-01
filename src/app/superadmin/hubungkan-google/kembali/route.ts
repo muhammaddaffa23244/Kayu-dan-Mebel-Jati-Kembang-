@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { TAG_DATA_GOOGLE } from "@/lib/data-google";
 import { tukarDanSimpan } from "@/lib/google-hubung";
+import { lupakan } from "@/lib/ingatan";
 import { kirimNotif } from "@/lib/notif-server";
 
 /** [TAMBAHAN] Google mengarahkan kembali ke sini setelah Superadmin memberi izin baca. */
@@ -42,6 +43,7 @@ export async function GET(request: Request) {
   const hasil = await tukarDanSimpan(code);
   if (!hasil.ok) return gagal(hasil.alasan);
   revalidateTag(TAG_DATA_GOOGLE, { expire: 0 });
+  lupakan();
   await kirimNotif(
     hasil.bisaDrive
       ? { nada: "sukses", judul: "Akun Google terhubung", pesan: `Data dibaca dengan akun ${hasil.email || "Google"}. Setiap hari pukul 23.55 WIB PDF rekap hari itu disimpan ke Google Drive akun itu.` }

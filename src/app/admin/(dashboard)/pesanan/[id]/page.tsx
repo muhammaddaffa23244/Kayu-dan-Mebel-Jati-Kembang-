@@ -10,7 +10,7 @@ import { PilihTanggal } from "@/components/ui/PilihTanggal";
 import { Badge, FlashMessage, Notice, Stars } from "@/components/ui/Ui";
 import { getPerusahaan } from "@/lib/data";
 import { queryOne } from "@/lib/db";
-import { formatRupiah, formatTanggal, toDateInput } from "@/lib/format";
+import { formatRupiah, formatTanggal, toDateInput, teksUlasan } from "@/lib/format";
 import {
   keteranganStatusPelanggan,
   langkahBerikutnya,
@@ -336,7 +336,7 @@ export default async function DetailPesananAdminPage({ params, searchParams }: P
                     <Link href={`/produk/${u.slug}`} target="_blank" className="font-semibold text-kayu-950 hover:underline">{u.nama_produk}</Link>
                     <Stars value={u.rating} />
                   </div>
-                  <p className="mt-1 text-stone-700">“{u.komentar}”</p>
+                  <p className="mt-1 text-stone-700">{teksUlasan(u.komentar)}</p>
                   <p className="mt-1 text-xs text-stone-500">{formatTanggal(u.tanggal_ulasan, true)}</p>
                 </li>
               ))}

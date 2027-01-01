@@ -12,7 +12,7 @@ import { Badge, Breadcrumb, EmptyState, Notice, Stars } from "@/components/ui/Ui
 import { requireUser } from "@/lib/auth";
 import { getPerusahaan } from "@/lib/data";
 import { query } from "@/lib/db";
-import { formatRupiah, formatTanggal } from "@/lib/format";
+import { formatRupiah, formatTanggal, teksUlasan } from "@/lib/format";
 import { tagihanTerbuka } from "@/lib/payment";
 import {
   keteranganStatusPelanggan,
@@ -378,7 +378,7 @@ export default async function PesananSayaPage({ searchParams }: Props) {
                       <div>
                         <p className="font-semibold">{i.nama_produk}</p>
                         <p className="mt-1"><Stars value={u.rating} /> <span className="text-xs text-stone-500">{formatTanggal(u.tanggal_ulasan)}</span></p>
-                        <p className="mt-1">“{u.komentar}”</p>
+                        <p className="mt-1">{teksUlasan(u.komentar)}</p>
                         <Link href={`/produk/${i.slug}#ulasan`} className="link mt-2 inline-block text-xs">Lihat di halaman produk</Link>
                       </div>
                     </div>

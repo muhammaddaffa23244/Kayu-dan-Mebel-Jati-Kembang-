@@ -1,4 +1,5 @@
 ﻿import Link from "next/link";
+import { ChipLink } from "@/components/ui/ChipLink";
 import { PilihTanggal } from "@/components/ui/PilihTanggal";
 import { Badge, EmptyState } from "@/components/ui/Ui";
 import { query, queryOne } from "@/lib/db";
@@ -99,15 +100,15 @@ export default async function DaftarPesananAdminPage({ searchParams }: Props) {
 
       <nav aria-label="Filter cepat status pesanan" className="baris-tab -mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:gap-1.5 sm:overflow-visible">
         {cepat.map((c) => (
-          <Link
+          <ChipLink
             key={c.label}
             href={c.href}
-            aria-current={c.aktif ? "page" : undefined}
-            className={`chip shrink-0 gap-2 px-3 py-1.5 text-sm ${c.aktif ? "chip-aktif" : ""} ${c.n === 0 && !c.aktif ? "opacity-60" : ""}`}
+            aktif={c.aktif}
+            className={`shrink-0 gap-2 px-3 py-1.5 text-sm ${c.n === 0 && !c.aktif ? "opacity-60" : ""}`}
           >
             {c.label}
             <span className={`min-w-6 rounded-full px-1.5 text-center text-xs font-bold tabular-nums ${c.aktif ? "bg-white/20 text-white" : "bg-kayu-100 text-kayu-800"}`}>{c.n}</span>
-          </Link>
+          </ChipLink>
         ))}
       </nav>
 

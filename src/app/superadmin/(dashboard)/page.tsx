@@ -10,6 +10,9 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { Stars } from "@/components/ui/Ui";
 import { requireSuperadmin } from "@/lib/auth";
 import { queryOne } from "@/lib/db";
+import { aturMaintenance } from "@/actions/superadmin";
+import { TombolKonfirmasi } from "@/components/ui/ConfirmButton";
+import { statusToko } from "@/lib/toko";
 import { angkaDesimal, formatRupiah, rentangTanggal, toDateInput } from "@/lib/format";
 import { getLaporan } from "@/lib/laporan";
 import { LABEL_STATUS_PESANAN, type StatusPesanan } from "@/lib/pesanan";
@@ -43,7 +46,7 @@ export default async function DashboardSuperadminPage() {
   const sampai = toDateInput(now);
   const dari = sampai.slice(0, 8) + "01";
 
-  const [laporan, bulanan, status, terlaris, ulasan, kelengkapan, akun, pertanyaan, aktivitas] = await Promise.all([
+  const [laporan, bulanan, status, terlaris, ulasan, kelengkapan, akun, pertanyaan, aktivitas, toko] = await Promise.all([
     getLaporan(dari, sampai),
     pendapatanBulanan(6),
     hitungStatus(),
@@ -56,6 +59,7 @@ export default async function DashboardSuperadminPage() {
     ),
     queryOne<{ n: number }>("SELECT COUNT(*) AS n FROM pertanyaan WHERE sudah_ditanggapi = 0"),
     aktivitasTerbaru(8),
+    statusToko(),
   ]);
   const r = laporan.ringkasan;
   const kini = bulanan.at(-1);
@@ -93,6 +97,50 @@ export default async function DashboardSuperadminPage() {
           </>
         }
       />
+
+      {/* [TAMBAHAN] Mode maintenance: tombol cepat tutup/buka toko. Website tetap bisa dibuka, transaksi dihentikan. */}
+      <section
+        aria-labelledby="judul-status-toko"
+        className={`flex flex-col gap-3 rounded-2xl p-4 ring-1 sm:flex-row sm:items-center sm:justify-between md:p-5 ${
+          toko.tutup ? "bg-amber-50 ring-amber-300" : "bg-white ring-kayu-100"
+        }`}
+      >
+        <div className="flex items-start gap-3">
+          <span
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${toko.tutup ? "bg-amber-100 text-amber-800" : "bg-green-100 text-green-800"}`}
+          >
+            <Icon name={toko.tutup ? "peringatan" : "toko"} className="h-5 w-5" aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <h2 id="judul-status-toko" className="font-semibold text-kayu-950">
+              {toko.tutup ? "Toko sedang tutup (mode maintenance)" : "Toko buka"}
+            </h2>
+            <p className="mt-0.5 text-sm text-stone-600">
+              {toko.tutup
+                ? "Semua orang tetap bisa membuka website dan panel, tetapi pelanggan tidak bisa belanja, checkout, atau membayar."
+                : "Pelanggan bisa belanja dan membayar seperti biasa."}{" "}
+              <Link href="/superadmin/pengaturan#maintenance" className="link">Atur pesan untuk pengunjung</Link>
+            </p>
+          </div>
+        </div>
+        <form action={aturMaintenance} className="shrink-0">
+          <input type="hidden" name="aksi" value={toko.tutup ? "buka" : "tutup"} />
+          <input type="hidden" name="kembali" value="/superadmin" />
+          <TombolKonfirmasi
+            className={toko.tutup ? "btn-primary w-full sm:w-auto" : "btn-outline w-full sm:w-auto"}
+            nada={toko.tutup ? "sukses" : "bahaya"}
+            judul={toko.tutup ? "Buka toko kembali?" : "Tutup toko sementara?"}
+            pesan={
+              toko.tutup
+                ? "Pelanggan langsung bisa menambah ke keranjang, checkout, dan membayar lagi."
+                : "Website tetap bisa dibuka, tetapi tambah keranjang, checkout, pembayaran, dan persetujuan penawaran pesanan khusus dihentikan sampai toko dibuka lagi."
+            }
+            labelYa={toko.tutup ? "Ya, buka toko" : "Ya, tutup toko"}
+          >
+            {toko.tutup ? "Buka toko" : "Tutup toko (maintenance)"}
+          </TombolKonfirmasi>
+        </form>
+      </section>
 
       {/* Hal yang menunggu tindakan — hanya muncul bila ada. */}
       {perhatian.length > 0 ? (

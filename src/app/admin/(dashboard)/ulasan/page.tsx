@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { EmptyState, Stars } from "@/components/ui/Ui";
 import { query, queryOne } from "@/lib/db";
-import { angkaDesimal, formatTanggal } from "@/lib/format";
+import { angkaDesimal, formatTanggal, teksUlasan } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Ulasan pelanggan" };
 
@@ -112,7 +112,7 @@ export default async function UlasanAdminPage({ searchParams }: Props) {
                 </div>
                 <span className="text-xs text-stone-500">{formatTanggal(u.tanggal_ulasan, true)}</span>
               </div>
-              <p className="mt-2 text-sm text-stone-700">“{u.komentar}”</p>
+              <p className="mt-2 text-sm text-stone-700">{teksUlasan(u.komentar)}</p>
               <p className="mt-2 text-xs text-stone-500">
                 {u.nama} • pesanan <Link href={`/admin/pesanan/${u.id_pesanan}`} className="link">{u.kode_pesanan}</Link>
               </p>

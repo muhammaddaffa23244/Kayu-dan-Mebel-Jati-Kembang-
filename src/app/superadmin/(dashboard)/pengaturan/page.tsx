@@ -112,7 +112,7 @@ export default async function PengaturanWebsitePage({ searchParams }: Props) {
                 <span className="font-semibold text-kayu-950">Aktifkan mode maintenance</span>
                 <span className="mt-0.5 block text-stone-500">
                   Pengunjung tetap bisa membuka semua halaman dan melihat produk, tetapi tidak bisa menambah ke keranjang, checkout,
-                  membuat pesanan, atau menyetujui penawaran pesanan khusus. Pesanan yang sudah dibuat tetap bisa dibayar.
+                  membuat pesanan, membayar, atau menyetujui penawaran pesanan khusus. Admin dan Superadmin tetap bisa membuka panel seperti biasa.
                 </span>
               </span>
             </label>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChipLink } from "@/components/ui/ChipLink";
 import type { CSSProperties, ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { ambilDataGoogle, type DataGoogle, type HasilLayanan } from "@/lib/data-google";
@@ -287,15 +288,9 @@ export async function DataGoogleLengkap({
         </div>
         <nav aria-label="Pilih periode" className="flex flex-wrap gap-2">
           {PILIHAN.map((o) => (
-            <Link
-              key={o.kunci}
-              href={`${basePath}?periode=${o.kunci}`}
-              scroll={false}
-              aria-current={o.kunci === p.kunci ? "true" : undefined}
-              className={`chip ${o.kunci === p.kunci ? "chip-aktif" : ""}`}
-            >
+            <ChipLink key={o.kunci} href={`${basePath}?periode=${o.kunci}`} scroll={false} aktif={o.kunci === p.kunci}>
               {o.label}
-            </Link>
+            </ChipLink>
           ))}
         </nav>
       </div>

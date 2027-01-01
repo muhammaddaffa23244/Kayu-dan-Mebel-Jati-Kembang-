@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChipLink } from "@/components/ui/ChipLink";
 import { ProductCard } from "@/components/ProductCard";
 import { Icon } from "@/components/ui/Icon";
 import { EmptyState } from "@/components/ui/Ui";
@@ -133,9 +134,9 @@ export async function CatalogView({ filter, kategori, basePath }: { filter: Filt
           <nav aria-label="Urutkan" className="flex flex-wrap items-center gap-1.5">
             <span className="mr-1 text-xs text-stone-500">Urutkan:</span>
             {URUTAN.map(([v, l]) => (
-              <Link key={v} href={href({ urut: v })} aria-current={urut === v ? "true" : undefined} className={`chip ${urut === v ? "chip-aktif" : ""}`}>
+              <ChipLink key={v} href={href({ urut: v })} aktif={urut === v}>
                 {l}
-              </Link>
+              </ChipLink>
             ))}
           </nav>
         </div>

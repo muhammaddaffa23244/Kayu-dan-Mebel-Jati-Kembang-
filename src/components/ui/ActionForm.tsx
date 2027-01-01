@@ -74,6 +74,9 @@ export function ActionForm({
     <form
       ref={formRef}
       className={className}
+      // POST: bila tombol ditekan sebelum JavaScript halaman selesai dimuat (internet lambat), isian
+      // (termasuk password) tidak ikut tertulis di alamat URL / riwayat browser seperti pada GET bawaan.
+      method="post"
       encType={encType}
       noValidate
       onInput={(e) => (e.target as HTMLElement).removeAttribute?.("aria-invalid")}

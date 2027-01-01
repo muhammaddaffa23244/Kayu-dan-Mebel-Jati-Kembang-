@@ -4,7 +4,8 @@ import { queryOne } from "./db";
 /*
  * [TAMBAHAN] Mode maintenance (Subbab 3.7.4.7, pengaturan tambahan SuperAdmin).
  * Saat toko tutup, halaman website tetap bisa dibuka (katalog, produk, SEO tetap terbaca Google),
- * tetapi pembelian baru ditolak: tambah keranjang, checkout, buat pesanan, dan menyetujui penawaran pesanan khusus.
+ * tetapi transaksi ditolak: tambah keranjang, checkout, buat pesanan, membuat tagihan pembayaran,
+ * dan menyetujui penawaran pesanan khusus. Tombol cepatnya ada di Dashboard Superadmin (aturMaintenance).
  * Dibaca langsung dari database (tanpa cache) agar saklar Superadmin langsung berlaku.
  */
 

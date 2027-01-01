@@ -17,6 +17,7 @@ import {
 } from "./google-inti";
 import { bacaAkunTerhubung } from "./google-hubung";
 import { propertiGsc } from "./seo";
+import { ingat } from "./ingatan";
 
 /*
  * [TAMBAHAN] Mengambil angka asli Google Search Console & Google Analytics 4 untuk panel Admin/Superadmin.
@@ -195,8 +196,22 @@ async function bungkus<T>(janji: Promise<T>): Promise<HasilLayanan<T>> {
 const GSC_KOSONG: RingkasGsc = { klik: 0, tayangan: 0, ctr: 0, posisi: 0, harian: [], kueri: [], halaman: [] };
 const GA4_KOSONG: RingkasGa4 = uraiGa4(null, null, null);
 
+/**
+ * Data Google untuk panel. Hasil yang berhasil diingat 10 menit per periode, jadi berpindah tombol periode
+ * (7 hari, 28 hari, sebelum/sesudah SEO) tidak menunggu Google lagi. Angka Search Console sendiri baru
+ * diperbarui Google setiap beberapa jam, sehingga 10 menit tidak mengubah hasil penelitian.
+ */
 export async function ambilDataGoogle(kunciPeriode?: string): Promise<DataGoogle> {
   const periode = rentangPeriode(kunciPeriode, hariIniJakarta());
+  return ingat(
+    `data-google:${periode.kunci}:${periode.dari}:${periode.sampai}`,
+    600,
+    () => ambilDataGoogleLangsung(periode),
+    (d) => d.gsc.status === "ok" && d.ga4.status === "ok",
+  );
+}
+
+async function ambilDataGoogleLangsung(periode: Periode): Promise<DataGoogle> {
   const diambil = new Date().toISOString();
   const sumber = await sumberIzin();
   if (!sumber) return { periode, gsc: { status: "belum_terhubung" }, ga4: { status: "belum_terhubung" }, emailAkun: null, diambil };

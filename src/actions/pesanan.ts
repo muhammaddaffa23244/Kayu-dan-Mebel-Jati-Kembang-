@@ -152,6 +152,9 @@ const METODE_VALID: MetodePembayaran[] = ["qris", "virtual_account", "e_wallet",
 export async function pilihMetodePembayaran(_prev: FormState, fd: FormData): Promise<FormState> {
   const kode = str(fd, "kode");
   const user = await requireUser(`/pembayaran/${kode}`);
+  // Mode maintenance: tidak ada transaksi baru, termasuk membuat tagihan pembayaran.
+  const toko = await statusToko();
+  if (toko.tutup) return { error: `${toko.pesan} Pembayaran bisa dilanjutkan setelah toko buka kembali.`, judul: "Toko sedang tutup", nada: "peringatan" };
   const metode = str(fd, "metode") as MetodePembayaran;
   if (!METODE_VALID.includes(metode)) return { error: "Pilih salah satu metode pembayaran." };
 

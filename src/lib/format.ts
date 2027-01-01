@@ -71,6 +71,13 @@ export function truncate(text: string, max: number): string {
   return clean.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
 }
 
+/** Komentar ulasan ditampilkan apa adanya: spasi dirapikan dan tanda kutip pembungkus (" “ ” ' ‘ ’) dibuang. */
+export function teksUlasan(komentar: string | null | undefined): string {
+  let t = (komentar ?? "").replace(/\s+/g, " ").trim();
+  while (t.length >= 2 && /^["“”'‘’]/.test(t) && /["“”'‘’]$/.test(t)) t = t.slice(1, -1).trim();
+  return t;
+}
+
 /** "Rina Kartika Sari" → "Rina S." agar nama lengkap pelanggan tidak ditampilkan di halaman publik. */
 export function namaSingkat(nama: string): string {
   const bagian = nama.trim().split(/\s+/);

@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { ChipLink } from "@/components/ui/ChipLink";
 import type { Metadata } from "next";
 import { Icon } from "@/components/ui/Icon";
 import { Breadcrumb, EmptyState, Stars } from "@/components/ui/Ui";
 import { query, queryOne } from "@/lib/db";
-import { formatTanggal, namaSingkat } from "@/lib/format";
+import { formatTanggal, namaSingkat, teksUlasan } from "@/lib/format";
 import { buildMetadata } from "@/lib/seo";
 
 /*
@@ -103,11 +104,11 @@ export default async function UlasanPage({ searchParams }: Props) {
 
           <section aria-label="Daftar ulasan">
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <Link href="/ulasan" className={`chip ${bintang === null ? "chip-aktif" : ""}`}>Semua</Link>
+              <ChipLink href="/ulasan" aktif={bintang === null}>Semua</ChipLink>
               {[5, 4, 3, 2, 1].map((r) => (
-                <Link key={r} href={`/ulasan?bintang=${r}`} className={`chip ${bintang === r ? "chip-aktif" : ""}`}>
+                <ChipLink key={r} href={`/ulasan?bintang=${r}`} aktif={bintang === r}>
                   {r} bintang
-                </Link>
+                </ChipLink>
               ))}
             </div>
 
@@ -127,7 +128,7 @@ export default async function UlasanPage({ searchParams }: Props) {
                       </div>
                       <Stars value={u.rating} className="ml-auto" />
                     </div>
-                    <p className="mt-3 flex-1 text-stone-700">“{u.komentar}”</p>
+                    <p className="mt-3 flex-1 text-stone-700">{teksUlasan(u.komentar)}</p>
                     <Link href={`/produk/${u.slug}`} prefetch={false} className="mt-4 inline-flex items-center gap-1.5 self-start rounded-full bg-kayu-50 px-3 py-1 text-xs font-semibold text-kayu-800 hover:bg-kayu-100">
                       <Icon name="paket" className="h-3.5 w-3.5" /> {u.nama_produk}
                     </Link>

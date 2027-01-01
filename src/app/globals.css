@@ -1582,6 +1582,42 @@ input[type="password"]::-ms-clear {
 }
 
 /*
+ * [TAMBAHAN] Chip filter (ChipLink): selama hasil filter dimuat, tulisan chip disamarkan dan putaran kecil
+ * muncul di tengahnya. Ukuran chip tidak berubah, jadi baris tombol tidak bergeser.
+ */
+.chip-muat {
+  position: relative;
+}
+.tanda-chip {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  pointer-events: none;
+}
+.chip-muat:has(.tanda-chip.sedang) {
+  color: transparent;
+  cursor: progress;
+}
+.tanda-chip.sedang {
+  border-color: rgb(92 58 30 / 0.2);
+  border-top-color: var(--color-kayu-800);
+  animation: muat-putar 0.7s linear infinite;
+}
+.chip-aktif .tanda-chip.sedang {
+  border-color: rgb(255 255 255 / 0.3);
+  border-top-color: var(--color-madu-300);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tanda-chip.sedang {
+    animation-duration: 2.4s;
+  }
+}
+
+/*
  * Pesanan saya: kartu pesanan dengan foto produk bertumpuk, bilah tahap, dan pita status berwarna.
  * Warna mengikuti nada status yang sama dengan label (kuning menunggu, madu diproses, biru dikirim,
  * hijau selesai, merah batal), jadi pelanggan mengenali keadaan pesanan sekilas.
