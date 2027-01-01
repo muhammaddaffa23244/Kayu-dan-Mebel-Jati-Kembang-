@@ -31,6 +31,26 @@ const jalur = (url: string) => {
   }
 };
 
+/**
+ * Search Console memisahkan alamat dengan dan tanpa www (mis. jatikembang.my.id/ dan www.jatikembang.my.id/),
+ * padahal jalurnya sama. Baris berjalur sama digabung: klik & tayangan dijumlah, posisi dirata-rata menurut tayangan.
+ */
+function gabungPerJalur(baris: RingkasGsc["halaman"]): RingkasGsc["halaman"] {
+  const peta = new Map<string, RingkasGsc["halaman"][number]>();
+  for (const b of baris) {
+    const kunci = jalur(b.kunci);
+    const lama = peta.get(kunci);
+    if (!lama) {
+      peta.set(kunci, { ...b, kunci });
+      continue;
+    }
+    const tayangan = lama.tayangan + b.tayangan;
+    const posisiGabung = tayangan > 0 ? (lama.posisi * lama.tayangan + b.posisi * b.tayangan) / tayangan : lama.posisi;
+    peta.set(kunci, { kunci, klik: lama.klik + b.klik, tayangan, posisi: posisiGabung });
+  }
+  return [...peta.values()].sort((a, b) => b.klik - a.klik || b.tayangan - a.tayangan);
+}
+
 function Angka({ label, nilai, ket }: { label: string; nilai: string; ket?: string }) {
   return (
     <div className="min-w-0 rounded-xl bg-kayu-50/70 px-4 py-3 ring-1 ring-kayu-100">
@@ -298,7 +318,7 @@ export async function DataGoogleLengkap({
                 <TabelTeratas
                   judul="Halaman teratas"
                   kolom="Halaman"
-                  baris={data.gsc.data.halaman.map((h) => ({ ...h, kunci: jalur(h.kunci) }))}
+                  baris={gabungPerJalur(data.gsc.data.halaman)}
                   kosong="Belum ada halaman yang tercatat."
                 />
               </div>

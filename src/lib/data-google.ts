@@ -16,7 +16,7 @@ import {
   type RingkasGsc,
 } from "./google-inti";
 import { bacaAkunTerhubung } from "./google-hubung";
-import { propertiGsc, siteUrl } from "./seo";
+import { propertiGsc } from "./seo";
 
 /*
  * [TAMBAHAN] Mengambil angka asli Google Search Console & Google Analytics 4 untuk panel Admin/Superadmin.

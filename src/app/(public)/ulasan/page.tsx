@@ -4,17 +4,20 @@ import { Icon } from "@/components/ui/Icon";
 import { Breadcrumb, EmptyState, Stars } from "@/components/ui/Ui";
 import { query, queryOne } from "@/lib/db";
 import { formatTanggal, namaSingkat } from "@/lib/format";
+import { buildMetadata } from "@/lib/seo";
 
 /*
  * [TAMBAHAN] Halaman ulasan pelanggan: kumpulan seluruh ulasan dari tabel `ulasan`
  * (ulasan hanya bisa dikirim pelanggan setelah pesanannya selesai). Tidak ada ulasan buatan.
  */
 
-export const metadata: Metadata = {
+// Judul tetap memakai template "… | Jati Kembang" dari layout; buildMetadata menambah Open Graph untuk dibagikan.
+export const metadata: Metadata = buildMetadata({
+  path: "/ulasan",
   title: "Ulasan pelanggan",
   description: "Ulasan dan rating dari pelanggan Jati Kembang yang telah menyelesaikan pesanan.",
-  alternates: { canonical: "/ulasan" },
-};
+  absoluteTitle: false,
+});
 
 type Props = { searchParams: Promise<{ bintang?: string }> };
 
