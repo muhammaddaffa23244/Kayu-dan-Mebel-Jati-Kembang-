@@ -51,9 +51,32 @@ const APP = `/home/${env.CPANEL_USER}/jatikembang`;
 const jeda = (ms) => new Promise((r) => setTimeout(r, ms));
 const langkah = (t) => console.log(`\n▶ ${t}`);
 
+/** "fetch failed" dari Node menyembunyikan penyebab aslinya (mis. ECONNRESET, timeout); tampilkan juga. */
+const alasan = (e) => [e?.message, e?.cause?.code, e?.cause?.message].filter(Boolean).join(" · ");
+const gangguanJaringan = (e) => e instanceof TypeError || /fetch failed|ECONNRESET|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|socket|UND_ERR/i.test(alasan(e));
+
+/** Ulangi `kerja` bila koneksi putus (internet laptop tidak stabil). Galat lain (token ditolak, dsb.) langsung dilempar. */
+async function cobaUlang(label, kerja, kali = 4) {
+  for (let ke = 1; ; ke++) {
+    try {
+      return await kerja();
+    } catch (e) {
+      if (!gangguanJaringan(e) || ke >= kali) {
+        if (gangguanJaringan(e)) throw new Error(`${label} gagal ${kali}x karena koneksi internet putus (${alasan(e)}). Website tetap memakai versi lama. Cek internet lalu jalankan lagi.`);
+        throw e;
+      }
+      const tunggu = 10 * ke;
+      console.log(`  Koneksi putus (${alasan(e)}). Mencoba lagi dalam ${tunggu} detik (${ke + 1}/${kali})...`);
+      await jeda(tunggu * 1000);
+    }
+  }
+}
+
 async function uapi(modul, fungsi, param = {}, body) {
   const url = `${HOST}/execute/${modul}/${fungsi}?${new URLSearchParams(param)}`;
-  const res = await fetch(url, { method: body ? "POST" : "GET", headers: AUTH, body });
+  // Permintaan baca aman diulang; unggahan diulang sendiri oleh pemanggilnya (cobaUlang).
+  const kirim = () => fetch(url, { method: body ? "POST" : "GET", headers: AUTH, body });
+  const res = body ? await kirim() : await cobaUlang(`${modul}::${fungsi}`, kirim);
   if (res.status === 401 || res.status === 403) throw new Error("Token cPanel ditolak. Periksa CPANEL_TOKEN di .env.deploy.local.");
   const j = await res.json();
   if (!j.status) throw new Error(`${modul}::${fungsi} gagal: ${(j.errors || []).join("; ")}`);
@@ -120,11 +143,22 @@ async function main() {
   if (sisa.length) await fileop("unlink", { sourcefiles: sisa.map((f) => `${APP}/${f}`).join(",") });
 
   langkah(`Unggah ${path.basename(ZIP)} (${mb} MB)`);
-  const fd = new FormData();
-  fd.append("dir", APP);
-  fd.append("overwrite", "1");
-  fd.append("file-1", new Blob([fs.readFileSync(ZIP)]), "rilis.zip");
-  await uapi("Fileman", "upload_files", {}, fd);
+  const isiZip = fs.readFileSync(ZIP);
+  const mulaiUnggah = Date.now();
+  // Tanda masih berjalan: unggahan 15 MB bisa beberapa menit bila internet lambat.
+  const detak = setInterval(() => console.log(`  ...masih mengunggah (${Math.round((Date.now() - mulaiUnggah) / 1000)} detik)`), 30_000);
+  try {
+    await cobaUlang("Unggah zip", () => {
+      const fd = new FormData();
+      fd.append("dir", APP);
+      fd.append("overwrite", "1"); // aman diulang: file yang sama ditimpa
+      fd.append("file-1", new Blob([isiZip]), "rilis.zip");
+      return uapi("Fileman", "upload_files", {}, fd);
+    });
+  } finally {
+    clearInterval(detak);
+  }
+  console.log(`  Terunggah dalam ${Math.round((Date.now() - mulaiUnggah) / 1000)} detik`);
 
   langkah("Ekstrak ke web-baru/");
   await api2("mkdir", { path: APP, name: "web-baru" });
@@ -158,6 +192,6 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.error(`\n✖ ${e.message}`);
+  console.error(`\n✖ ${alasan(e)}`);
   process.exit(1);
 });
