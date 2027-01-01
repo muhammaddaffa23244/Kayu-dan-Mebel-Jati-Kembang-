@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Icon } from "@/components/ui/Icon";
+import { useStatusToko } from "@/components/TokoTutup";
 import { formatRupiah } from "@/lib/format";
 
 const MAX = 99;
@@ -10,6 +11,18 @@ const MAX = 99;
 function Tombol({ ringkas }: { ringkas?: boolean }) {
   const { pending, data } = useFormStatus();
   const aksi = data?.get("aksi");
+  const { tutup } = useStatusToko();
+  // Mode maintenance: produk tetap tampil, tombol beli diganti keterangan toko tutup.
+  if (tutup) {
+    return (
+      <div className="space-y-2">
+        <button type="button" disabled className={`${ringkas ? "btn-dark" : "btn-dark btn-lg"} w-full cursor-not-allowed opacity-60`}>
+          Toko sedang tutup
+        </button>
+        {!ringkas && <p className="text-center text-xs text-stone-500">Pembelian dibuka kembali setelah toko buka. Produk tetap bisa Anda lihat.</p>}
+      </div>
+    );
+  }
   return (
     <div className={`grid gap-2 ${ringkas ? "grid-cols-2" : "grid-cols-1 min-[480px]:grid-cols-2"}`}>
       <button type="submit" name="aksi" value="keranjang" disabled={pending} className={ringkas ? "btn-dark" : "btn-dark btn-lg"}>

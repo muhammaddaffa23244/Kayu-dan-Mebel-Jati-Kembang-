@@ -115,6 +115,8 @@ export async function simpanPengaturan(_prev: FormState, fd: FormData): Promise<
     return { error: "Kode verifikasi Search Console tidak valid (isi nilai content dari tag meta).", field: "google_site_verification" };
   }
 
+  const maintenance = fd.get("maintenance_aktif") === "on";
+
   const lama = await queryOne<{ id_pengaturan: number; logo: string | null }>(
     "SELECT id_pengaturan, logo FROM pengaturan_website ORDER BY id_pengaturan LIMIT 1",
   );
@@ -140,21 +142,28 @@ export async function simpanPengaturan(_prev: FormState, fd: FormData): Promise<
     str(fd, "info_transfer_manual") || null,
     gsc || null,
     ga || null,
+    maintenance ? 1 : 0,
+    str(fd, "maintenance_pesan").slice(0, 300) || null,
   ];
   if (lama) {
     await execute(
       `UPDATE pengaturan_website SET nama_website=?, logo=?, kontak=?, alamat=?, informasi_footer=?, info_transfer_manual=?,
-       google_site_verification=?, ga_measurement_id=? WHERE id_pengaturan=?`,
+       google_site_verification=?, ga_measurement_id=?, maintenance_aktif=?, maintenance_pesan=? WHERE id_pengaturan=?`,
       [...values, lama.id_pengaturan],
     );
   } else {
     await execute(
       `INSERT INTO pengaturan_website (nama_website, logo, kontak, alamat, informasi_footer, info_transfer_manual,
-       google_site_verification, ga_measurement_id) VALUES (?,?,?,?,?,?,?,?)`,
+       google_site_verification, ga_measurement_id, maintenance_aktif, maintenance_pesan) VALUES (?,?,?,?,?,?,?,?,?,?)`,
       values,
     );
   }
-  return selesai("/superadmin/pengaturan", "Pengaturan website disimpan", { pesan: "Perubahan langsung tampil di header, footer, dan halaman pelanggan." });
+  return selesai("/superadmin/pengaturan", "Pengaturan website disimpan", {
+    pesan: maintenance
+      ? "Mode maintenance aktif: pengunjung tetap bisa melihat produk, tetapi tidak bisa membeli."
+      : "Perubahan langsung tampil di header, footer, dan halaman pelanggan.",
+    nada: maintenance ? "peringatan" : undefined,
+  });
 }
 
 export async function simpanLayanan(_prev: FormState, fd: FormData): Promise<FormState> {

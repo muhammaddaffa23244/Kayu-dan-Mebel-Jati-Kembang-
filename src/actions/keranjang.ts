@@ -6,6 +6,7 @@ import { getSession } from "@/lib/auth";
 import { execute, queryOne } from "@/lib/db";
 import { int, str } from "@/lib/form";
 import { kirimNotif } from "@/lib/notif-server";
+import { statusToko } from "@/lib/toko";
 
 // Activity Diagram 2 & Sequence Diagram 3.15: menambahkan produk ke keranjang,
 // memperbarui jumlah dan subtotal.
@@ -38,6 +39,13 @@ export async function tambahKeKeranjang(fd: FormData) {
   if (!produk) {
     await kirimNotif({ nada: "peringatan", judul: "Produk tidak ditemukan", pesan: "Produk ini sepertinya sudah tidak dijual. Coba pilih model lain di katalog." });
     redirect("/katalog");
+  }
+
+  // Mode maintenance: produk tetap bisa dilihat, tetapi tidak bisa dimasukkan ke keranjang.
+  const toko = await statusToko();
+  if (toko.tutup) {
+    await kirimNotif({ nada: "peringatan", judul: "Toko sedang tutup", pesan: toko.pesan });
+    redirect(`/produk/${produk.slug}`);
   }
 
   const user = await getSession("user");
@@ -79,7 +87,8 @@ export async function tambahKeKeranjang(fd: FormData) {
     });
   }
   // "Beli sekarang": produk masuk keranjang lalu langsung ke checkout.
-  if (str(fd, "aksi") === "beli") redirect("/checkout");
+  // `tambah` dibawa ke checkout agar event GA4 add_to_cart tetap terkirim (alur view_item → add_to_cart → begin_checkout).
+  if (str(fd, "aksi") === "beli") redirect(`/checkout?tambah=${idProduk}-${jumlah}`);
   redirect(`/produk/${produk.slug}?ditambahkan=${jumlah}`);
 }
 

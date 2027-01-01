@@ -18,6 +18,7 @@ import {
   terapkanHasilPembayaran,
 } from "@/lib/payment";
 import { siteUrl } from "@/lib/seo";
+import { statusToko } from "@/lib/toko";
 import { isUploadedFile, saveUpload } from "@/lib/upload";
 
 type ItemKeranjang = { id_produk: number; nama_produk: string; jumlah: number; harga: number };
@@ -27,6 +28,8 @@ type ItemKeranjang = { id_produk: number; nama_produk: string; jumlah: number; h
 // ---------------------------------------------------------------------------
 export async function buatPesanan(_prev: FormState, fd: FormData): Promise<FormState> {
   const user = await requireUser("/checkout");
+  const toko = await statusToko();
+  if (toko.tutup) return { error: toko.pesan, judul: "Toko sedang tutup", nada: "peringatan" };
   const metode = str(fd, "metode");
   if (metode !== "pengantaran" && metode !== "pickup") return { error: "Pilih metode penerimaan: pengantaran atau pickup." };
 

@@ -5,14 +5,25 @@ import { Breadcrumb, LangkahBelanja } from "@/components/ui/Ui";
 import { requireUser } from "@/lib/auth";
 import { queryOne } from "@/lib/db";
 import { getIsiKeranjang, getLayananAktif, getPerusahaan } from "@/lib/data";
+import { statusToko } from "@/lib/toko";
 import { CheckoutForm } from "./CheckoutForm";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
 
-export default async function CheckoutPage() {
+type Props = { searchParams: Promise<{ tambah?: string }> };
+
+export default async function CheckoutPage({ searchParams }: Props) {
   const user = await requireUser("/checkout");
+  // Mode maintenance: checkout ditutup; halaman keranjang menampilkan pemberitahuannya.
+  if ((await statusToko()).tutup) redirect("/keranjang");
   const items = await getIsiKeranjang(user.id);
   if (items.length === 0) redirect("/keranjang");
+
+  // "Beli sekarang" melewati halaman produk, jadi add_to_cart dikirim di sini (format ?tambah=idProduk-jumlah).
+  const { tambah } = await searchParams;
+  const [idTambah, jumlahTambah] = (tambah ?? "").split("-").map(Number);
+  const baruDitambah = items.find((i) => i.id_produk === idTambah);
+  const qtyTambah = Number.isInteger(jumlahTambah) && jumlahTambah > 0 ? jumlahTambah : 0;
 
   const [layanan, perusahaan, akun] = await Promise.all([
     getLayananAktif(),
@@ -28,6 +39,16 @@ export default async function CheckoutPage() {
 
   return (
     <div className="container-page py-8">
+      {baruDitambah && qtyTambah > 0 && (
+        <TrackEvent
+          name="add_to_cart"
+          params={{
+            currency: "IDR",
+            value: baruDitambah.harga * qtyTambah,
+            items: [{ item_id: String(baruDitambah.id_produk), item_name: baruDitambah.nama_produk, price: baruDitambah.harga, quantity: qtyTambah }],
+          }}
+        />
+      )}
       <TrackEvent
         name="begin_checkout"
         params={{

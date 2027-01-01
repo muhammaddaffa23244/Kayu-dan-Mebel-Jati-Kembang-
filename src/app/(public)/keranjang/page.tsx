@@ -9,13 +9,14 @@ import { getIsiKeranjang } from "@/lib/data";
 import { InfoBelanjaRingkas } from "@/components/InfoBelanja";
 import { SaranModel } from "@/components/SaranModel";
 import { formatRupiah } from "@/lib/format";
+import { statusToko } from "@/lib/toko";
 
 export const metadata: Metadata = { title: "Keranjang", robots: { index: false } };
 
 // Wireframe P06 (Gambar 3.28)
 export default async function KeranjangPage() {
   const user = await requireUser("/keranjang");
-  const items = await getIsiKeranjang(user.id);
+  const [items, toko] = await Promise.all([getIsiKeranjang(user.id), statusToko()]);
   const unit = items.reduce((s, i) => s + i.jumlah, 0);
   const subtotal = items.reduce((s, i) => s + i.jumlah * i.harga, 0);
 
@@ -86,7 +87,14 @@ export default async function KeranjangPage() {
               <span className="text-kayu-800">{formatRupiah(subtotal)}</span>
             </div>
             <p className="hint">Biaya pengantaran dipilih saat checkout.</p>
-            <Link href="/checkout" className="btn-accent btn-lg mt-5 w-full">Lanjut checkout</Link>
+            {toko.tutup ? (
+              <>
+                <button type="button" disabled className="btn-accent btn-lg mt-5 w-full cursor-not-allowed opacity-60">Toko sedang tutup</button>
+                <p className="hint text-center">Checkout dibuka kembali setelah toko buka. Isi keranjang Anda tetap tersimpan.</p>
+              </>
+            ) : (
+              <Link href="/checkout" className="btn-accent btn-lg mt-5 w-full">Lanjut checkout</Link>
+            )}
             <div className="mt-5 border-t border-kayu-100 pt-4">
               <InfoBelanjaRingkas />
             </div>

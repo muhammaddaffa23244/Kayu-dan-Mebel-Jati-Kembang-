@@ -9,6 +9,7 @@ import { query } from "@/lib/db";
 import { getPengaturan, type LayananPengantaran } from "@/lib/data";
 import { formatRupiah } from "@/lib/format";
 import { kelengkapanWebsite } from "@/lib/statistik";
+import { PESAN_TUTUP_BAWAAN, statusDariPengaturan } from "@/lib/toko";
 
 export const metadata: Metadata = { title: "Pengaturan website" };
 
@@ -24,6 +25,7 @@ export default async function PengaturanWebsitePage({ searchParams }: Props) {
   ]);
   const diubah = sp.ubah ? layanan.find((l) => l.id_layanan === Number(sp.ubah)) ?? null : null;
   const siap = kelengkapan.filter((k) => k.siap).length;
+  const tokoTutup = statusDariPengaturan(p).tutup;
 
   return (
     <div className="space-y-8">
@@ -87,6 +89,45 @@ export default async function PengaturanWebsitePage({ searchParams }: Props) {
               <input id="ga_measurement_id" name="ga_measurement_id" defaultValue={p.ga_measurement_id ?? ""} placeholder="G-XXXXXXXXXX" className="input" />
               <FieldError name="ga_measurement_id" />
               <p className="hint">Mencatat kunjungan dan event view_item, add_to_cart, begin_checkout, purchase.</p>
+            </div>
+          </section>
+
+          {/* [TAMBAHAN] Mode maintenance (Subbab 3.7.4.7): toko tutup sementara tanpa mematikan website. */}
+          <section
+            id="maintenance"
+            className={`card-pad space-y-4 ${tokoTutup ? "ring-2 ring-amber-400" : ""}`}
+            aria-labelledby="judul-maintenance"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="judul-maintenance" className="h-section">Mode maintenance (toko tutup)</h2>
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-semibold ${tokoTutup ? "bg-amber-100 text-amber-900" : "bg-green-100 text-green-800"}`}
+              >
+                {tokoTutup ? "Toko sedang tutup" : "Toko buka"}
+              </span>
+            </div>
+            <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm">
+              <input type="checkbox" name="maintenance_aktif" defaultChecked={tokoTutup} className="mt-0.5 size-5 shrink-0 accent-kayu-800" />
+              <span>
+                <span className="font-semibold text-kayu-950">Aktifkan mode maintenance</span>
+                <span className="mt-0.5 block text-stone-500">
+                  Pengunjung tetap bisa membuka semua halaman dan melihat produk, tetapi tidak bisa menambah ke keranjang, checkout,
+                  membuat pesanan, atau menyetujui penawaran pesanan khusus. Pesanan yang sudah dibuat tetap bisa dibayar.
+                </span>
+              </span>
+            </label>
+            <div>
+              <label htmlFor="maintenance_pesan" className="label">Pesan untuk pengunjung</label>
+              <textarea
+                id="maintenance_pesan"
+                name="maintenance_pesan"
+                rows={2}
+                maxLength={300}
+                defaultValue={p.maintenance_pesan ?? ""}
+                placeholder={PESAN_TUTUP_BAWAAN}
+                className="input"
+              />
+              <p className="hint">Tampil di bagian atas setiap halaman pelanggan. Contoh: “Toko tutup sampai 5 Januari, pesanan dibuka kembali tanggal 6.”</p>
             </div>
           </section>
         </div>

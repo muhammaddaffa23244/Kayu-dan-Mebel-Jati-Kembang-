@@ -13,6 +13,9 @@ export type Pengaturan = {
   info_transfer_manual: string | null;
   google_site_verification: string | null;
   ga_measurement_id: string | null;
+  /** [TAMBAHAN] 1 = toko tutup sementara (maintenance): website tetap bisa dibuka, pembelian dinonaktifkan. */
+  maintenance_aktif: number;
+  maintenance_pesan: string | null;
 };
 
 export type Perusahaan = {
@@ -63,6 +66,8 @@ const FALLBACK_PENGATURAN: Pengaturan = {
   info_transfer_manual: null,
   google_site_verification: null,
   ga_measurement_id: null,
+  maintenance_aktif: 0,
+  maintenance_pesan: null,
 };
 
 export const getPengaturan = cache(

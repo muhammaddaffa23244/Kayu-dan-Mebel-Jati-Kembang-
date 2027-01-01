@@ -10,6 +10,8 @@ import { getPengaturan } from "@/lib/data";
 import { COOKIE_NOTIF } from "@/lib/notif";
 import { COOKIE_PERANGKAT_STAF } from "@/lib/sesi-token";
 import { KELAS_GAYA_TOMBOL, tombolBaruPublikAktif } from "@/lib/tampilan";
+import { statusDariPengaturan } from "@/lib/toko";
+import { BannerTokoTutup, PenyediaStatusToko } from "@/components/TokoTutup";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const pengaturan = await getPengaturan();
@@ -27,9 +29,12 @@ export default async function PublicLayout({ children }: { children: React.React
           Lewati ke konten
         </a>
         <Navbar />
-        <main id="konten" className="flex-1">
-          {children}
-        </main>
+        <PenyediaStatusToko status={statusDariPengaturan(pengaturan)}>
+          <BannerTokoTutup />
+          <main id="konten" className="flex-1">
+            {children}
+          </main>
+        </PenyediaStatusToko>
         <Footer />
         <TombolWhatsApp />
         <GulirKeAnchor />

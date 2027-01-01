@@ -17,6 +17,7 @@ import {
   normalHp,
   tautanStatusPK,
 } from "@/lib/pesanan-khusus";
+import { statusToko } from "@/lib/toko";
 
 /*
  * [TAMBAHAN] Server action pesanan khusus (job order).
@@ -122,6 +123,14 @@ export async function tanggapiPenawaran(fd: FormData) {
     redirect(kembali);
   }
   const setuju = keputusan === "setuju";
+  // Mode maintenance: menyetujui penawaran = membeli, jadi ditunda sampai toko buka. Menolak tetap boleh.
+  if (setuju) {
+    const toko = await statusToko();
+    if (toko.tutup) {
+      await kirimNotif({ nada: "peringatan", judul: "Toko sedang tutup", pesan: `${toko.pesan} Penawaran bisa disetujui setelah toko buka kembali.` });
+      redirect(kembali);
+    }
+  }
   const alasan = str(fd, "alasan").slice(0, 500);
   const isi = setuju
     ? `Saya menyetujui penawaran ${formatRupiah(pk.harga_penawaran)}${pk.estimasi_pengerjaan ? ` (estimasi ${pk.estimasi_pengerjaan})` : ""}.`
