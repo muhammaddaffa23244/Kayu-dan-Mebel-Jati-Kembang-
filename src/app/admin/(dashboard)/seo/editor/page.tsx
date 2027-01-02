@@ -41,6 +41,7 @@ export default async function EditorSeoPage({ searchParams }: Props) {
           heading: ada?.heading ?? saran?.heading ?? prefill?.nama_produk ?? "",
           alt_image: ada?.alt_image ?? saran?.alt_image ?? prefill?.alt_gambar ?? "",
           internal_link: ada?.internal_link ?? saran?.internal_link ?? "",
+          deskripsi: ada?.deskripsi ?? saran?.deskripsi ?? prefill?.deskripsi ?? "",
           status: ada?.status ?? "draf",
         }}
         produk={produk.map((p) => ({ ...p, terpakai: Boolean(p.terpakai) }))}

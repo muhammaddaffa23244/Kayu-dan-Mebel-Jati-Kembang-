@@ -47,7 +47,7 @@ export default async function KategoriPage({ params, searchParams }: Props) {
       <Breadcrumb items={jejak} />
       <JsonLd data={jsonLdBreadcrumb(jejak)} />
       <h1 className="h-page">{seo?.heading ?? kategori.nama_kategori}</h1>
-      <p className="mt-2 max-w-3xl text-stone-600">{kategori.deskripsi}</p>
+      <p className="mt-2 max-w-3xl whitespace-pre-line text-stone-600">{seo?.deskripsi || kategori.deskripsi}</p>
       <SeoInternalLink href={seo?.internal_link} />
       <div className="mt-6">
         <CatalogView filter={bacaFilter(sp)} kategori={kategori} basePath={`/kategori/${slug}`} />

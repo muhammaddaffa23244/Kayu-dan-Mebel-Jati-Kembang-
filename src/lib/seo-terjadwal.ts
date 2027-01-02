@@ -3,6 +3,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { TAG_PUBLIK } from "./cache-publik";
 import { queryOne, transaction } from "./db";
 import { PENELITIAN } from "./google-inti";
+import { lengkapiDeskripsiDraf } from "./seo-draf";
 
 /*
  * [TAMBAHAN] Publikasi konten SEO otomatis pada hari pertama periode sesudah (14 Januari 2027).
@@ -20,6 +21,9 @@ export async function terbitkanSeoTerjadwal(hariIni: string): Promise<HasilTerbi
     "SELECT COUNT(*) FILTER (WHERE status = 'draf') AS draf, COUNT(*) FILTER (WHERE status = 'publikasi') AS publik FROM konten_seo",
   );
   if (!hitung || Number(hitung.publik) > 0 || Number(hitung.draf) === 0) return null;
+
+  // Draf yang belum punya deskripsi dilengkapi dulu, supaya deskripsi produk dan kategori ikut terbit.
+  await lengkapiDeskripsiDraf();
 
   const n = await transaction(async (tx) => {
     await tx.execute(

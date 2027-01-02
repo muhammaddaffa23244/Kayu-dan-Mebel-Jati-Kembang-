@@ -22,6 +22,8 @@ export type KontenSEO = {
   url: string;
   alt_image: string | null;
   internal_link: string | null;
+  /** [TAMBAHAN] Deskripsi SEO On-Page produk/kategori; tampil hanya bila status publikasi. */
+  deskripsi: string | null;
   status: "draf" | "publikasi";
   diperbarui_pada: Date;
 };

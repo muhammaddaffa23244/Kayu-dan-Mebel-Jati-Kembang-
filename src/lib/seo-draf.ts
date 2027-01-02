@@ -1,5 +1,5 @@
 import "server-only";
-import { query } from "./db";
+import { execute, query } from "./db";
 import { TAHUN_MULAI } from "./sejarah";
 
 /*
@@ -21,6 +21,8 @@ export type DrafSeo = {
   heading: string;
   alt_image: string | null;
   internal_link: string;
+  /** Teks deskripsi On-Page (produk/kategori); null untuk halaman lain. */
+  deskripsi: string | null;
 };
 
 const MEREK = "Jati Kembang";
@@ -89,8 +91,24 @@ const KATEGORI: Record<string, { isi: string; link: string }> = {
   lemari: { isi: "lemari pakaian dua sampai lima pintu", link: "/kategori/dipan" },
 };
 
+/** Kegunaan tiap kategori, dipakai di deskripsi produk dan kategori. Hanya fakta umum, tanpa klaim yang tidak bisa dibuktikan. */
+const GUNA: Record<string, string> = {
+  kusen: "Kusen menjadi rangka tempat pintu dan jendela terpasang, jadi ukurannya perlu pas dengan lubang dinding. Sebutkan lebar dan tinggi lubang saat bertanya, supaya kusen dibuat sesuai rumah Anda.",
+  jendela: "Jendela kayu jati menjadi jalan masuk cahaya dan udara. Daunnya bisa dibuat dengan kaca, panel kayu, atau krepyak, menyesuaikan kebutuhan ruangan.",
+  pintu: "Pintu jati cocok untuk pintu depan maupun pintu kamar. Pilih satu daun untuk lubang pintu biasa, atau kupu tarung untuk pintu masuk yang lebar.",
+  kursi: "Kursi jati kuat dipakai setiap hari, baik di ruang makan, ruang tamu, teras, maupun cafe.",
+  meja: "Meja jati punya permukaan yang kokoh untuk makan, bekerja, atau menerima tamu, dan serat kayunya tetap terlihat setelah difinishing.",
+  dipan: "Dipan jati menjadi rangka tempat tidur yang menopang kasur. Sebutkan ukuran kasur Anda, misalnya 160 × 200 cm, agar rangkanya dibuat pas.",
+  rak: "Rak jati membantu menata buku, hiasan, atau tanaman. Ukuran dan jumlah susunnya bisa disesuaikan dengan dinding atau sudut ruangan.",
+  lemari: "Lemari jati memberi ruang simpan pakaian yang lega. Jumlah pintu, laci, dan cermin bisa disesuaikan dengan luas kamar.",
+};
+
+const PESAN =
+  "Ukuran dan finishing bisa disesuaikan pesanan. Pesan lewat website, lalu pilih diambil di workshop Pilangbango, Kartoharjo, Kota Madiun, atau diantar.";
+
 const rp = (n: number) => "Rp" + Math.round(n).toLocaleString("id-ID");
 const besar = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const kecil = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const judulKata = (s: string) => s.split(" ").map((w) => (/^\d/.test(w) ? w : besar(w))).join(" ");
 /** Pilih kalimat terpanjang yang masih di dalam batas; bila semua terlalu panjang, ambil yang terpendek. */
 const pilih = (calon: string[], maks: number) => calon.find((x) => x.length <= maks) ?? calon[calon.length - 1];
@@ -111,6 +129,15 @@ function drafProduk(p: BarisProduk): DrafSeo {
   const frasa = d?.frasa ?? p.nama_produk.toLowerCase();
   const sebut = d && model ? `${frasa} model ${model}` : frasa;
   const kwKategori = `${p.nama_kategori.toLowerCase()} jati Madiun`;
+  const deskripsi = [
+    d
+      ? `${besar(sebut)} dari ${MEREK}, Kota Madiun. Pada foto terlihat ${kecil(d.alt).replace(/\.$/, "")}.`
+      : `${p.nama_produk} dari ${MEREK}, Kota Madiun, dibuat dari kayu jati.`,
+    GUNA[p.slug_kategori],
+    `Harga ${rp(harga)}. ${PESAN}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
   return {
     id_produk: p.id_produk,
     url: `/produk/${p.slug}`,
@@ -128,6 +155,7 @@ function drafProduk(p: BarisProduk): DrafSeo {
     heading: (d?.h1 ?? p.nama_produk).slice(0, 150),
     alt_image: (d?.alt ?? p.alt_gambar ?? `${p.nama_produk} dari ${MEREK}, Kota Madiun`).slice(0, 255),
     internal_link: `/kategori/${p.slug_kategori}`,
+    deskripsi,
   };
 }
 
@@ -137,6 +165,13 @@ function drafKategori(k: BarisKategori): DrafSeo {
   const isi = dikenal?.isi ?? (k.deskripsi ?? "").replace(/\.$/, "").toLowerCase();
   const harga = k.termurah != null ? `, harga mulai ${rp(Number(k.termurah))}` : "";
   const awal = `${k.nama_kategori} kayu jati dari ${MEREK}, Kota Madiun${isi ? `: ${isi}` : ""}. ${k.jumlah} model${harga}.`;
+  const deskripsi = [
+    `${k.nama_kategori} kayu jati buatan ${MEREK}, Kota Madiun${isi ? `, mulai dari ${isi}` : ""}. Tersedia ${k.jumlah} model${harga}.`,
+    GUNA[k.slug],
+    `Buka tiap model untuk melihat foto dan harganya. ${PESAN}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
   return {
     id_produk: null,
     url: `/kategori/${k.slug}`,
@@ -150,6 +185,7 @@ function drafKategori(k: BarisKategori): DrafSeo {
     heading: besar(kw),
     alt_image: null,
     internal_link: dikenal?.link ?? "/katalog",
+    deskripsi,
   };
 }
 
@@ -161,7 +197,7 @@ function drafHalaman(totalProduk: number): DrafSeo[] {
       title: `Kusen, Pintu & Mebel Jati Madiun | ${MEREK}`,
       meta_description: `${MEREK}, usaha kayu dan mebel jati di Kota Madiun. Kusen, pintu, jendela, kursi, meja, dipan, rak, dan lemari, bisa pesan ukuran sesuai rumah Anda.`,
       heading: "Dari kusen sampai lemari, semua dari kayu jati Madiun.",
-      alt_image: null, internal_link: "/katalog",
+      alt_image: null, internal_link: "/katalog", deskripsi: null,
     },
     {
       id_produk: null, url: "/katalog", label: "Katalog & pencarian",
@@ -175,7 +211,7 @@ function drafHalaman(totalProduk: number): DrafSeo[] {
         160,
       ),
       heading: "Katalog kusen, pintu, dan mebel jati",
-      alt_image: null, internal_link: "/tentang-kontak",
+      alt_image: null, internal_link: "/tentang-kontak", deskripsi: null,
     },
     {
       id_produk: null, url: "/tentang-kontak", label: "Tentang & kontak",
@@ -183,7 +219,7 @@ function drafHalaman(totalProduk: number): DrafSeo[] {
       title: `Tentang ${MEREK} | Mebel Jati Kota Madiun`,
       meta_description: `${MEREK} di Pilangbango, Kartoharjo, Kota Madiun membuat kusen, pintu, jendela, dan mebel kayu jati. Lihat alamat, peta, dan cara pesan ukuran khusus.`,
       heading: `Berawal dari kulakan kayu jati pada ${TAHUN_MULAI}`,
-      alt_image: null, internal_link: "/katalog",
+      alt_image: null, internal_link: "/katalog", deskripsi: null,
     },
   ];
 }
@@ -212,4 +248,20 @@ export async function susunDrafSeoBaru(): Promise<DrafSeo[]> {
   const url = new Set(ada.map((r) => r.url));
   const produk = new Set(ada.map((r) => r.id_produk).filter((x): x is number => x != null));
   return semua.filter((d) => !url.has(d.url) && !(d.id_produk != null && produk.has(d.id_produk)));
+}
+
+/**
+ * Isi kolom deskripsi pada draf yang masih kosong (draf dibuat sebelum kolom ini ada).
+ * Hanya menyentuh baris berstatus draf, jadi halaman publik tidak berubah.
+ */
+export async function lengkapiDeskripsiDraf(): Promise<number> {
+  const draf = (await susunSemuaDrafSeo()).filter((d) => d.deskripsi);
+  if (draf.length === 0) return 0;
+  const r = await execute(
+    `UPDATE konten_seo s SET deskripsi = v.d
+     FROM jsonb_to_recordset(?::jsonb) AS v(u text, d text)
+     WHERE s.url = v.u AND s.status = 'draf' AND s.deskripsi IS NULL`,
+    [JSON.stringify(draf.map((d) => ({ u: d.url, d: d.deskripsi })))],
+  );
+  return r.affectedRows;
 }

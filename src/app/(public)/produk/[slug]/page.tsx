@@ -154,7 +154,7 @@ export default async function ProdukPage({ params, searchParams }: Props) {
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <section id="deskripsi" className="card scroll-mt-12 p-6" aria-labelledby="judul-deskripsi">
           <h2 id="judul-deskripsi" className="h-section">Deskripsi</h2>
-          <div className="mt-3 whitespace-pre-line leading-relaxed text-stone-700">{produk.deskripsi}</div>
+          <div className="mt-3 whitespace-pre-line leading-relaxed text-stone-700">{seo?.deskripsi || produk.deskripsi}</div>
         </section>
         <section id="spesifikasi" className="card scroll-mt-12 p-6" aria-labelledby="judul-spesifikasi">
           <h2 id="judul-spesifikasi" className="h-section">Spesifikasi</h2>

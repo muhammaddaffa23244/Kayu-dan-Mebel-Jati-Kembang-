@@ -16,6 +16,7 @@ type Awal = {
   heading: string;
   alt_image: string;
   internal_link: string;
+  deskripsi: string;
   status: "draf" | "publikasi";
 };
 
@@ -47,7 +48,7 @@ export function SeoEditorForm({
   const [title, setTitle] = useState(awal.title);
   const [desc, setDesc] = useState(awal.meta_description);
   const [alt, setAlt] = useState(awal.alt_image);
-  const [deskripsi, setDeskripsi] = useState(produk.find((p) => p.id_produk === awal.id_produk)?.deskripsi ?? "");
+  const [deskripsi, setDeskripsi] = useState(awal.deskripsi);
 
   const urlAkhir = idProduk ? `/produk/${slug}` : urlHalaman;
 
@@ -70,7 +71,7 @@ export function SeoEditorForm({
                 const p = produk.find((x) => x.id_produk === id);
                 if (p) {
                   setSlug(p.slug);
-                  setDeskripsi(p.deskripsi);
+                  if (!deskripsi) setDeskripsi(p.deskripsi);
                   if (!alt) setAlt(p.alt_gambar ?? "");
                 }
               }}
@@ -136,17 +137,26 @@ export function SeoEditorForm({
           <FieldError name="meta_description" />
           <Counter n={desc.length} min={120} max={160} />
         </div>
-        {idProduk ? (
-          <div>
-            <label htmlFor="deskripsi_produk" className="label">Deskripsi produk *</label>
-            <textarea id="deskripsi_produk" name="deskripsi_produk" rows={4} value={deskripsi} onChange={(e) => setDeskripsi(e.target.value)} maxLength={5000} required className="input" />
-            <FieldError name="deskripsi_produk" />
-            <p className="hint">
-              Teks yang tampil di halaman produk. Tulis keunggulan nyata produk ini, misalnya hasil tanya pelanggan. Disimpan langsung ke data
-              produk (sama dengan kolom Deskripsi di menu Produk), juga saat konten SEO masih draf.
-            </p>
-          </div>
-        ) : null}
+        <div>
+          <label htmlFor="deskripsi_seo" className="label">{idProduk ? "Deskripsi produk *" : "Deskripsi halaman (opsional)"}</label>
+          <textarea
+            id="deskripsi_seo"
+            name="deskripsi_seo"
+            rows={6}
+            value={deskripsi}
+            onChange={(e) => setDeskripsi(e.target.value)}
+            maxLength={5000}
+            required={Boolean(idProduk)}
+            className="input"
+          />
+          <FieldError name="deskripsi_seo" />
+          <p className="hint">
+            {idProduk
+              ? "Teks di bagian Deskripsi halaman produk. "
+              : "Teks pembuka di bawah judul halaman kategori (halaman lain tidak menampilkannya). "}
+            Baru tampil di website setelah status Publikasi. Selama masih draf, halaman memakai deskripsi lama. Pisahkan paragraf dengan baris kosong.
+          </p>
+        </div>
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <label htmlFor="alt_image" className="label">Alt image {idProduk ? "*" : ""}</label>

@@ -9,7 +9,7 @@ import { type FormState, int, isEmail, isSlug, str, wajib } from "@/lib/form";
 import { gagalPanel, selesaiPanel } from "@/lib/notif-server";
 import { terapkanHasilPembayaran } from "@/lib/payment";
 import { getHalamanStatis } from "@/lib/seo";
-import { susunDrafSeoBaru } from "@/lib/seo-draf";
+import { lengkapiDeskripsiDraf, susunDrafSeoBaru } from "@/lib/seo-draf";
 import { deleteUpload, isUploadedFile, saveUpload } from "@/lib/upload";
 
 /*
@@ -276,6 +276,7 @@ export async function simpanSeo(_prev: FormState, fd: FormData): Promise<FormSta
 
   const kosong = wajib(fd, { keyword: "Keyword", title: "Title / title tag", meta_description: "Meta description", heading: "Heading" });
   if (kosong) return kosong;
+  const status = str(fd, "status") === "publikasi" ? "publikasi" : "draf";
 
   let url: string;
   let slugBaru: string | null = null;
@@ -286,8 +287,12 @@ export async function simpanSeo(_prev: FormState, fd: FormData): Promise<FormSta
     if (!isSlug(slugBaru)) return { error: "Slug harus berupa huruf kecil, angka, dan tanda hubung (mis. gawang-pintu-jati).", field: "slug" };
     const bentrok = await queryOne<{ id_produk: number }>("SELECT id_produk FROM produk WHERE slug = ? AND id_produk <> ?", [slugBaru, idProduk]);
     if (bentrok) return { error: "Slug sudah dipakai produk lain.", field: "slug" };
+    // Draf tidak boleh mengubah halaman live: URL produk baru berubah saat konten dipublikasikan.
+    if (status === "draf" && slugBaru !== produk.slug) {
+      return { error: "Slug baru hanya bisa disimpan dengan status Publikasi, supaya URL produk tidak berubah selama masih draf.", field: "slug" };
+    }
     if (!str(fd, "alt_image")) return { error: "Alt image wajib diisi untuk halaman produk.", field: "alt_image" };
-    if (fd.has("deskripsi_produk") && !str(fd, "deskripsi_produk")) return { error: "Deskripsi produk wajib diisi.", field: "deskripsi_produk" };
+    if (fd.has("deskripsi_seo") && !str(fd, "deskripsi_seo")) return { error: "Deskripsi produk wajib diisi.", field: "deskripsi_seo" };
     url = `/produk/${slugBaru}`;
   } else {
     url = str(fd, "url_halaman");
@@ -300,7 +305,6 @@ export async function simpanSeo(_prev: FormState, fd: FormData): Promise<FormSta
     return { error: "Internal link harus berupa URL internal, mis. /produk/kusen-pintu-jati (bukan URL eksternal).", field: "internal_link" };
   }
   if (internal && internal === url) return { error: "Internal link tidak boleh menaut ke halaman itu sendiri.", field: "internal_link" };
-  const status = str(fd, "status") === "publikasi" ? "publikasi" : "draf";
 
   const values = [
     idProduk,
@@ -311,18 +315,17 @@ export async function simpanSeo(_prev: FormState, fd: FormData): Promise<FormSta
     url,
     str(fd, "alt_image").slice(0, 255) || null,
     internal || null,
+    // Tabel 3.9 no. 4: deskripsi produk dikelola dari dashboard SEO. Disimpan di konten_seo dan baru tampil saat publikasi.
+    str(fd, "deskripsi_seo").slice(0, 5000) || null,
     status,
   ];
 
   try {
     await transaction(async (tx) => {
-      if (idProduk && slugBaru) {
+      // Slug dan alt gambar produk hanya diubah saat publikasi, supaya draf tidak mengubah halaman live.
+      if (idProduk && slugBaru && status === "publikasi") {
         const lama = await tx.queryOne<{ slug: string }>("SELECT slug FROM produk WHERE id_produk = ?", [idProduk]);
         await tx.execute("UPDATE produk SET slug = ?, alt_gambar = ? WHERE id_produk = ?", [slugBaru, str(fd, "alt_image"), idProduk]);
-        // Tabel 3.9 no. 4: deskripsi produk ikut dikelola dari dashboard SEO.
-        if (str(fd, "deskripsi_produk")) {
-          await tx.execute("UPDATE produk SET deskripsi = ? WHERE id_produk = ?", [str(fd, "deskripsi_produk").slice(0, 5000), idProduk]);
-        }
         if (lama && lama.slug !== slugBaru) {
           // Internal link yang menunjuk URL lama ikut diperbarui.
           await tx.execute("UPDATE konten_seo SET internal_link = ? WHERE internal_link = ?", [url, `/produk/${lama.slug}`]);
@@ -330,15 +333,15 @@ export async function simpanSeo(_prev: FormState, fd: FormData): Promise<FormSta
       }
       if (id) {
         await tx.execute(
-          `UPDATE konten_seo SET id_produk=?, keyword=?, title=?, meta_description=?, heading=?, url=?, alt_image=?, internal_link=?, status=?,
+          `UPDATE konten_seo SET id_produk=?, keyword=?, title=?, meta_description=?, heading=?, url=?, alt_image=?, internal_link=?, deskripsi=?, status=?,
              diperbarui_pada = NOW()
            WHERE id_seo=?`,
           [...values, id],
         );
       } else {
         await tx.execute(
-          `INSERT INTO konten_seo (id_produk, keyword, title, meta_description, heading, url, alt_image, internal_link, status)
-           VALUES (?,?,?,?,?,?,?,?,?)`,
+          `INSERT INTO konten_seo (id_produk, keyword, title, meta_description, heading, url, alt_image, internal_link, deskripsi, status)
+           VALUES (?,?,?,?,?,?,?,?,?,?)`,
           values,
         );
       }
@@ -363,19 +366,26 @@ export async function hapusSeo(fd: FormData) {
 export async function buatDrafSeoOtomatis() {
   await requireStaff();
   const draf = await susunDrafSeoBaru();
-  if (draf.length === 0) return gagal("/admin/seo", "Semua halaman sudah punya konten SEO. Tidak ada draf baru yang perlu dibuat.");
   let dibuat = 0;
-  await transaction(async (tx) => {
-    for (const d of draf) {
-      const r = await tx.execute(
-        `INSERT INTO konten_seo (id_produk, keyword, title, meta_description, heading, url, alt_image, internal_link, status)
-         VALUES (?,?,?,?,?,?,?,?, 'draf') ON CONFLICT DO NOTHING`,
-        [d.id_produk, d.keyword, d.title, d.meta_description, d.heading, d.url, d.alt_image, d.internal_link],
-      );
-      dibuat += r.affectedRows;
-    }
-  });
-  return selesai("/admin/seo", `${dibuat} draf SEO dibuat`, {
+  if (draf.length > 0) {
+    await transaction(async (tx) => {
+      for (const d of draf) {
+        const r = await tx.execute(
+          `INSERT INTO konten_seo (id_produk, keyword, title, meta_description, heading, url, alt_image, internal_link, deskripsi, status)
+           VALUES (?,?,?,?,?,?,?,?,?, 'draf') ON CONFLICT DO NOTHING`,
+          [d.id_produk, d.keyword, d.title, d.meta_description, d.heading, d.url, d.alt_image, d.internal_link, d.deskripsi],
+        );
+        dibuat += r.affectedRows;
+      }
+    });
+  }
+  // Draf lama yang belum punya deskripsi ikut dilengkapi.
+  const dilengkapi = await lengkapiDeskripsiDraf();
+  if (dibuat === 0 && dilengkapi === 0) {
+    return gagal("/admin/seo", "Semua halaman sudah punya konten SEO. Tidak ada draf baru yang perlu dibuat.");
+  }
+  const judul = dibuat > 0 ? `${dibuat} draf SEO dibuat` : `Deskripsi ${dilengkapi} draf SEO dilengkapi`;
+  return selesai("/admin/seo", judul, {
     pesan: "Halaman publik belum berubah. Periksa drafnya, lalu publikasikan saat periode optimasi dimulai.",
   });
 }
@@ -383,6 +393,7 @@ export async function buatDrafSeoOtomatis() {
 /** [TAMBAHAN] Publikasikan semua konten SEO berstatus draf sekaligus (alt gambar produk ikut diperbarui, seperti simpanSeo). */
 export async function publikasikanSemuaDrafSeo() {
   await requireStaff();
+  await lengkapiDeskripsiDraf();
   const n = await transaction(async (tx) => {
     await tx.execute(
       `UPDATE produk p SET alt_gambar = s.alt_image FROM konten_seo s
