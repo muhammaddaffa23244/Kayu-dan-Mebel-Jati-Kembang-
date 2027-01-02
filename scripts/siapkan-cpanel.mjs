@@ -45,6 +45,17 @@ const HEMAT_THREAD = [
   "// [cPanel] batas thread, lihat scripts/siapkan-cpanel.mjs",
   'process.env.UV_THREADPOOL_SIZE ||= "2";',
   'process.env.VIPS_CONCURRENCY ||= "1";',
+  // Setelah restart, LiteSpeed meninggalkan proses lama tanpa mematikannya (induknya jadi PID 1). Proses yatim itu
+  // menumpuk tiap deploy sampai jatah thread habis. Jadi proses keluar sendiri begitu induknya berganti.
+  "{",
+  "  const indukAwal = process.ppid;",
+  "  setInterval(() => {",
+  "    if (process.ppid === indukAwal) return;",
+  '    console.error(`[cPanel] induk proses berganti (${indukAwal} -> ${process.ppid}); proses lama keluar.`);',
+  "    setTimeout(() => process.exit(0), 10_000).unref();",
+  '    process.kill(process.pid, "SIGTERM");',
+  "  }, 30_000).unref();",
+  "}",
   "",
 ].join("\n");
 const isiServer = fs.readFileSync(serverJs, "utf8");
