@@ -84,6 +84,9 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
+    // Hosting cPanel membatasi 50 proses/thread per akun. Pengolah foto (sharp) bawaannya memakai satu thread
+    // per inti CPU server; dibatasi 1 supaya aplikasi tidak kehabisan jatah thread (website jadi 503).
+    imgOptConcurrency: 1,
     serverActions: {
       // unggahan gambar produk, logo, dan bukti transfer (maks. 2 MB per file)
       bodySizeLimit: "3mb",

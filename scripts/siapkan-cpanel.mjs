@@ -36,6 +36,20 @@ fs.cpSync(standalone, APP, { recursive: true, dereference: true });
 fs.cpSync(path.join(AKAR, ".next", "static"), path.join(APP, ".next", "static"), { recursive: true });
 fs.cpSync(path.join(AKAR, "public"), path.join(APP, "public"), { recursive: true });
 
+// 2b. Hemat thread. Akun hosting dibatasi 50 proses/thread (LVE "Number of Processes"). Node bawaan membuka
+// 4 thread kerja libuv ditambah thread pengolah foto sebanyak inti CPU server. Saat restart, proses lama dan baru
+// hidup bersamaan, jatah habis, dan aplikasi gagal menyala ("pthread_create: Resource temporarily unavailable").
+// Batasnya dipasang di awal server.js supaya berlaku sebelum modul apa pun dimuat.
+const serverJs = path.join(APP, "server.js");
+const HEMAT_THREAD = [
+  "// [cPanel] batas thread, lihat scripts/siapkan-cpanel.mjs",
+  'process.env.UV_THREADPOOL_SIZE ||= "2";',
+  'process.env.VIPS_CONCURRENCY ||= "1";',
+  "",
+].join("\n");
+const isiServer = fs.readFileSync(serverJs, "utf8");
+if (!isiServer.includes("[cPanel] batas thread")) fs.writeFileSync(serverJs, HEMAT_THREAD + isiServer);
+
 // 3. Kunci rahasia tidak boleh ikut terunggah.
 for (const f of fs.readdirSync(APP)) if (f.startsWith(".env")) fs.rmSync(path.join(APP, f), { force: true });
 // Folder uploads/ lokal (bukti transfer berisi data pribadi) juga tidak ikut: file unggahan sudah disimpan

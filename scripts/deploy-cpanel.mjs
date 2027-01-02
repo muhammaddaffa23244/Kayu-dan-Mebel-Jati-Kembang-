@@ -109,6 +109,24 @@ async function restart() {
   await uapi("Fileman", "save_file_content", {}, fd);
 }
 
+/** Jatah proses/thread akun (LVE "Number of Processes"); habis = aplikasi tidak bisa menyala (503). */
+async function jatahProses() {
+  const data = await uapi("ResourceUsage", "get_usages").catch(() => []);
+  const p = data.find((u) => u.id === "lvenproc");
+  return p ? { pakai: Number(p.usage), batas: Number(p.maximum) } : null;
+}
+
+/** Baris terakhir stderr.log aplikasi, untuk menjelaskan kenapa versi baru gagal menyala. */
+async function ekorLog(n = 6) {
+  const r = await uapi("Fileman", "get_file_content", { dir: APP, file: "stderr.log" }).catch(() => null);
+  const baris = (r?.content ?? "").split("\n").map((b) => b.trim()).filter(Boolean);
+  return baris.slice(-n);
+}
+
+const SARAN_PROSES =
+  "Proses Node lama masih hidup dan memakai jatah thread hosting. Buka cPanel → Setup Node.js App → pada aplikasi " +
+  "jatikembang klik STOP APP, tunggu 30 detik, klik START APP, lalu jalankan npm run cpanel:deploy lagi.";
+
 async function cekSitus(buildId, batasDetik = 180) {
   const akhir = Date.now() + batasDetik * 1000;
   while (Date.now() < akhir) {
@@ -136,6 +154,12 @@ async function main() {
   console.log(`  Disk terpakai ${kuota.megabytes_used} MB dari ${kuota.megabyte_limit} MB`);
   if (kuota.megabytes_remain < 200) throw new Error("Sisa disk kurang dari 200 MB; bersihkan dulu sebelum deploy.");
   if (!(await ada(`${APP}/web`, ".env"))) throw new Error(`${APP}/web/.env tidak ditemukan; deploy dihentikan supaya kunci tidak hilang.`);
+  const proses = await jatahProses();
+  if (proses) {
+    console.log(`  Proses/thread terpakai ${proses.pakai} dari ${proses.batas}`);
+    // Saat restart, proses lama dan baru sempat hidup bersamaan; perlu ruang kosong cukup.
+    if (proses.pakai > proses.batas - 15) throw new Error(`Jatah proses hosting hampir habis (${proses.pakai}/${proses.batas}). ${SARAN_PROSES}`);
+  }
 
   langkah("Bersihkan sisa deploy sebelumnya (jika ada)");
   const isi = await daftar(APP);
@@ -181,7 +205,16 @@ async function main() {
     await fileop("rename", { sourcefiles: `${APP}/web`, destfiles: `${APP}/web-gagal` });
     await fileop("rename", { sourcefiles: `${APP}/web-lama`, destfiles: `${APP}/web` });
     await restart();
-    throw new Error(`Deploy dibatalkan, versi lama dipulihkan. Versi gagal disimpan di ${APP}/web-gagal untuk diperiksa.`);
+    // Zip tidak dibutuhkan lagi; hapus supaya disk tetap longgar.
+    await fileop("unlink", { sourcefiles: `${APP}/rilis.zip` }).catch(() => {});
+    const log = await ekorLog();
+    if (log.length) console.error("  Catatan error aplikasi (stderr.log):\n    " + log.join("\n    "));
+    const p = await jatahProses();
+    const kehabisan = log.some((b) => /pthread_create|Resource temporarily unavailable|EAGAIN/.test(b)) || (p && p.pakai >= p.batas - 2);
+    if (p) console.error(`  Proses/thread terpakai ${p.pakai} dari ${p.batas}`);
+    throw new Error(
+      `Deploy dibatalkan, versi lama dipulihkan. Versi gagal disimpan di ${APP}/web-gagal.` + (kehabisan ? ` Penyebab: jatah thread hosting habis. ${SARAN_PROSES}` : ""),
+    );
   }
 
   langkah("Hapus versi lama dan zip");
