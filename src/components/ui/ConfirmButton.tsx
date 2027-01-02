@@ -38,8 +38,14 @@ export function ConfirmButton({
 export function PendingButton({ children, className = "btn-primary" }: { children: ReactNode; className?: string }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className={className} disabled={pending}>
-      {pending ? "Memproses…" : children}
+    <button type="submit" className={className} disabled={pending} aria-busy={pending || undefined}>
+      {pending ? (
+        <>
+          <span className="putar-muat" aria-hidden /> Memproses…
+        </>
+      ) : (
+        children
+      )}
     </button>
   );
 }

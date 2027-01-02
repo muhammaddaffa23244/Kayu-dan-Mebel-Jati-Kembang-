@@ -28,7 +28,7 @@ export function ProdukForm({ produk, kategori }: { produk: Produk | null; katego
           </div>
           <div>
             <label htmlFor="harga" className="label">Harga (Rp) *</label>
-            <input id="harga" name="harga" inputMode="numeric" defaultValue={produk ? String(Math.round(produk.harga)) : ""} required className="input" />
+            <input id="harga" name="harga" inputMode="numeric" data-format="rupiah" autoComplete="off" defaultValue={produk ? Math.round(produk.harga).toLocaleString("id-ID") : ""} placeholder="1.500.000" required className="input" />
             <FieldError name="harga" />
             <p className="hint">Angka positif, tanpa titik, mis. 1500000.</p>
           </div>

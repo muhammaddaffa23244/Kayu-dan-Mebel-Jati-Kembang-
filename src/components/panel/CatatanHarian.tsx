@@ -42,7 +42,7 @@ const BANDING: BarisBanding[] = [
 ];
 
 function Perubahan({ a, b, turunLebihBaik, ada }: { a: number; b: number; turunLebihBaik?: boolean; ada: boolean }) {
-  if (!ada) return <span className="text-stone-400">-</span>;
+  if (!ada) return <span className="text-stone-500">-</span>;
   const selisih = b - a;
   if (selisih === 0) return <span className="text-stone-500">tetap</span>;
   const membaik = turunLebihBaik ? selisih < 0 : selisih > 0;

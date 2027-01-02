@@ -125,7 +125,7 @@ export function AkunStaf({
               <div>
                 <div className="flex items-baseline justify-between gap-2">
                   <label htmlFor="nama" className="label">Nama *</label>
-                  <span className={`text-xs tabular-nums ${nama.length > NAMA_MAKS - 10 ? "text-amber-700" : "text-stone-400"}`} aria-hidden>
+                  <span className={`text-xs tabular-nums ${nama.length > NAMA_MAKS - 10 ? "text-amber-700" : "text-stone-500"}`} aria-hidden>
                     {nama.length}/{NAMA_MAKS}
                   </span>
                 </div>
@@ -136,7 +136,7 @@ export function AkunStaf({
                 <label htmlFor="email" className="label">Email login</label>
                 <div className="relative">
                   <input id="email" value={email} readOnly aria-describedby="email-ket" className="input bg-kayu-50 pr-10 text-stone-600" />
-                  <Icon name="kunci" className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden />
+                  <Icon name="kunci" className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-stone-500" aria-hidden />
                 </div>
                 <p id="email-ket" className="hint">
                   {owner ? "Email owner tidak diubah dari panel." : "Hanya owner yang dapat mengubah email karyawan."}
@@ -310,7 +310,7 @@ function GantiPassword({ ubahPassword, owner }: { ubahPassword: Aksi; owner: boo
                 </span>
                 <span className={s.ok ? "text-kayu-950" : "text-stone-500"}>
                   {s.teks}
-                  {!s.wajib && <span className="ml-1 text-xs text-stone-400">(saran)</span>}
+                  {!s.wajib && <span className="ml-1 text-xs text-stone-500">(saran)</span>}
                 </span>
                 <span className="sr-only">{s.ok ? "terpenuhi" : "belum terpenuhi"}</span>
               </li>

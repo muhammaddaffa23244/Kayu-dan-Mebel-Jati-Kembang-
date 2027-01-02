@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { SubmitButton, useHasilForm } from "@/components/ui/ActionForm";
+import { SubmitButton, useCekKolom, useHasilForm } from "@/components/ui/ActionForm";
 import { Icon } from "@/components/ui/Icon";
 
 const KOLOM_LANGKAH_1 = ["nama", "email", "no_hp"];
@@ -15,6 +15,7 @@ export function LangkahDaftar({ google, langkah1, langkah2 }: { google: ReactNod
   const [langkah, setLangkah] = useState<1 | 2>(1);
   const wadah1 = useRef<HTMLDivElement>(null);
   const hasil = useHasilForm();
+  const cekKolom = useCekKolom();
 
   // Galat dari server: tampilkan langkah yang berisi kolom yang salah. Diatur saat render (bukan di effect),
   // sehingga ActionForm langsung bisa mengarahkan kursor ke kolom itu.
@@ -26,14 +27,8 @@ export function LangkahDaftar({ google, langkah1, langkah2 }: { google: ReactNod
   }
 
   const lanjut = () => {
-    const isian = wadah1.current?.querySelectorAll<HTMLInputElement>("input:not([type=hidden])") ?? [];
-    for (const el of isian) {
-      if (!el.checkValidity()) {
-        el.reportValidity();
-        el.focus();
-        return;
-      }
-    }
+    // Pesan galat tampil di bawah kolomnya (bahasa Indonesia), bukan balon bawaan browser.
+    if (!cekKolom(wadah1.current)) return;
     setLangkah(2);
     requestAnimationFrame(() => document.getElementById("alamat")?.focus());
   };

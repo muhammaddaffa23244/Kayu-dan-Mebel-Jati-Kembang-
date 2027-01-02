@@ -124,7 +124,7 @@ export default async function KelolaPelangganPage({ searchParams }: Props) {
                     {[u.no_hp, [u.alamat, u.kode_pos].filter(Boolean).join(" ")].some((x) => x?.trim()) ? (
                       <p className="truncate text-xs text-stone-500">{[u.no_hp, [u.alamat, u.kode_pos].filter(Boolean).join(" ")].filter((x) => x?.trim()).join(" • ")}</p>
                     ) : (
-                      <p className="text-xs text-stone-400">Nomor HP dan alamat belum dilengkapi</p>
+                      <p className="text-xs text-stone-500">Nomor HP dan alamat belum dilengkapi</p>
                     )}
                   </div>
                   {/* Kolom ringkasan & tombol berlebar tetap supaya sejajar antar-baris. */}

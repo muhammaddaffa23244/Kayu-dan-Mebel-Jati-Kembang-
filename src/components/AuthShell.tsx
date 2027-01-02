@@ -95,7 +95,7 @@ export function TombolGoogle({ next, label }: { next: string; label: string }) {
       <a href={`/api/auth/google?next=${encodeURIComponent(next)}`} className="btn w-full border border-kayu-200 bg-white py-3 text-kayu-950 shadow-serat-sm hover:-translate-y-px hover:bg-kayu-50">
         <GoogleLogo /> {label}
       </a>
-      <div className="my-5 flex items-center gap-3 text-xs text-stone-400">
+      <div className="my-5 flex items-center gap-3 text-xs text-stone-500">
         <span className="h-px flex-1 bg-kayu-100" /> atau dengan email <span className="h-px flex-1 bg-kayu-100" />
       </div>
     </>

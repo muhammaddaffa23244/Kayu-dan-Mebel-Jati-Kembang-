@@ -116,7 +116,7 @@ export function LangkahBelanja({ aktif }: { aktif: 1 | 2 | 3 | 4 }) {
           <li key={l} className="flex flex-1 items-center gap-2" aria-current={sekarang ? "step" : undefined}>
             <span
               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${
-                selesai ? "border-green-600 bg-green-600 text-white" : sekarang ? "border-kayu-900 bg-kayu-900 text-kayu-50" : "border-kayu-200 bg-white text-stone-400"
+                selesai ? "border-green-600 bg-green-600 text-white" : sekarang ? "border-kayu-900 bg-kayu-900 text-kayu-50" : "border-kayu-200 bg-white text-stone-500"
               }`}
             >
               {selesai ? <Icon name="centang" className="h-4 w-4" /> : n}

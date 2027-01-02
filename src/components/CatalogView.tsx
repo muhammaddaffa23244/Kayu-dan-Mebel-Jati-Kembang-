@@ -113,7 +113,7 @@ export async function CatalogView({ filter, kategori, basePath }: { filter: Filt
               <legend className="label">Rentang harga (Rp)</legend>
               <div className="flex items-center gap-2">
                 <input name="min" inputMode="numeric" aria-label="Harga minimum" defaultValue={min ?? ""} placeholder="Min" className="input" />
-                <span className="text-stone-400">–</span>
+                <span className="text-stone-500">–</span>
                 <input name="max" inputMode="numeric" aria-label="Harga maksimum" defaultValue={max ?? ""} placeholder="Maks" className="input" />
               </div>
             </fieldset>
@@ -177,7 +177,7 @@ export async function CatalogView({ filter, kategori, basePath }: { filter: Filt
               .filter((n) => n === 1 || n === jumlahHalaman || Math.abs(n - halaman) <= 1)
               .map((n, i, arr) => (
                 <span key={n} className="flex items-center gap-1.5">
-                  {i > 0 && n - arr[i - 1] > 1 && <span className="text-stone-400">…</span>}
+                  {i > 0 && n - arr[i - 1] > 1 && <span className="text-stone-500">…</span>}
                   <Link
                     href={href({ halaman: n })}
                     aria-current={n === halaman ? "page" : undefined}

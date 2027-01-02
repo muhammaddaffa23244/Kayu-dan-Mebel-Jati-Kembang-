@@ -2778,3 +2778,34 @@ main:has([data-kop-aksi]) > .kop-panel-ikon {
     grid-column: 1 / -1;
   }
 }
+
+/* [TAMBAHAN] Tombol kirim: ikon putar saat memproses, lalu centang hijau sesaat setelah berhasil (anti tekan dua kali). */
+.putar-muat {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  vertical-align: -0.125em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 9999px;
+  animation: putar-muat 0.7s linear infinite;
+}
+@keyframes putar-muat {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .putar-muat {
+    animation-duration: 1.6s;
+  }
+}
+button.tombol-berhasil,
+button.tombol-berhasil:disabled {
+  background: #15803d !important;
+  border-color: #15803d !important;
+  color: #fff !important;
+  opacity: 1 !important;
+  cursor: default;
+}

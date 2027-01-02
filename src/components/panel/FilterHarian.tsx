@@ -57,10 +57,10 @@ const ANGKA: Angka[] = [
 ];
 
 function Selisih({ angka, kini, lalu }: { angka: Angka; kini: BarisHarian; lalu?: BarisHarian }) {
-  if (!lalu) return <span className="text-stone-400">hari pertama tercatat</span>;
+  if (!lalu) return <span className="text-stone-500">hari pertama tercatat</span>;
   const adaKini = angka.ada?.(kini) ?? true;
   const adaLalu = angka.ada?.(lalu) ?? true;
-  if (!adaKini || !adaLalu) return <span className="text-stone-400">belum bisa dibandingkan</span>;
+  if (!adaKini || !adaLalu) return <span className="text-stone-500">belum bisa dibandingkan</span>;
   const a = angka.ambil(lalu);
   const b = angka.ambil(kini);
   if (Math.abs(b - a) < 0.05) return <span className="text-stone-500">sama dengan kemarin</span>;
@@ -196,7 +196,7 @@ export function FilterHarian({ baris, hrefPdf }: { baris: BarisHarian[]; hrefPdf
                   <div key={a.label} className="rounded-xl bg-white p-3 ring-1 ring-kayu-100">
                     <dt className="flex items-baseline justify-between gap-2 text-xs text-stone-600">
                       <span>{a.label}</span>
-                      <span className="hidden text-[11px] text-stone-400 sm:inline">{a.sumber}</span>
+                      <span className="hidden text-[11px] text-stone-500 sm:inline">{a.sumber}</span>
                     </dt>
                     <dd className="mt-1 text-xl font-semibold tabular-nums text-kayu-950">{ada ? a.tampil(a.ambil(aktif)) : "-"}</dd>
                     <dd className="mt-1 text-[11px] leading-snug">

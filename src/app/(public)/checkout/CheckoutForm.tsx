@@ -184,7 +184,7 @@ export function CheckoutForm({
         <ul className="mt-3 space-y-2 text-sm">
           {items.map((i, n) => (
             <li key={n} className="flex justify-between gap-3">
-              <span className="text-stone-700">{i.nama} <span className="text-stone-400">× {i.jumlah}</span></span>
+              <span className="text-stone-700">{i.nama} <span className="text-stone-500">× {i.jumlah}</span></span>
               <span className="shrink-0">{formatRupiah(i.harga * i.jumlah)}</span>
             </li>
           ))}

@@ -50,7 +50,7 @@ export function KomentarUlasan({ id, maks = 1000 }: { id: string; maks?: number 
     <div>
       <div className="flex items-baseline justify-between gap-2">
         <label htmlFor={id} className="label">Komentar *</label>
-        <span className={`text-xs tabular-nums ${panjang > maks * 0.9 ? "text-amber-700" : "text-stone-400"}`}>{panjang}/{maks}</span>
+        <span className={`text-xs tabular-nums ${panjang > maks * 0.9 ? "text-amber-700" : "text-stone-500"}`}>{panjang}/{maks}</span>
       </div>
       <textarea
         id={id}

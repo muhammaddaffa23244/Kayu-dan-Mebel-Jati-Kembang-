@@ -78,7 +78,7 @@ export default async function DetailPesananKhusus({ params }: { params: Promise<
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div>
                     <label htmlFor="harga" className="label">Harga penawaran (Rp)</label>
-                    <input id="harga" name="harga" inputMode="numeric" placeholder="2500000" className="input" />
+                    <input id="harga" name="harga" inputMode="numeric" data-format="rupiah" autoComplete="off" placeholder="2.500.000" className="input" />
                     <FieldError name="harga" />
                   </div>
                   <div>

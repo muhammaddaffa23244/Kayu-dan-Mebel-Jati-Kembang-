@@ -281,7 +281,7 @@ function KartuNotif({ item, tutup }: { item: Item; tutup: (kunci: string) => voi
             type="button"
             onClick={() => tutup(item.kunci)}
             aria-label="Tutup notifikasi"
-            className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
+            className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-stone-500 transition hover:bg-stone-100 hover:text-stone-700"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden>
               <path d="M7 7l10 10M17 7 7 17" />

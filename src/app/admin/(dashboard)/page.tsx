@@ -142,7 +142,7 @@ export default async function DashboardAdminPage({ searchParams }: { searchParam
           {alur.map(([label, n, href, perlu]) => (
             <li key={label} className="flex bg-white">
               <Link href={href} className={`flex-1 px-5 py-4 transition-colors ${perlu && n > 0 ? "bg-madu-100/60 hover:bg-madu-100" : "hover:bg-kayu-50"}`}>
-                <span className={`block text-3xl leading-none font-semibold ${n === 0 ? "text-stone-400" : "text-kayu-950"}`}>{n}</span>
+                <span className={`block text-3xl leading-none font-semibold ${n === 0 ? "text-stone-500" : "text-kayu-950"}`}>{n}</span>
                 <span className="mt-2 block text-xs leading-snug text-stone-600">{label}</span>
                 {perlu && n > 0 && <span className="mt-1 block text-xs font-semibold text-kayu-800">Perlu ditangani</span>}
               </Link>
