@@ -10,7 +10,7 @@ import { SeoInternalLink } from "@/components/SeoInternalLink";
 import { TanyaJawab } from "@/components/TanyaJawab";
 import { Icon, ikonKategori } from "@/components/ui/Icon";
 import { Breadcrumb, Stars } from "@/components/ui/Ui";
-import { gambarUrl, getProdukBySlug, getProdukTerkait, getRingkasanUlasan } from "@/lib/data";
+import { gambarUrl, getLayananAktif, getPerusahaan, getProdukBySlug, getProdukTerkait, getRingkasanUlasan } from "@/lib/data";
 import { query } from "@/lib/db";
 import { formatRupiah, formatTanggal, truncate, teksUlasan } from "@/lib/format";
 import { jsonLdBreadcrumb, jsonLdProduk } from "@/lib/json-ld";
@@ -47,7 +47,7 @@ export default async function ProdukPage({ params, searchParams }: Props) {
   const produk = await getProdukBySlug(slug);
   if (!produk) notFound();
 
-  const [seo, terkait, ringkasan, ulasan] = await Promise.all([
+  const [seo, terkait, ringkasan, ulasan, layanan, perusahaan] = await Promise.all([
     getSeoByProduk(produk.id_produk),
     getProdukTerkait(produk),
     getRingkasanUlasan(produk.id_produk),
@@ -56,6 +56,8 @@ export default async function ProdukPage({ params, searchParams }: Props) {
        WHERE u.id_produk = ? ORDER BY u.tanggal_ulasan DESC LIMIT 10`,
       [produk.id_produk],
     ),
+    getLayananAktif(),
+    getPerusahaan(),
   ]);
   const jumlahDitambahkan = Number(ditambahkan) || 0;
   const jejak = [
@@ -70,7 +72,13 @@ export default async function ProdukPage({ params, searchParams }: Props) {
       <Breadcrumb items={jejak} />
       <JsonLd data={jsonLdBreadcrumb(jejak)} />
       <JsonLd
-        data={jsonLdProduk(produk, { deskripsi: seo?.meta_description ?? truncate(produk.deskripsi, 300), ringkasan })}
+        data={jsonLdProduk(produk, {
+          deskripsi: seo?.meta_description ?? truncate(produk.deskripsi, 300),
+          ringkasan,
+          merek: perusahaan?.nama_perusahaan || "Jati Kembang",
+          layanan,
+          ulasan,
+        })}
       />
       {/* GA4: pelanggan membuka detail produk (Subbab 3.8.2, event view_item). */}
       <TrackEvent

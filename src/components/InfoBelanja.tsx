@@ -130,6 +130,8 @@ export async function InfoBelanjaLengkap({ id = "info-belanja" }: { id?: string 
             <li className="flex gap-2"><Icon name="centang" className="mt-0.5 h-4 w-4 shrink-0 text-green-700" /> Total dan biaya pengantaran tampil sebelum Anda membayar.</li>
             <li className="flex gap-2"><Icon name="centang" className="mt-0.5 h-4 w-4 shrink-0 text-green-700" /> Invoice bisa diunduh setelah pembayaran lunas.</li>
             <li className="flex gap-2"><Icon name="centang" className="mt-0.5 h-4 w-4 shrink-0 text-green-700" /> Belum dibayar? Pesanan bisa dibatalkan dari Pesanan saya.</li>
+            {/* Sama dengan jsonLdKebijakanRetur() di lib/json-ld.ts (MerchantReturnNotPermitted). */}
+            <li className="flex gap-2"><Icon name="perisai" className="mt-0.5 h-4 w-4 shrink-0 text-madu-600" /> Pengembalian barang: barang yang sudah dibayar tidak dapat diretur, jadi pastikan ukuran dan detailnya sebelum membayar.</li>
           </ul>
         </div>
 
